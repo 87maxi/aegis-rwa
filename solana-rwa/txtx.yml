@@ -185,6 +185,7 @@ environments:
     token_name: "RWA Token"
     token_symbol: "RWA"
     token_decimals: 9
+    token_id: "rwa-default"  # Unique identifier for multi-token support (max 16 bytes)
     
     # Agent to add (optional, leave empty to skip)
     agent_pubkey: ""
@@ -226,6 +227,7 @@ environments:
     token_name: "RWA Token Devnet"
     token_symbol: "RWAD"
     token_decimals: 9
+    token_id: "rwa-devnet"  # Unique identifier for multi-token support (max 16 bytes)
     
     # Agent to add (optional)
     agent_pubkey: ""
@@ -270,6 +272,7 @@ environments:
     token_name: "RWA Token"
     token_symbol: "RWA"
     token_decimals: 9
+    token_id: "rwa-mainnet"  # Unique identifier for multi-token support (max 16 bytes)
     
     # Agent to add (optional)
     agent_pubkey: ""

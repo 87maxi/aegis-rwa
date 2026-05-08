@@ -79,19 +79,20 @@ variable "solana_rwa_program" {
 }
 
 # Extract program IDs from IDL (ensures consistency with declare_id!())
+# Note: IDL uses "address" field at top level (not metadata.address)
 variable "compliance_aggregator_program_id" {
     description = "Program ID for compliance_aggregator (from IDL)"
-    value = variable.compliance_aggregator_program.idl.metadata.address
+    value = variable.compliance_aggregator_program.idl.address
 }
 
 variable "identity_registry_program_id" {
     description = "Program ID for identity_registry (from IDL)"
-    value = variable.identity_registry_program.idl.metadata.address
+    value = variable.identity_registry_program.idl.address
 }
 
 variable "solana_rwa_program_id" {
     description = "Program ID for solana_rwa (from IDL)"
-    value = variable.solana_rwa_program.idl.metadata.address
+    value = variable.solana_rwa_program.idl.address
 }
 
 # =============================================================================
