@@ -28,9 +28,9 @@
 #
 # PROGRAM IDS (from declare_id!() macros in source code)
 # ======================================================
-# compliance_aggregator: 7cURjJvyf3oe6JsuVxS9EiVHKNauiFj7Gao3THzZSnpb
-# identity_registry:     5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce
-# solana_rwa:            2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX
+# compliance_aggregator: CixjStQHaDRXsphDPqiyuaqH9uY6hb7arAG5U9zA3MNi
+# identity_registry:     F6Gy4pmtYmTfrRkUHrZqiGXwwg7oXhhpC1inkTx2yTAE
+# solana_rwa:            6Ai2YFckxViCGtNN7mbdRMbyUzLrACxa71YaWK3aC7Rq
 #
 # =============================================================================
 
@@ -80,22 +80,22 @@ variable "solana_rwa_program" {
 
 # Program IDs - hardcoded from Anchor.toml and declare_id!() macros
 # These are the addresses that will be used when deploying
-# compliance_aggregator: F2vEV9r6jJToXsJyDcHxCXERi4s9d54C73ArvLyz1mcu
-# identity_registry:     7KBpuCoJrD8rcyhNdQLh94kzmXR5VPGibYbsNbZbV4WG
-# solana_rwa:            3FEoEA5SYUd52aWTJyV9bjRiJ9xHnhaZxCDzdACeX571
+# compliance_aggregator: CixjStQHaDRXsphDPqiyuaqH9uY6hb7arAG5U9zA3MNi
+# identity_registry:     F6Gy4pmtYmTfrRkUHrZqiGXwwg7oXhhpC1inkTx2yTAE
+# solana_rwa:            6Ai2YFckxViCGtNN7mbdRMbyUzLrACxa71YaWK3aC7Rq
 variable "compliance_aggregator_program_id" {
     description = "Program ID for compliance_aggregator (from Anchor.toml)"
-    value = "F2vEV9r6jJToXsJyDcHxCXERi4s9d54C73ArvLyz1mcu"
+    value = "CixjStQHaDRXsphDPqiyuaqH9uY6hb7arAG5U9zA3MNi"
 }
 
 variable "identity_registry_program_id" {
     description = "Program ID for identity_registry (from Anchor.toml)"
-    value = "7KBpuCoJrD8rcyhNdQLh94kzmXR5VPGibYbsNbZbV4WG"
+    value = "F6Gy4pmtYmTfrRkUHrZqiGXwwg7oXhhpC1inkTx2yTAE"
 }
 
 variable "solana_rwa_program_id" {
     description = "Program ID for solana_rwa (from Anchor.toml)"
-    value = "3FEoEA5SYUd52aWTJyV9bjRiJ9xHnhaZxCDzdACeX571"
+    value = "6Ai2YFckxViCGtNN7mbdRMbyUzLrACxa71YaWK3aC7Rq"
 }
 
 # =============================================================================
