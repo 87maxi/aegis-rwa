@@ -64,7 +64,7 @@ pub mod pdas;
 pub mod tests;
 
 // declare_id!() = the program's on-chain address
-declare_id!("HY8QfEsC5dGgh7VVfQVW4wd9p2gXAiUU9x1CJMiybuRu");
+declare_id!("3FEoEA5SYUd52aWTJyV9bjRiJ9xHnhaZxCDzdACeX571");
 
 // Re-export all public items for easy access
 pub use constants::MAX_SUPPLY;
