@@ -78,21 +78,24 @@ variable "solana_rwa_program" {
     value = svm::get_program_from_anchor_project("solana_rwa")
 }
 
-# Extract program IDs from IDL (ensures consistency with declare_id!())
-# Note: IDL uses "address" field at top level (not metadata.address)
+# Program IDs - hardcoded from Anchor.toml and declare_id!() macros
+# These are the addresses that will be used when deploying
+# compliance_aggregator: 7cURjJvyf3oe6JsuVxS9EiVHKNauiFj7Gao3THzZSnpb
+# identity_registry:     5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce
+# solana_rwa:            2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX
 variable "compliance_aggregator_program_id" {
-    description = "Program ID for compliance_aggregator (from IDL)"
-    value = variable.compliance_aggregator_program.idl.address
+    description = "Program ID for compliance_aggregator (from Anchor.toml)"
+    value = "7cURjJvyf3oe6JsuVxS9EiVHKNauiFj7Gao3THzZSnpb"
 }
 
 variable "identity_registry_program_id" {
-    description = "Program ID for identity_registry (from IDL)"
-    value = variable.identity_registry_program.idl.address
+    description = "Program ID for identity_registry (from Anchor.toml)"
+    value = "5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce"
 }
 
 variable "solana_rwa_program_id" {
-    description = "Program ID for solana_rwa (from IDL)"
-    value = variable.solana_rwa_program.idl.address
+    description = "Program ID for solana_rwa (from Anchor.toml)"
+    value = "2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX"
 }
 
 # =============================================================================
