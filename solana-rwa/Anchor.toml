@@ -6,9 +6,9 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-compliance_aggregator = "F2vEV9r6jJToXsJyDcHxCXERi4s9d54C73ArvLyz1mcu"
-solana_rwa = "3FEoEA5SYUd52aWTJyV9bjRiJ9xHnhaZxCDzdACeX571"
-identity_registry = "7KBpuCoJrD8rcyhNdQLh94kzmXR5VPGibYbsNbZbV4WG"
+compliance_aggregator = "h8Gx5pX7og31vyEsn2S8EYDjoBpZ49LpjTBarY9MdwB"
+solana_rwa = "qB2JdKEpZDgEXrhYZUjnWBt7Nw2PgcmozADtUZgPzAq"
+identity_registry = "4BF2CY44kwLRX7TbcJoUQ6fgkT7mkUaTBQgDwz4MDc3Z"
 
 [registry]
 url = "https://api.apr.dev"
