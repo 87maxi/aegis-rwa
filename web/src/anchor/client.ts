@@ -74,6 +74,7 @@ export {
   parseTokenState,
   parseBalanceAccount,
   parseFrozenAccount,
+  parseAgentAccount,
   parseAggregatorState,
   parseTokenCompliance,
   parseIdentityInfo,

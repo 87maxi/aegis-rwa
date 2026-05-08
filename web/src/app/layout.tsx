@@ -5,6 +5,7 @@ import { NotificationContainer } from "@/components/NotificationContainer";
 import { NetworkStatus } from "@/components/NetworkStatus";
 import { ClientOnly } from "@/components/ClientOnly";
 import { WalletDebugPanel } from "@/components/WalletDebugPanel";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,6 +16,17 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// React Query configuration for global data fetching/caching
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 2,
+      staleTime: 5000,
+    },
+  },
 });
 
 export const metadata: Metadata = {
@@ -33,21 +45,23 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SolanaProvider network={(process.env.NEXT_PUBLIC_SOLANA_NETWORK as 'localnet' | 'devnet' | 'mainnet') || 'localnet'}>
-          <ClientOnly fallback={children}>
-            {children}
-          </ClientOnly>
-          <ClientOnly fallback={<div className="fixed top-4 right-4 z-50" />}>
-            <NotificationContainer />
-          </ClientOnly>
-          <ClientOnly fallback={<div className="fixed top-4 right-20 z-50 w-48 h-10" />}>
-            <NetworkStatus />
-          </ClientOnly>
-          {/* Fase 1.1 - Debug panel para diagnóstico de wallet (oculto por defecto) */}
-          <ClientOnly fallback={<div className="fixed bottom-4 right-4 z-[9999]" />}>
-            <WalletDebugPanel />
-          </ClientOnly>
-        </SolanaProvider>
+        <QueryClientProvider client={queryClient}>
+          <SolanaProvider network={(process.env.NEXT_PUBLIC_SOLANA_NETWORK as 'localnet' | 'devnet' | 'mainnet') || 'localnet'}>
+            <ClientOnly fallback={children}>
+              {children}
+            </ClientOnly>
+            <ClientOnly fallback={<div className="fixed top-4 right-4 z-50" />}>
+              <NotificationContainer />
+            </ClientOnly>
+            <ClientOnly fallback={<div className="fixed top-4 right-20 z-50 w-48 h-10" />}>
+              <NetworkStatus />
+            </ClientOnly>
+            {/* Fase 1.1 - Debug panel para diagnóstico de wallet (oculto por defecto) */}
+            <ClientOnly fallback={<div className="fixed bottom-4 right-4 z-[9999]" />}>
+              <WalletDebugPanel />
+            </ClientOnly>
+          </SolanaProvider>
+        </QueryClientProvider>
       </body>
     </html>
   );

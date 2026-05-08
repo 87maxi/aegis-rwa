@@ -1,0 +1,176 @@
+################################################################
+# Program Upgrade Runbook
+# =============================================================================
+#
+# This runbook upgrades deployed programs to new versions while preserving
+# state. On Solana, program upgrades work by:
+#   1. The program ID stays the SAME
+#   2. Only the program CODE (binary) is updated
+#   3. State data persists (like upgrading smart contract bytecode)
+#   4. Authority must sign the upgrade transaction
+#
+# UPGRADE ORDER (reverse dependency order):
+# ==========================================
+#   1. solana_rwa (top layer - depends on both others)
+#   2. identity_registry (middle layer - depends on compliance_aggregator)
+#   3. compliance_aggregator (base layer - no dependencies)
+#
+# USAGE:
+# ======
+# Upgrade all programs:
+#   txtx run upgrade --env devnet
+#
+# Upgrade specific program only:
+#   txtx run upgrade --env devnet --input upgrade_compliance_aggregator=true
+#   txtx run upgrade --env devnet --input upgrade_identity_registry=true
+#   txtx run upgrade --env devnet --input upgrade_solana_rwa=true
+#
+# IMPORTANT:
+# ==========
+# - Program IDs must NOT change during upgrade
+# - Use the same authority keypair that deployed the program
+# - State accounts are preserved automatically by Solana
+# - Test on localnet first, then devnet, then mainnet
+#
+# =============================================================================
+
+# =============================================================================
+# SVM ADDON CONFIGURATION
+# =============================================================================
+
+addon "svm" {
+    description = "Solana Virtual Machine configuration"
+    rpc_api_url = input.rpc_api_url
+    network_id = input.network_id
+}
+
+# =============================================================================
+# SIGNERS
+# =============================================================================
+
+signer "payer" "svm::secret_key" {
+    description = "Pays fees for upgrade operations"
+    keypair_json = input.payer_keypair_json
+}
+
+signer "authority" "svm::secret_key" {
+    description = "Program authority (must be the original deployer)"
+    keypair_json = input.authority_keypair_json
+}
+
+# =============================================================================
+# PROGRAM VARIABLES - Loaded from Anchor project
+# =============================================================================
+
+variable "compliance_aggregator_program" {
+    description = "Compliance aggregator program artifacts (new version)"
+    value = svm::get_program_from_anchor_project("compliance_aggregator")
+}
+
+variable "identity_registry_program" {
+    description = "Identity registry program artifacts (new version)"
+    value = svm::get_program_from_anchor_project("identity_registry")
+}
+
+variable "solana_rwa_program" {
+    description = "Solana RWA token program artifacts (new version)"
+    value = svm::get_program_from_anchor_project("solana_rwa")
+}
+
+# =============================================================================
+# PROGRAM IDS - Must match existing deployed programs (from environment)
+# =============================================================================
+
+variable "compliance_aggregator_program_id" {
+    description = "EXISTING program ID for compliance_aggregator (DO NOT CHANGE)"
+    value = input.compliance_aggregator_program_id
+}
+
+variable "identity_registry_program_id" {
+    description = "EXISTING program ID for identity_registry (DO NOT CHANGE)"
+    value = input.identity_registry_program_id
+}
+
+variable "solana_rwa_program_id" {
+    description = "EXISTING program ID for solana_rwa (DO NOT CHANGE)"
+    value = input.solana_rwa_program_id
+}
+
+# =============================================================================
+# UPGRADE FLAGS
+# =============================================================================
+
+variable "upgrade_compliance_aggregator" {
+    description = "Set to true to upgrade compliance_aggregator"
+    value = input.upgrade_compliance_aggregator
+}
+
+variable "upgrade_identity_registry" {
+    description = "Set to true to upgrade identity_registry"
+    value = input.upgrade_identity_registry
+}
+
+variable "upgrade_solana_rwa" {
+    description = "Set to true to upgrade solana_rwa"
+    value = input.upgrade_solana_rwa
+}
+
+# =============================================================================
+# UPGRADE ACTIONS (Reverse Dependency Order)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Step 1: Upgrade Solana RWA (top layer first)
+# -----------------------------------------------------------------------------
+
+action "upgrade_solana_rwa" "svm::deploy_program" {
+    description = "Upgrade solana_rwa program (preserves state)"
+    condition = variable.upgrade_solana_rwa == true
+    
+    program = variable.solana_rwa_program
+    authority = signer.authority
+    payer = signer.payer
+    program_id = variable.solana_rwa_program_id  # Must match existing
+}
+
+# -----------------------------------------------------------------------------
+# Step 2: Upgrade Identity Registry (middle layer)
+# -----------------------------------------------------------------------------
+
+action "upgrade_identity_registry" "svm::deploy_program" {
+    description = "Upgrade identity_registry program (preserves state)"
+    condition = variable.upgrade_identity_registry == true
+    
+    program = variable.identity_registry_program
+    authority = signer.authority
+    payer = signer.payer
+    program_id = variable.identity_registry_program_id  # Must match existing
+}
+
+# -----------------------------------------------------------------------------
+# Step 3: Upgrade Compliance Aggregator (base layer last)
+# -----------------------------------------------------------------------------
+
+action "upgrade_compliance_aggregator" "svm::deploy_program" {
+    description = "Upgrade compliance_aggregator program (preserves state)"
+    condition = variable.upgrade_compliance_aggregator == true
+    
+    program = variable.compliance_aggregator_program
+    authority = signer.authority
+    payer = signer.payer
+    program_id = variable.compliance_aggregator_program_id  # Must match existing
+}
+
+# =============================================================================
+# POST-UPGRADE VERIFICATION
+# =============================================================================
+
+output "upgrade_summary" {
+    description = "Summary of upgrade operations performed"
+    value = "=============================================================\nPROGRAM UPGRADE SUMMARY\n=============================================================\n\nNetwork: ${input.network_id}\nRPC URL: ${input.rpc_api_url}\n\nUpgrade Status:\n  compliance_aggregator: ${if variable.upgrade_compliance_aggregator == true then \"UPGRADED\" else \"SKIPPED\"}\n    Program ID: ${variable.compliance_aggregator_program_id}\n  identity_registry:     ${if variable.upgrade_identity_registry == true then \"UPGRADED\" else \"SKIPPED\"}\n    Program ID: ${variable.identity_registry_program_id}\n  solana_rwa:            ${if variable.upgrade_solana_rwa == true then \"UPGRADED\" else \"SKIPPED\"}\n    Program ID: ${variable.solana_rwa_program_id}\n\n=============================================================\nPOST-UPGRADE STEPS:\n=============================================================\n\n1. Verify state accounts still exist:\n   txtx run post-deployment-verify --env ${input.network_id}\n\n2. Test basic operations on the upgraded programs\n\n3. Check program version on Solana explorer\n\n4. If upgrade failed, restore from backup:\n   - State is preserved, but you may need to re-initialize\n\n=============================================================\nUPGRADE COMPLETE\n============================================================="
+}
+
+output "program_ids_unchanged" {
+    description = "Confirmation that program IDs remained unchanged"
+    value = "=============================================================\nPROGRAM IDS VERIFICATION\n=============================================================\n\nThe following program IDs MUST match the original deployed IDs:\n\ncompliance_aggregator: ${variable.compliance_aggregator_program_id}\nidentity_registry:     ${variable.identity_registry_program_id}\nsolana_rwa:            ${variable.solana_rwa_program_id}\n\nIf any ID differs, the upgrade may have created a new program\ninstead of upgrading the existing one.\n\n============================================================="
+}

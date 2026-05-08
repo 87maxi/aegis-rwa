@@ -127,6 +127,20 @@ runbooks:
     location: ./runbooks/token-initialization
 
   # =============================================================================
+  # POST-DEPLOYMENT VERIFICATION RUNBOOK
+  # =============================================================================
+  # Verifies that all programs were deployed correctly after running
+  # the deployment runbook. Checks program IDs, on-chain existence,
+  # and IDL consistency.
+  #
+  # Usage: txtx run post-deployment-verify --env localnet
+  - name: post-deployment-verify
+    description: Verify program deployment and initialization (checks program IDs, on-chain existence, IDL consistency)
+    location: ./runbooks/post-deployment-verify
+    state:
+      location: .surfpool/state
+
+  # =============================================================================
   # SURFNET SETUP RUNBOOK
   # =============================================================================
   # Configures the local development environment:

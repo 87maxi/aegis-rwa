@@ -1,5 +1,5 @@
 {
-  "address": "6ULwDvPcDHFVET7oi172RSvE51oGmLC8PajxfnzVH5fc",
+  "address": "5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce",
   "metadata": {
     "name": "identity_registry",
     "version": "0.1.0",
@@ -7,6 +7,85 @@
     "description": "Identity registry program for RWA token platform"
   },
   "instructions": [
+    {
+      "name": "check_identity",
+      "docs": [
+        "Check if a wallet has a registered identity (for CPI from compliance-aggregator)",
+        "Returns true if the wallet is KYC verified, false otherwise"
+      ],
+      "discriminator": [
+        19,
+        37,
+        17,
+        244,
+        97,
+        193,
+        32,
+        233
+      ],
+      "accounts": [
+        {
+          "name": "registry",
+          "docs": [
+            "Registry PDA (for authorization)"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "identity_account",
+          "docs": [
+            "IdentityAccount PDA (read-only)",
+            "If this account exists and is properly initialized, the wallet is KYC verified"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "registry"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet"
+        }
+      ],
+      "args": [],
+      "returns": "bool"
+    },
     {
       "name": "initialize",
       "docs": [
@@ -176,7 +255,8 @@
     {
       "name": "register_identity_with_data",
       "docs": [
-        "Register a new identity with string-based identity data (MEDIUM-01: with length validation)"
+        "Register a new identity with string-based identity data (MEDIUM-01: with length validation)",
+        "P2-8: Eliminated unnecessary String clones by reordering operations"
       ],
       "discriminator": [
         108,
@@ -358,11 +438,13 @@
               },
               {
                 "kind": "account",
-                "path": "identity_account.wallet",
-                "account": "IdentityAccount"
+                "path": "identity_account_owner"
               }
             ]
           }
+        },
+        {
+          "name": "identity_account_owner"
         },
         {
           "name": "owner",
@@ -440,11 +522,13 @@
               },
               {
                 "kind": "account",
-                "path": "identity_account.wallet",
-                "account": "IdentityAccount"
+                "path": "identity_account_owner"
               }
             ]
           }
+        },
+        {
+          "name": "identity_account_owner"
         },
         {
           "name": "owner",
@@ -601,8 +685,26 @@
       "docs": [
         "IdentityAccount stores a single identity record using a PDA.",
         "",
-        "Seeds: [b\"identity\", registry_pubkey, wallet_pubkey]"
+        "Seeds: [b\"identity\", registry_pubkey, wallet_pubkey]",
+        "",
+        "Optimized layout (240 bytes - reducido de 304):",
+        "- Reducido metadata_uri de [u8; 128] a [u8; 64]",
+        "",
+        "Layout:",
+        "Offset 0:   wallet: Pubkey (32 bytes)",
+        "Offset 32:  identity: Pubkey (32 bytes)",
+        "Offset 64:  name: [u8; 32] (32 bytes)",
+        "Offset 96:  identity_data: [u8; 64] (64 bytes)",
+        "Offset 160: metadata_uri: [u8; 64] (64 bytes) reducido de 128",
+        "Offset 224: symbol: [u8; 10] (10 bytes)",
+        "Offset 234: bump: u8 (1 byte)",
+        "Offset 235: _padding: [u8; 5] (5 bytes)",
+        "Total: 240 bytes (ahorro 64 bytes = 21%)"
       ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
       "type": {
         "kind": "struct",
         "fields": [
@@ -616,23 +718,52 @@
           },
           {
             "name": "name",
-            "type": "string"
-          },
-          {
-            "name": "symbol",
-            "type": "string"
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
           },
           {
             "name": "identity_data",
-            "type": "string"
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
           },
           {
             "name": "metadata_uri",
-            "type": "string"
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "symbol",
+            "type": {
+              "array": [
+                "u8",
+                10
+              ]
+            }
           },
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                5
+              ]
+            }
           }
         ]
       }

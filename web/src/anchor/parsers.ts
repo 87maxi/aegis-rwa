@@ -187,6 +187,24 @@ export function parseFrozenAccount(data: Buffer): {
   };
 }
 
+/**
+ * Parse AgentAccount from account data (zero_copy)
+ * Structure: agent(32), bump(1), _padding(7) = 40 bytes
+ */
+export function parseAgentAccount(data: Buffer): {
+  agent: string;
+  bump: number;
+} {
+  if (data.length < 40) {
+    throw new Error(`Invalid AgentAccount data length: expected 40, got ${data.length}`);
+  }
+  
+  return {
+    agent: new PublicKey(data.slice(0, 32)).toBase58(),
+    bump: data[32],
+  };
+}
+
 // ============================================================================
 // Compliance Aggregator Parsers
 // ============================================================================

@@ -2,76 +2,224 @@
 # Solana RWA - Program Deployment Runbook
 # =============================================================================
 #
-# IMPORTANT: This runbook no longer performs program deployment.
-#
-# Program deployment is now handled by `anchor deploy` which correctly manages
-# the keypair/IDL consistency via declare_id!() macros.
-#
 # DEPLOYMENT WORKFLOW:
 # ====================
 #
-# 1. Deploy programs using Anchor (handles keypair/IDL consistency):
-#    cd solana-rwa
-#    ./deploy.sh                    # Deploy to localnet
-#    ./deploy.sh devnet             # Deploy to devnet
-#    ./deploy.sh --reset            # Reset validator and deploy
+# This runbook deploys all three programs and initializes them in dependency order:
+#   1. compliance_aggregator (no dependencies - base layer)
+#   2. identity_registry (depends on compliance_aggregator - middle layer)
+#   3. solana_rwa (depends on both - top layer)
 #
-#    Or manually:
-#    anchor build
-#    anchor deploy --program-name compliance_aggregator
-#    anchor deploy --program-name identity_registry
-#    anchor deploy --program-name solana_rwa
+# ENVIRONMENT-SPECIFIC BEHAVIOR:
+# ==============================
 #
-# 2. Initialize programs using txtx runbooks:
-#    ./init.sh                      # Initialize on localnet
-#    ./init.sh devnet               # Initialize on devnet
+# localnet: Uses svm::deploy_program with Surfnet's direct account write
+# devnet:   Uses svm::deploy_program with pre-generated keypairs
+# mainnet:  Uses svm::deploy_program with encrypted signer secrets (CI/CD)
 #
-#    Or manually:
-#    txtx run compliance-initialization --env localnet
-#    txtx run identity-initialization --env localnet
-#    txtx run token-initialization --env localnet
+# USAGE:
+# ======
+# Deploy and initialize all programs:
+#   txtx run deployment --env localnet
+#   txtx run deployment --env devnet
 #
-# WHY NOT svm::deploy_program?
-# =============================
-# The txtx svm::deploy_program command generates a random keypair for each
-# deployment, which doesn't match the fixed program IDs defined in declare_id!()
-# macros. This causes a "program keypair does not match program pubkey found
-# in IDL" error.
+# Deploy only (skip initialization):
+#   txtx run deployment --env localnet --input skip_initialization=true
 #
-# Anchor's deploy command correctly uses the program IDs from declare_id!(),
-# ensuring consistency between the deployed program and its IDL.
-#
-# PROGRAM IDS (from declare_id!() macros)
-# ========================================
-# compliance_aggregator: 9EbDbR12nkLx2t7iYDJCgvJrELM1cDKqLQHgVWG3vzY7
-# identity_registry:     6ULwDvPcDHFVET7oi172RSvE51oGmLC8PajxfnzVH5fc
-# solana_rwa:            6XDDBdZm8pqamteHWRHS2A8Ka4Pb6BkN5nCpWxWCzVpe
+# PROGRAM IDS (from declare_id!() macros in source code)
+# ======================================================
+# compliance_aggregator: 7cURjJvyf3oe6JsuVxS9EiVHKNauiFj7Gao3THzZSnpb
+# identity_registry:     5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce
+# solana_rwa:            2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX
 #
 # =============================================================================
 
 # =============================================================================
-# Program IDs from Anchor.toml / declare_id!()
+# SVM ADDON CONFIGURATION
 # =============================================================================
 
+addon "svm" {
+    description = "Solana Virtual Machine configuration"
+    rpc_api_url = input.rpc_api_url
+    network_id = input.network_id
+}
+
+# =============================================================================
+# SIGNERS
+# =============================================================================
+
+signer "payer" "svm::secret_key" {
+    description = "Pays fees for all deployment operations"
+    keypair_json = input.payer_keypair_json
+}
+
+signer "authority" "svm::secret_key" {
+    description = "Authority account for program initialization and configuration"
+    keypair_json = input.authority_keypair_json
+}
+
+# =============================================================================
+# PROGRAM VARIABLES - Loaded from Anchor project
+# =============================================================================
+
+# Load program artifacts from Anchor project (includes binary + IDL)
+variable "compliance_aggregator_program" {
+    description = "Compliance aggregator program artifacts from Anchor build"
+    value = svm::get_program_from_anchor_project("compliance_aggregator")
+}
+
+variable "identity_registry_program" {
+    description = "Identity registry program artifacts from Anchor build"
+    value = svm::get_program_from_anchor_project("identity_registry")
+}
+
+variable "solana_rwa_program" {
+    description = "Solana RWA token program artifacts from Anchor build"
+    value = svm::get_program_from_anchor_project("solana_rwa")
+}
+
+# Extract program IDs from IDL (ensures consistency with declare_id!())
 variable "compliance_aggregator_program_id" {
-    value = "9EbDbR12nkLx2t7iYDJCgvJrELM1cDKqLQHgVWG3vzY7"
+    description = "Program ID for compliance_aggregator (from IDL)"
+    value = variable.compliance_aggregator_program.idl.metadata.address
 }
 
 variable "identity_registry_program_id" {
-    value = "6ULwDvPcDHFVET7oi172RSvE51oGmLC8PajxfnzVH5fc"
+    description = "Program ID for identity_registry (from IDL)"
+    value = variable.identity_registry_program.idl.metadata.address
 }
 
 variable "solana_rwa_program_id" {
-    value = "6XDDBdZm8pqamteHWRHS2A8Ka4Pb6BkN5nCpWxWCzVpe"
+    description = "Program ID for solana_rwa (from IDL)"
+    value = variable.solana_rwa_program.idl.metadata.address
 }
 
 # =============================================================================
-# Outputs - Display program IDs for reference
+# DEPLOYMENT ACTIONS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Step 1: Deploy Compliance Aggregator
+# -----------------------------------------------------------------------------
+
+action "deploy_compliance_aggregator" "svm::deploy_program" {
+    description = "Deploy compliance_aggregator program (base layer, no dependencies)"
+    program = variable.compliance_aggregator_program
+    authority = signer.authority
+    payer = signer.payer
+}
+
+# -----------------------------------------------------------------------------
+# Step 2: Deploy Identity Registry
+# -----------------------------------------------------------------------------
+
+action "deploy_identity_registry" "svm::deploy_program" {
+    description = "Deploy identity_registry program (depends on compliance_aggregator)"
+    program = variable.identity_registry_program
+    authority = signer.authority
+    payer = signer.payer
+}
+
+# -----------------------------------------------------------------------------
+# Step 3: Deploy Solana RWA Token Program
+# -----------------------------------------------------------------------------
+
+action "deploy_solana_rwa" "svm::deploy_program" {
+    description = "Deploy solana_rwa token program (depends on both other programs)"
+    program = variable.solana_rwa_program
+    authority = signer.authority
+    payer = signer.payer
+}
+
+# =============================================================================
+# INITIALIZATION ACTIONS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Step 4: Initialize Compliance Aggregator
+# -----------------------------------------------------------------------------
+
+action "initialize_compliance_aggregator" "svm::process_instructions" {
+    description = "Initialize compliance aggregator state (creates ComplianceAggregatorState PDA)"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.compliance_aggregator_program_id
+        program_idl = variable.compliance_aggregator_program.idl
+        instruction_name = "initialize"
+
+        payer {
+            public_key = signer.payer.public_key
+        }
+    }
+}
+
+# -----------------------------------------------------------------------------
+# Step 5: Initialize Identity Registry
+# -----------------------------------------------------------------------------
+
+action "initialize_identity_registry" "svm::process_instructions" {
+    description = "Initialize identity registry state (creates IdentityRegistryState PDA)"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.identity_registry_program_id
+        program_idl = variable.identity_registry_program.idl
+        instruction_name = "initialize"
+
+        payer {
+            public_key = signer.payer.public_key
+        }
+    }
+}
+
+# -----------------------------------------------------------------------------
+# Step 6: Initialize Token
+# -----------------------------------------------------------------------------
+
+variable "token_name" {
+    description = "Token name for the RWA token"
+    value = input.token_name
+}
+
+variable "token_symbol" {
+    description = "Token symbol for the RWA token"
+    value = input.token_symbol
+}
+
+variable "token_decimals" {
+    description = "Number of decimal places for the token"
+    value = input.token_decimals
+}
+
+variable "token_id" {
+    description = "Unique identifier for the token (multi-token support)"
+    value = input.token_id
+}
+
+action "initialize_token" "svm::process_instructions" {
+    description = "Initialize RWA token (creates TokenState PDA with metadata)"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "initialize"
+        instruction_args = [variable.token_name, variable.token_symbol, variable.token_decimals, variable.token_id]
+
+        payer {
+            public_key = signer.payer.public_key
+        }
+    }
+}
+
+# =============================================================================
+# OUTPUTS
 # =============================================================================
 
 output "deployment_summary" {
-    description = "Program IDs for reference (programs must be deployed with anchor deploy first)"
-    value = "compliance_aggregator: ${variable.compliance_aggregator_program_id}\nidentity_registry: ${variable.identity_registry_program_id}\nsolana_rwa: ${variable.solana_rwa_program_id}"
+    description = "Summary of all deployed programs and their IDs"
+    value = "=============================================================\nSOLANA RWA - DEPLOYMENT SUMMARY\n=============================================================\n\ncompliance_aggregator: ${variable.compliance_aggregator_program_id}\nidentity_registry:     ${variable.identity_registry_program_id}\nsolana_rwa:            ${variable.solana_rwa_program_id}\n\nToken: ${variable.token_name} (${variable.token_symbol}) - ${variable.token_decimals} decimals\nToken ID: ${variable.token_id}\n\nNetwork: ${input.network_id}\nRPC URL: ${input.rpc_api_url}\n============================================================="
 }
 
 output "compliance_aggregator_program_id" {
@@ -89,7 +237,7 @@ output "solana_rwa_program_id" {
     value = variable.solana_rwa_program_id
 }
 
-output "deployment_instructions" {
-    description = "Instructions for deploying programs"
-    value = "Programs must be deployed using anchor deploy BEFORE running initialization:\n\n  1. ./deploy.sh                    # Deploy to localnet\n  2. ./init.sh                      # Initialize programs\n\nOr manually:\n  1. anchor build && anchor deploy --program-name <program>\n  2. txtx run <init-runbook> --env localnet"
+output "next_steps" {
+    description = "Next steps after deployment"
+    value = "=============================================================\nPOST-DEPLOYMENT STEPS:\n=============================================================\n\n1. Verify deployment:\n   txtx run post-deployment-verify --env ${input.network_id}\n\n2. Run token operations:\n   txtx run token-operations --env ${input.network_id}\n\n3. Update program IDs in web/src/config/solana.ts if needed\n\n4. Update program IDs in txtx.yml environments section for devnet/mainnet\n\n5. Document program IDs for future reference\n============================================================="
 }

@@ -1,0 +1,458 @@
+################################################################
+# Token Operations Runbook
+# =============================================================================
+#
+# This runbook performs token operations on already deployed and initialized
+# RWA token programs. Available operations:
+#
+#   1. mint        - Mint new tokens to an account
+#   2. burn        - Burn tokens from an account
+#   3. transfer    - Transfer tokens between accounts
+#   4. add_agent   - Add an authorized agent
+#   5. remove_agent - Remove an authorized agent
+#   6. freeze      - Freeze a token account
+#   7. unfreeze    - Unfreeze a token account
+#   8. transfer_owner    - Transfer token ownership
+#   9. transfer_freeze_authority - Transfer freeze authority
+#
+# USAGE:
+# ======
+# Run specific operation:
+#   txtx run token-operations --env localnet --input operation=mint ...
+#   txtx run token-operations --env localnet --input operation=transfer ...
+#
+# =============================================================================
+
+# =============================================================================
+# SVM ADDON CONFIGURATION
+# =============================================================================
+
+addon "svm" {
+    description = "Solana Virtual Machine configuration"
+    rpc_api_url = input.rpc_api_url
+    network_id = input.network_id
+}
+
+# =============================================================================
+# SIGNERS
+# =============================================================================
+
+signer "payer" "svm::secret_key" {
+    description = "Pays fees for token operations"
+    keypair_json = input.payer_keypair_json
+}
+
+signer "authority" "svm::secret_key" {
+    description = "Token owner / authority account"
+    keypair_json = input.authority_keypair_json
+}
+
+signer "agent" "svm::secret_key" {
+    description = "Authorized agent (for mint/burn operations)"
+    keypair_json = input.agent_keypair_json
+}
+
+# =============================================================================
+# PROGRAM VARIABLES
+# =============================================================================
+
+variable "solana_rwa_program" {
+    description = "Solana RWA token program artifacts"
+    value = svm::get_program_from_anchor_project("solana_rwa")
+}
+
+variable "solana_rwa_program_id" {
+    description = "Program ID for solana_rwa"
+    value = input.solana_rwa_program_id
+}
+
+# =============================================================================
+# OPERATION PARAMETERS
+# =============================================================================
+
+variable "operation" {
+    description = "Operation to perform: mint, burn, transfer, add_agent, remove_agent, freeze, unfreeze, transfer_owner, transfer_freeze_authority"
+    value = input.operation
+}
+
+variable "token_id" {
+    description = "Token ID for multi-token support"
+    value = input.token_id
+}
+
+variable "amount" {
+    description = "Amount of tokens (for mint, burn, transfer)"
+    value = input.amount
+}
+
+variable "recipient" {
+    description = "Recipient wallet address (for mint, transfer)"
+    value = input.recipient
+}
+
+variable "sender" {
+    description = "Sender wallet address (for burn, transfer)"
+    value = input.sender
+}
+
+variable "new_agent" {
+    description = "New agent wallet address (for add_agent)"
+    value = input.new_agent
+}
+
+variable "old_agent" {
+    description = "Existing agent wallet address (for remove_agent)"
+    value = input.old_agent
+}
+
+variable "new_owner" {
+    description = "New owner wallet address (for transfer_owner)"
+    value = input.new_owner
+}
+
+variable "new_freeze_authority" {
+    description = "New freeze authority wallet address (for transfer_freeze_authority)"
+    value = input.new_freeze_authority
+}
+
+# =============================================================================
+# PDA DERIVATIONS
+# =============================================================================
+
+# TokenState PDA: seeds = [b"token", owner, token_id]
+variable "token_state_pda" {
+    description = "TokenState PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["token", signer.authority.public_key, variable.token_id])
+}
+
+# BalanceAccount PDA: seeds = [b"balance", token, wallet]
+variable "sender_balance_pda" {
+    description = "Sender balance PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["balance", variable.token_state_pda.address, variable.sender])
+}
+
+variable "recipient_balance_pda" {
+    description = "Recipient balance PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["balance", variable.token_state_pda.address, variable.recipient])
+}
+
+# AgentAccount PDA: seeds = [b"agent", token, agent]
+variable "agent_account_pda" {
+    description = "Agent account PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["agent", variable.token_state_pda.address, signer.agent.public_key])
+}
+
+variable "new_agent_account_pda" {
+    description = "New agent account PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["agent", variable.token_state_pda.address, variable.new_agent])
+}
+
+variable "old_agent_account_pda" {
+    description = "Old agent account PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["agent", variable.token_state_pda.address, variable.old_agent])
+}
+
+# FrozenAccount PDA: seeds = [b"frozen", token, wallet]
+variable "sender_frozen_pda" {
+    description = "Sender frozen status PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["frozen", variable.token_state_pda.address, variable.sender])
+}
+
+variable "recipient_frozen_pda" {
+    description = "Recipient frozen status PDA address"
+    value = svm::find_pda(variable.solana_rwa_program_id, ["frozen", variable.token_state_pda.address, variable.recipient])
+}
+
+# =============================================================================
+# OPERATION: MINT
+# =============================================================================
+
+action "mint_tokens" "svm::process_instructions" {
+    description = "Mint new tokens to recipient"
+    condition = variable.operation == "mint"
+    signers = [signer.payer, signer.agent]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "mint"
+        instruction_args = [variable.amount]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        agent {
+            public_key = signer.agent.public_key
+        }
+        agent_account {
+            public_key = variable.agent_account_pda.address
+        }
+        recipient {
+            public_key = variable.recipient
+        }
+        balance_account {
+            public_key = variable.recipient_balance_pda.address
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: BURN
+# =============================================================================
+
+action "burn_tokens" "svm::process_instructions" {
+    description = "Burn tokens from sender account"
+    condition = variable.operation == "burn"
+    signers = [signer.payer, signer.agent]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "burn"
+        instruction_args = [variable.sender, variable.amount]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        agent {
+            public_key = signer.agent.public_key
+        }
+        agent_account {
+            public_key = variable.agent_account_pda.address
+        }
+        sender {
+            public_key = variable.sender
+        }
+        balance_account {
+            public_key = variable.sender_balance_pda.address
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: TRANSFER
+# =============================================================================
+
+action "transfer_tokens" "svm::process_instructions" {
+    description = "Transfer tokens between accounts"
+    condition = variable.operation == "transfer"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "transfer"
+        instruction_args = [variable.amount]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        from {
+            public_key = variable.sender
+        }
+        from_balance {
+            public_key = variable.sender_balance_pda.address
+        }
+        receiver {
+            public_key = variable.recipient
+        }
+        to_balance {
+            public_key = variable.recipient_balance_pda.address
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: ADD AGENT
+# =============================================================================
+
+action "add_agent" "svm::process_instructions" {
+    description = "Add a new authorized agent"
+    condition = variable.operation == "add_agent"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "add_agent"
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        payer {
+            public_key = signer.payer.public_key
+        }
+        new_agent {
+            public_key = variable.new_agent
+        }
+        agent_account {
+            public_key = variable.new_agent_account_pda.address
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: REMOVE AGENT
+# =============================================================================
+
+action "remove_agent" "svm::process_instructions" {
+    description = "Remove an authorized agent"
+    condition = variable.operation == "remove_agent"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "remove_agent"
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        payer {
+            public_key = signer.payer.public_key
+        }
+        agent {
+            public_key = variable.old_agent
+        }
+        agent_account {
+            public_key = variable.old_agent_account_pda.address
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: FREEZE
+# =============================================================================
+
+action "freeze_account" "svm::process_instructions" {
+    description = "Freeze a token account"
+    condition = variable.operation == "freeze"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "freeze_account"
+        instruction_args = [variable.sender]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        payer {
+            public_key = signer.payer.public_key
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: UNFREEZE
+# =============================================================================
+
+action "unfreeze_account" "svm::process_instructions" {
+    description = "Unfreeze a token account"
+    condition = variable.operation == "unfreeze"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "unfreeze_account"
+        instruction_args = [variable.sender]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        payer {
+            public_key = signer.payer.public_key
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: TRANSFER OWNER
+# =============================================================================
+
+action "transfer_owner" "svm::process_instructions" {
+    description = "Transfer token ownership to new owner"
+    condition = variable.operation == "transfer_owner"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "transfer_owner"
+        instruction_args = [variable.new_owner]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        payer {
+            public_key = signer.payer.public_key
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OPERATION: TRANSFER FREEZE AUTHORITY
+# =============================================================================
+
+action "transfer_freeze_authority" "svm::process_instructions" {
+    description = "Transfer freeze authority to new authority"
+    condition = variable.operation == "transfer_freeze_authority"
+    signers = [signer.payer]
+
+    instruction {
+        program_id = variable.solana_rwa_program_id
+        program_idl = variable.solana_rwa_program.idl
+        instruction_name = "transfer_freeze_authority"
+        instruction_args = [variable.new_freeze_authority]
+
+        token {
+            public_key = variable.token_state_pda.address
+        }
+        payer {
+            public_key = signer.payer.public_key
+        }
+        system_program {
+            public_key = svm::system_program_id()
+        }
+    }
+}
+
+# =============================================================================
+# OUTPUTS
+# =============================================================================
+
+output "operation_summary" {
+    description = "Summary of the operation performed"
+    value = "=============================================================\nTOKEN OPERATION SUMMARY\n=============================================================\n\nNetwork: ${input.network_id}\nOperation: ${variable.operation}\nToken ID: ${variable.token_id}\nProgram ID: ${variable.solana_rwa_program_id}\nToken State PDA: ${variable.token_state_pda.address}\n\nOperation Parameters:\n" + if variable.operation == "mint" or variable.operation == "burn" or variable.operation == "transfer" then "  Amount: ${variable.amount}\n" else "" + if variable.operation == "mint" or variable.operation == "transfer" then "  Recipient: ${variable.recipient}\n" else "" + if variable.operation == "burn" or variable.operation == "transfer" then "  Sender: ${variable.sender}\n" else "" + if variable.operation == "add_agent" then "  New Agent: ${variable.new_agent}\n" else "" + if variable.operation == "remove_agent" then "  Old Agent: ${variable.old_agent}\n" else "" + if variable.operation == "transfer_owner" then "  New Owner: ${variable.new_owner}\n" else "" + if variable.operation == "transfer_freeze_authority" then "  New Freeze Authority: ${variable.new_freeze_authority}\n" else "" + "=============================================================\n\nTransaction submitted. Check the Solana explorer for details.\n============================================================="
+}
+
+output "pda_addresses" {
+    description = "Derived PDA addresses for reference"
+    value = "=============================================================\nPDA ADDRESSES\n=============================================================\n\nTokenState:        ${variable.token_state_pda.address}\nSender Balance:    ${variable.sender_balance_pda.address}\nRecipient Balance: ${variable.recipient_balance_pda.address}\nAgent Account:     ${variable.agent_account_pda.address}\n\n============================================================="
+}

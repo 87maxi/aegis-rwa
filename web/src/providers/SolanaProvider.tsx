@@ -20,21 +20,9 @@ import { useStandardWalletAdapters } from '@solana/wallet-standard-wallet-adapte
 // con múltiples extensiones intentando modificar el mismo objeto global.
 // Con Wallet Standard, Backpack, Phantom, Solflare y otras wallets compatibles
 // son auto-detectadas sin necesidad de adapters manuales.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type NetworkType, getConnectionUrl } from '@/config/solana';
 import { useSolanaNotification, useWalletErrorHandling } from '@/hooks/useSolanaNotification';
 import '@solana/wallet-adapter-react-ui/styles.css';
-
-// React Query configuration for Solana queries
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 2,
-      staleTime: 5000,
-    },
-  },
-});
 
 interface SolanaProviderProps {
   children: React.ReactNode;
@@ -114,15 +102,13 @@ export function SolanaProvider({ children, network = 'localnet', endpoint }: Sol
   const wallets = useStandardWalletAdapters(legacyAdapters);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ConnectionProvider endpoint={finalEndpoint}>
-        <SolanaWalletProvider wallets={wallets} autoConnect={network !== "localnet" && !endpoint?.includes("localhost")} onError={handleError}>
-          <WalletModalProvider>
-            <WalletAbstractionProvider>{children}</WalletAbstractionProvider>
-          </WalletModalProvider>
-        </SolanaWalletProvider>
-      </ConnectionProvider>
-    </QueryClientProvider>
+    <ConnectionProvider endpoint={finalEndpoint}>
+      <SolanaWalletProvider wallets={wallets} autoConnect={network !== "localnet" && !endpoint?.includes("localhost")} onError={handleError}>
+        <WalletModalProvider>
+          <WalletAbstractionProvider>{children}</WalletAbstractionProvider>
+        </WalletModalProvider>
+      </SolanaWalletProvider>
+    </ConnectionProvider>
   );
 }
 
