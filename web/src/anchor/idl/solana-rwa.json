@@ -1,5 +1,5 @@
 {
-  "address": "2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX",
+  "address": "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH",
   "metadata": {
     "name": "solana_rwa",
     "version": "0.1.0",
@@ -27,9 +27,27 @@
           "name": "token",
           "docs": [
             "Token state account (will be modified)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
+            "Seeds: [b\"token\", owner]"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "payer",
@@ -109,9 +127,27 @@
           "name": "token",
           "docs": [
             "Token state account (will be modified)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
+            "Seeds: [b\"token\", owner]"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "agent",
@@ -227,8 +263,26 @@
           "name": "token",
           "docs": [
             "Token state account",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
-          ]
+            "Seeds: [b\"token\", owner]"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "authority",
@@ -308,8 +362,26 @@
           "name": "token",
           "docs": [
             "Token state account (read-only)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
-          ]
+            "Seeds: [b\"token\", owner]"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         }
       ],
       "args": [],
@@ -347,7 +419,7 @@
           "name": "token",
           "docs": [
             "The new TokenState PDA account (stores token metadata only)",
-            "Multi-token: Seeds: [b\"token\", payer, token_id] - allows multiple tokens per wallet"
+            "Seeds: [b\"token\", payer] - simplified for TXTX PDA derivation compatibility"
           ],
           "writable": true,
           "pda": {
@@ -365,10 +437,6 @@
               {
                 "kind": "account",
                 "path": "payer"
-              },
-              {
-                "kind": "arg",
-                "path": "token_id"
               }
             ]
           }
@@ -420,9 +488,27 @@
           "name": "token",
           "docs": [
             "Token state account (will be modified - total_supply updated)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
+            "Seeds: [b\"token\", owner]"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "agent",
@@ -529,9 +615,27 @@
           "name": "token",
           "docs": [
             "Token state account",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
+            "Seeds: [b\"token\", owner]"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "payer",
@@ -598,8 +702,26 @@
           "name": "token",
           "docs": [
             "Token state account (metadata only, total_supply unchanged)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
-          ]
+            "Seeds: [b\"token\", owner]"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "from",
@@ -729,9 +851,27 @@
           "name": "token",
           "docs": [
             "Token state account (freeze_authority field will be modified)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
+            "Seeds: [b\"token\", owner]"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "current_freeze_authority",
@@ -768,9 +908,27 @@
           "name": "token",
           "docs": [
             "Token state account (owner field will be modified)",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
+            "Seeds: [b\"token\", owner]"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "current_owner",
@@ -807,8 +965,26 @@
           "name": "token",
           "docs": [
             "Token state account",
-            "Multi-token: Seeds: [b\"token\", owner, token_id]"
-          ]
+            "Seeds: [b\"token\", owner]"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token"
+              }
+            ]
+          }
         },
         {
           "name": "authority",
@@ -1310,11 +1486,11 @@
       "name": "TokenState",
       "docs": [
         "TokenState is the main control account for the token program.",
-        "It is stored as a PDA with seeds [b\"token\", owner, token_id].",
+        "It is stored as a PDA with seeds [b\"token\", owner].",
         "",
-        "Multi-token support: Each wallet can create multiple tokens differentiated",
-        "by a unique token_id (16 bytes). This allows a single wallet to manage",
-        "multiple independent RWA token instances.",
+        "The token_id field is still stored in the TokenState for identification",
+        "purposes, but is no longer part of the PDA derivation (simplified for",
+        "TXTX PDA derivation compatibility).",
         "",
         "Optimized layout (136 bytes):",
         "- Added token_id: [u8; 16] for multi-token differentiation",

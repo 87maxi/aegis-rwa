@@ -54,7 +54,7 @@ export default function ManagePage() {
       if (!selectedToken || !programId) return null;
 
       const owner = publicKey ?? new PublicKey(selectedToken.owner);
-      const derivedPda = deriveTokenStatePda(owner, selectedToken.tokenId, programId);
+      const derivedPda = deriveTokenStatePda(owner, programId);
 
       return derivedPda;
     } catch {

@@ -1,11 +1,11 @@
 use anchor_lang::prelude::*;
 
 /// TokenState is the main control account for the token program.
-/// It is stored as a PDA with seeds [b"token", owner, token_id].
+/// It is stored as a PDA with seeds [b"token", owner].
 ///
-/// Multi-token support: Each wallet can create multiple tokens differentiated
-/// by a unique token_id (16 bytes). This allows a single wallet to manage
-/// multiple independent RWA token instances.
+/// The token_id field is still stored in the TokenState for identification
+/// purposes, but is no longer part of the PDA derivation (simplified for
+/// TXTX PDA derivation compatibility).
 ///
 /// Optimized layout (136 bytes):
 /// - Added token_id: [u8; 16] for multi-token differentiation

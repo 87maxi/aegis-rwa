@@ -8,7 +8,7 @@
 // ARCHITECTURE:
 // -------------
 // 1. TokenState (PDA): Control account for the token
-//    - Seeds: [b"token", owner, token_id]
+//    - Seeds: [b"token", owner] - simplified for TXTX compatibility
 //    - Stores: owner, freeze_authority, name, symbol, decimals, total_supply, token_id
 //
 // 2. BalanceAccount (PDA): Individual balance records
@@ -91,11 +91,11 @@ pub mod solana_rwa {
         pub payer: Signer<'info>,
 
         /// The new TokenState PDA account (stores token metadata only)
-        /// Multi-token: Seeds: [b"token", payer, token_id] - allows multiple tokens per wallet
+        /// Seeds: [b"token", payer] - simplified for TXTX PDA derivation compatibility
         #[account(
-            init,
+            init_if_needed,
             payer = payer,
-            seeds = [b"token", payer.key().as_ref(), token_id.as_bytes()],
+            seeds = [b"token", payer.key().as_ref()],
             bump,
             space = 8 + std::mem::size_of::<TokenState>()
         )]
@@ -109,10 +109,10 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct Mint<'info> {
         /// Token state account (will be modified - total_supply updated)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
             mut,
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -146,10 +146,10 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct Burn<'info> {
         /// Token state account (will be modified)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
             mut,
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -185,9 +185,9 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct Transfer<'info> {
         /// Token state account (metadata only, total_supply unchanged)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -232,10 +232,10 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct AddAgent<'info> {
         /// Token state account (will be modified)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
             mut,
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -266,10 +266,10 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct RemoveAgent<'info> {
         /// Token state account
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
             mut,
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -294,9 +294,9 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct GetSupplyInfo<'info> {
         /// Token state account (read-only)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -306,10 +306,10 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct TransferOwner<'info> {
         /// Token state account (owner field will be modified)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
             mut,
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -322,9 +322,9 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct FreezeAccount<'info> {
         /// Token state account
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -351,9 +351,9 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct UnfreezeAccount<'info> {
         /// Token state account
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -377,10 +377,10 @@ pub mod solana_rwa {
     #[derive(Accounts)]
     pub struct TransferFreezeAuthority<'info> {
         /// Token state account (freeze_authority field will be modified)
-        /// Multi-token: Seeds: [b"token", owner, token_id]
+        /// Seeds: [b"token", owner]
         #[account(
             mut,
-            seeds = [b"token", token.load()?.owner.as_ref(), &token.load()?.token_id],
+            seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
@@ -395,7 +395,7 @@ pub mod solana_rwa {
 
     /// Initialize a new token
     pub fn initialize(ctx: Context<Initialize>, name: String, symbol: String, decimals: u8, token_id: String) -> Result<()> {
-        let mut token = ctx.accounts.token.load_init()?;
+        let mut token = ctx.accounts.token.load_mut()?;
         
         msg!("Token initialized: {} ({}) with {} decimals, id: {}", name, symbol, decimals, token_id);
 

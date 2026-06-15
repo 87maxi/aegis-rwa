@@ -47,7 +47,7 @@ export default function DeployPage() {
       if (!programIdStr || !publicKey || !tokenConfig.tokenId) return null;
 
       const programId = new PublicKey(programIdStr);
-      const derivedPda = deriveTokenStatePda(publicKey, tokenConfig.tokenId, programId);
+      const derivedPda = deriveTokenStatePda(publicKey, programId);
 
       return derivedPda.toString();
     } catch {

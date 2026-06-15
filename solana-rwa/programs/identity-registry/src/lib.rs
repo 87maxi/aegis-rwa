@@ -82,7 +82,7 @@ pub mod identity_registry {
         /// The new registry PDA account (stores owner info only)
         /// Seeds: [b"registry"]
         #[account(
-            init,
+            init_if_needed,
             payer = payer,
             seeds = [b"registry"],
             bump,

@@ -61,15 +61,14 @@ export function deriveAgentPda(
 
 /**
  * Derive the TokenState PDA.
- * Multi-token: Seeds [b"token", owner, token_id] - allows multiple tokens per wallet
+ * Seeds: [b"token", owner] - simplified for TXTX PDA derivation compatibility
  */
 export function deriveTokenStatePda(
   owner: PublicKey,
-  tokenId: string,
   programId: PublicKey
 ): PublicKey {
   const [pda] = PublicKey.findProgramAddressSync(
-    [Buffer.from("token"), owner.toBuffer(), Buffer.from(tokenId)],
+    [Buffer.from("token"), owner.toBuffer()],
     programId
   );
   return pda;

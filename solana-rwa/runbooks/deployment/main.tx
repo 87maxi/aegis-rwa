@@ -111,6 +111,7 @@ action "deploy_compliance_aggregator" "svm::deploy_program" {
     program = variable.compliance_aggregator_program
     authority = signer.authority
     payer = signer.payer
+    instant_surfnet_deployment = true
 }
 
 # -----------------------------------------------------------------------------
@@ -122,6 +123,7 @@ action "deploy_identity_registry" "svm::deploy_program" {
     program = variable.identity_registry_program
     authority = signer.authority
     payer = signer.payer
+    instant_surfnet_deployment = true
 }
 
 # -----------------------------------------------------------------------------
@@ -133,6 +135,7 @@ action "deploy_solana_rwa" "svm::deploy_program" {
     program = variable.solana_rwa_program
     authority = signer.authority
     payer = signer.payer
+    instant_surfnet_deployment = true
 }
 
 # =============================================================================
@@ -145,6 +148,7 @@ action "deploy_solana_rwa" "svm::deploy_program" {
 
 action "initialize_compliance_aggregator" "svm::process_instructions" {
     description = "Initialize compliance aggregator state (creates ComplianceAggregatorState PDA)"
+    depends_on = [action.deploy_compliance_aggregator]
     signers = [signer.payer]
 
     instruction {
@@ -164,6 +168,7 @@ action "initialize_compliance_aggregator" "svm::process_instructions" {
 
 action "initialize_identity_registry" "svm::process_instructions" {
     description = "Initialize identity registry state (creates IdentityRegistryState PDA)"
+    depends_on = [action.deploy_identity_registry, action.initialize_compliance_aggregator]
     signers = [signer.payer]
 
     instruction {
@@ -203,6 +208,7 @@ variable "token_id" {
 
 action "initialize_token" "svm::process_instructions" {
     description = "Initialize RWA token (creates TokenState PDA with metadata)"
+    depends_on = [action.deploy_solana_rwa, action.initialize_compliance_aggregator, action.initialize_identity_registry]
     signers = [signer.payer]
 
     instruction {

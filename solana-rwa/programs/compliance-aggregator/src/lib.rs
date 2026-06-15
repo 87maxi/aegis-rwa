@@ -63,7 +63,7 @@ pub mod compliance_aggregator {
         /// The new aggregator PDA account (stores owner info only)
         /// Seeds: [b"aggregator"]
         #[account(
-            init,
+            init_if_needed,
             payer = payer,
             seeds = [b"aggregator"],
             bump,
