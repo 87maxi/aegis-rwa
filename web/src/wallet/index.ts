@@ -41,18 +41,6 @@ export type { WalletLoggerInterface } from './types';
 export type { EthereumShieldInterface } from './types';
 
 // ============================================================================
-// Classes - DEPRECATED, use hooks instead
-// ============================================================================
-// These are kept for backwards compatibility but should not be used directly
-// in new code. Use the hooks in src/hooks/ instead.
-
-/** @deprecated Use useWalletLogger() hook instead */
-export { WalletLogger } from './logger';
-
-/** @deprecated Use useEthereumShield() hook instead */
-export { EthereumShield } from './ethereum-shield';
-
-// ============================================================================
 // Provider and Hook
 // ============================================================================
 

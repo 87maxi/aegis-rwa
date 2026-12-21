@@ -1,38 +1,35 @@
 /**
- * WalletProvider - Refactored Version
+ * WalletProvider - Minimal Refactored Version
  *
- * FIXED: Avoid serialization issues by using hooks instead of class instances
- * 
- * Problem Solved:
- * - Previously: Pass class instances (WalletLogger, EthereumShield) directly in context
- * - Error: Next.js cannot serialize classes between Server/Client Components
- * - Solution: Use useWalletLogger() and useEthereumShield() hooks that initialize on client
- * 
- * This provider wraps @solana/wallet-adapter-react and provides:
- * - Centralized logging via useWalletLogger hook
- * - Ethereum conflict detection via useEthereumShield hook
- * - Unified transaction management
- * - Clean API for consumer hooks
+ * CRITICAL FIX: This provider is now a minimal wrapper that ONLY provides
+ * basic connection state. NO functions, NO logger, NO ethereumShield.
+ *
+ * Previous problems:
+ * - Logger/ethereumShield classes caused serialization errors
+ * - Functions in contextValue captured non-serializable closures
+ * - useWalletLogger/useEthereumShield hooks can't be used in provider
+ *
+ * Solution:
+ * - Context contains ONLY primitives (status, publicKey, connected, etc.)
+ * - Functions removed entirely - use @solana/wallet-adapter-react hooks directly
+ * - Logger/EthereumShield available via useWalletLogger()/useEthereumShield() hooks
+ *
+ * Usage pattern in components:
+ * ```tsx
+ * import { useWallet, useConnection } from '@solana/wallet-adapter-react';
+ * import { useWalletLogger } from '@/hooks/useWalletLogger';
+ * import { useEthereumShield } from '@/hooks/useEthereumShield';
+ *
+ * const { connected, publicKey } = useWallet();
+ * const logger = useWalletLogger();
+ * ```
  */
 
 'use client';
 
-import React, { createContext, useContext, useMemo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
-import { PublicKey, Transaction } from '@solana/web3.js';
-import type { WalletName } from '@solana/wallet-adapter-base';
-
-// Use hooks instead of class instances to avoid serialization issues
-import { useWalletLogger } from '@/hooks/useWalletLogger';
-import { useEthereumShield } from '@/hooks/useEthereumShield';
-import type {
-  WalletContextType,
-  WalletStatus,
-  WalletInfo,
-  ConnectionResult,
-  TransactionResult,
-} from './types';
-import type { NetworkType } from '@/config/solana';
+import type { WalletContextType, WalletStatus, WalletInfo, NetworkType } from './types';
 import { getNetworkFromUrl } from '@/config/solana';
 
 // ============================================================================
@@ -60,7 +57,7 @@ export function useWalletContextSafe(): WalletContextType | null {
 }
 
 // ============================================================================
-// Provider Component
+// Provider Component - Minimal Implementation
 // ============================================================================
 
 interface WalletProviderProps {
@@ -68,58 +65,26 @@ interface WalletProviderProps {
 }
 
 export function WalletProvider({ children }: WalletProviderProps) {
-  // Solana wallet adapter hooks
+  // Solana wallet adapter hooks - these are the SOURCE of truth
   const {
     connected,
     connecting,
     publicKey,
-    connect,
-    disconnect,
     wallets,
-    select,
     wallet,
-    signTransaction,
   } = useWallet();
 
   const { connection } = useConnection();
 
-  // Use hooks instead of class instances - this avoids Next.js serialization errors
-  // The hooks initialize on the client side and return serializable interfaces
-  const logger = useWalletLogger(
-    process.env.NODE_ENV !== 'production',
-    process.env.NODE_ENV === 'production' ? 'info' : 'debug'
-  );
-
-  const ethereumShield = useEthereumShield();
-
   // Track wallet selection state
   const [currentWalletName, setCurrentWalletName] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  // Refs for stabilizing callbacks
-  const connectRef = useRef(connect);
-  const disconnectRef = useRef(disconnect);
-  const selectRef = useRef(select);
-  const signTransactionRef = useRef(signTransaction);
-  const walletsRef = useRef(wallets);
-  const walletRef = useRef(wallet);
-  const connectionRef = useRef(connection);
-
-  useEffect(() => { connectRef.current = connect; }, [connect]);
-  useEffect(() => { disconnectRef.current = disconnect; }, [disconnect]);
-  useEffect(() => { selectRef.current = select; }, [select]);
-  useEffect(() => { signTransactionRef.current = signTransaction; }, [signTransaction]);
-  useEffect(() => { walletsRef.current = wallets; }, [wallets]);
-  useEffect(() => { walletRef.current = wallet; }, [wallet]);
-  useEffect(() => { connectionRef.current = connection; }, [connection]);
 
   // Derived state
   const status: WalletStatus = useMemo(() => {
-    if (error) return 'error';
     if (connected) return 'connected';
     if (connecting) return 'connecting';
     return 'disconnected';
-  }, [connected, connecting, error]);
+  }, [connected, connecting]);
 
   const network: NetworkType = useMemo(() => {
     if (!connection) return 'localnet';
@@ -128,350 +93,35 @@ export function WalletProvider({ children }: WalletProviderProps) {
 
   const endpoint = connection?.rpcEndpoint || 'http://localhost:8899';
 
-  // Map wallet adapter wallets to our WalletInfo type
-  const availableWallets: WalletInfo[] = useMemo(() => {
+  // Map wallet adapter wallets to our minimal WalletInfo type
+  const availableWallets: Array<{
+    name: string;
+    icon: string | null;
+    readyState: WalletInfo['adapter']['readyState'];
+  }> = useMemo(() => {
     return wallets.map((w) => ({
       name: w.adapter.name,
       icon: w.adapter.icon || null,
-      url: w.adapter.url || null,
       readyState: w.readyState,
-      adapter: w.adapter,
     }));
   }, [wallets]);
 
   // ========================================================================
-  // Connection Actions
+  // Context Value - CRITICAL: ONLY primitives, NO functions
   // ========================================================================
-
-  /**
-   * Select a wallet by name
-   */
-  const selectWallet = useCallback((walletName: string): boolean => {
-    const walletInstance = walletsRef.current.find(
-      (w) => w.adapter.name === walletName
-    );
-
-    if (!walletInstance) {
-      const errorMsg = `Wallet "${walletName}" not found`;
-      setError(errorMsg);
-      logger.logError({
-        category: 'wallet',
-        message: errorMsg,
-        context: { availableWallets: walletsRef.current.map((w) => w.adapter.name) },
-      });
-      return false;
-    }
-
-    setError(null);
-    setCurrentWalletName(walletName);
-    selectRef.current(walletName as WalletName);
-
-    logger.logConnection({
-      wallet: walletName,
-      status: 'connecting',
-    });
-
-    return true;
-  }, [logger]);
-
-  /**
-   * Connect to the currently selected wallet
-   */
-  const connectWallet = useCallback(async (walletName?: string): Promise<ConnectionResult> => {
-    console.log('[WalletProvider] connectWallet called with:', walletName);
-    try {
-      // If a wallet name is provided, select it first
-      if (walletName) {
-        console.log('[WalletProvider] Calling selectWallet for:', walletName);
-        const selected = selectWallet(walletName);
-        console.log('[WalletProvider] selectWallet returned:', selected);
-        if (!selected) {
-          console.log('[WalletProvider] selectWallet failed');
-          return {
-            success: false,
-            publicKey: null,
-            wallet: null,
-            error: `Failed to select wallet "${walletName}"`,
-          };
-        }
-
-        // Use microtask instead of setTimeout to avoid event loop blocking issues
-        await Promise.resolve();
-        console.log('[WalletProvider] Microtask complete, walletRef.current:', !!walletRef.current);
-      }
-
-      // Attempt connection directly - wallet-adapter handles selection internally
-      console.log('[WalletProvider] Calling connectRef.current()');
-      await connectRef.current();
-      console.log('[WalletProvider] connectRef.current() completed');
-
-      const result: ConnectionResult = {
-        success: true,
-        publicKey: publicKey,
-        wallet: currentWalletName || wallet?.adapter.name || null,
-        error: null,
-      };
-
-      logger.logConnection({
-        wallet: result.wallet,
-        status: 'connected',
-        publicKey: result.publicKey,
-      });
-
-      return result;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      setError(message);
-
-      logger.logError({
-        category: 'wallet',
-        message: 'Connection failed',
-        error: err,
-        context: { wallet: walletName },
-      });
-
-      return {
-        success: false,
-        publicKey: null,
-        wallet: walletName || null,
-        error: message,
-      };
-    }
-  }, [connect, publicKey, currentWalletName, wallet, selectWallet, logger]);
-
-  /**
-   * Disconnect from the current wallet
-   */
-  const disconnectWallet = useCallback(async (): Promise<void> => {
-    const previousWallet = currentWalletName;
-    const previousKey = publicKey?.toString();
-
-    disconnectRef.current();
-    setCurrentWalletName(null);
-    setError(null);
-
-    logger.logConnection({
-      wallet: previousWallet,
-      status: 'disconnected',
-      publicKey: null,
-    });
-
-    console.info(`[Wallet] Disconnected from ${previousWallet || 'wallet'} (${previousKey?.slice(0, 8)}...)`);
-  }, [disconnect, currentWalletName, publicKey, logger]);
-
-  // ========================================================================
-  // Transaction Actions
-  // ========================================================================
-
-  /**
-   * Sign a transaction with the connected wallet
-   */
-  const signTx = useCallback(async (transaction: Transaction): Promise<Transaction> => {
-    if (!signTransactionRef.current) {
-      throw new Error('Wallet does not support transaction signing');
-    }
-
-    logger.logTransaction({
-      programId: transaction.instructions[0]?.programId.toString(),
-      instructions: transaction.instructions.length,
-      accounts: transaction.instructions.flatMap((ix) =>
-        ix.keys.map((k) => k.pubkey.toString())
-      ),
-    });
-
-    const signed = await signTransactionRef.current(transaction);
-
-    logger.logTransaction({
-      signature: null,
-      programId: signed.instructions[0]?.programId.toString(),
-      instructions: signed.instructions.length,
-    });
-
-    return signed;
-  }, [logger]);
-
-  /**
-   * Sign and send a transaction with full logging
-   */
-  const signAndSend = useCallback(async (transaction: Transaction): Promise<TransactionResult> => {
-    const currentConnection = connectionRef.current;
-    const currentPublicKey = publicKey;
-
-    if (!currentConnection) {
-      throw new Error('Connection not available');
-    }
-
-    if (!currentPublicKey) {
-      throw new Error('Wallet not connected');
-    }
-
-    // Get latest blockhash
-    const { blockhash, lastValidBlockHeight } = await currentConnection.getLatestBlockhash();
-
-    logger.logNetwork({
-      endpoint,
-      method: 'getLatestBlockhash',
-      response: {
-        blockhash: blockhash.toString(),
-        lastValidBlockHeight,
-      },
-    });
-
-    // Set transaction fields
-    transaction.recentBlockhash = blockhash;
-    transaction.lastValidBlockHeight = lastValidBlockHeight;
-    transaction.feePayer = currentPublicKey;
-
-    // Log transaction build data
-    logger.logTransaction({
-      programId: transaction.instructions[0]?.programId.toString(),
-      instructions: transaction.instructions.length,
-      accounts: transaction.instructions.flatMap((ix) =>
-        ix.keys.map((k) => k.pubkey.toString())
-      ),
-      data: transaction.instructions[0]?.data.toString('hex'),
-      blockhash: blockhash.toString(),
-      blockHeight: lastValidBlockHeight,
-    });
-
-    try {
-      // Sign transaction
-      const signedTransaction = await signTx(transaction);
-
-      // Serialize and send
-      const serializedTransaction = signedTransaction.serialize({ verifySignatures: false });
-
-      const signature = await currentConnection.sendRawTransaction(serializedTransaction, {
-        skipPreflight: false,
-        preflightCommitment: 'confirmed',
-        maxRetries: 3,
-      });
-
-      logger.logTransaction({
-        signature,
-        blockhash: blockhash.toString(),
-        blockHeight: lastValidBlockHeight,
-      });
-
-      // Confirm transaction
-      await currentConnection.confirmTransaction(
-        { signature, blockhash, lastValidBlockHeight },
-        'confirmed'
-      );
-
-      // Get transaction logs
-      let logs: string[] = [];
-      try {
-        const txDetails = await currentConnection.getTransaction(signature, {
-          maxSupportedTransactionVersion: 0,
-        });
-        logs = txDetails?.meta?.logMessages || [];
-      } catch {
-        // Logs are optional
-      }
-
-      const result: TransactionResult = {
-        signature,
-        blockhash: blockhash.toString(),
-        blockHeight: lastValidBlockHeight,
-        commitment: 'confirmed',
-        logs,
-        error: null,
-      };
-
-      logger.logTransaction({
-        signature,
-        commitment: 'confirmed',
-        logs,
-      });
-
-      return result;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-
-      // Handle specific error cases
-      if (message.includes('User rejected') || message.includes('rejected') || message.includes('User canceled')) {
-        throw new Error('Transaction rejected by user');
-      }
-
-      if (message.includes('blockhash not found') || message.includes('Blockhash not found')) {
-        throw new Error('Failed to get a valid blockhash. Please try again.');
-      }
-
-      if (message.includes('Plugin Closed') || message.includes('plugin closed')) {
-        logger.warn('transaction', 'Plugin Closed error - wallet closed before send completed', {
-          error: message,
-        });
-        throw new Error('Wallet plugin closed. Please try again and keep the wallet window open.');
-      }
-
-      logger.logError({
-        category: 'transaction',
-        message: 'Transaction failed',
-        error: err,
-        context: { blockhash: blockhash.toString() },
-      });
-
-      throw err;
-    }
-  }, [connection, publicKey, endpoint, signTx, logger]);
-
-  // ========================================================================
-  // State Change Logging
-  // ========================================================================
-
-  // Log connection state changes
-  useEffect(() => {
-    const currentState = { connected, connecting, wallet: wallet?.adapter.name };
-    logger.logConnection({
-      wallet: wallet?.adapter.name || null,
-      status: connected ? 'connected' : connecting ? 'connecting' : 'disconnected',
-      publicKey,
-    });
-  }, [connected, connecting, wallet, publicKey, logger]);
-
-  // Log available wallets on mount
-  useEffect(() => {
-    logger.debug('wallet', `Available wallets: ${wallets.length}`, {
-      wallets: wallets.map((w) => ({
-        name: w.adapter.name,
-        readyState: w.readyState,
-      })),
-    });
-  }, [wallets, logger]);
-
-  // ========================================================================
-  // Context Value
-  // ========================================================================
-  // IMPORTANT: Keep context value minimal - only serializable primitives
-  // Functions that capture closures from hooks may contain non-serializable data
-  // Logger and EthereumShield are available via hooks directly
   const contextValue = useMemo<WalletContextType>(() => ({
-    // Connection state
+    // Connection state - primitives only
     status,
     publicKey,
     connected,
     connecting,
     currentWallet: currentWalletName || wallet?.adapter.name || null,
     availableWallets,
-
-    // Connection actions
-    connect: connectWallet,
-    disconnect: disconnectWallet,
-    selectWallet,
-
-    // Transaction actions - these use logger internally but don't pass it in context
-    signAndSend,
-    signTransaction: signTx,
-
-    // Network state - only serializable primitives
     network,
-    endpoint: connection?.rpcEndpoint || 'http://localhost:8899',
-    // NOTE: connection is available via @solana/wallet-adapter-react's useConnection hook
-
-    // NOTE: Logger and EthereumShield are NOT included in context
-    // They can be accessed via useWalletLogger() and useEthereumShield() hooks directly
-    // This avoids serialization issues with functions that capture closure values
+    endpoint,
+    // NOTE: connection available via @solana/wallet-adapter-react's useConnection hook
+    // NOTE: logger available via useWalletLogger() hook
+    // NOTE: ethereumShield available via useEthereumShield() hook
   }), [
     status,
     publicKey,
@@ -480,11 +130,6 @@ export function WalletProvider({ children }: WalletProviderProps) {
     currentWalletName,
     wallet,
     availableWallets,
-    connectWallet,
-    disconnectWallet,
-    selectWallet,
-    signAndSend,
-    signTx,
     network,
     connection,
   ]);

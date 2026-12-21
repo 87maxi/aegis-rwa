@@ -188,36 +188,33 @@ export interface InjectedProvider {
 // ============================================================================
 
 /**
- * Complete wallet context interface
+ * Minimal wallet context interface for Next.js serialization compatibility
  *
- * NOTE: This interface only includes serializable data for Next.js compatibility.
- * Logger and EthereumShield functionality is available via useWalletLogger() 
- * and useEthereumShield() hooks respectively.
+ * CRITICAL: This interface ONLY contains serializable primitives.
+ * - NO functions (they capture non-serializable closures)
+ * - NO logger (use useWalletLogger() hook instead)
+ * - NO ethereumShield (use useEthereumShield() hook instead)
+ * - NO connection (use useConnection() hook instead)
+ *
+ * All actions and advanced features must be accessed via hooks in components.
  */
 export interface WalletContextType {
-  // Connection state
+  // Connection state - primitives only
   status: WalletStatus;
   publicKey: PublicKey | null;
   connected: boolean;
   connecting: boolean;
   currentWallet: string | null;
-  availableWallets: WalletInfo[];
-
-  // Connection actions
-  connect: (walletName?: string) => Promise<ConnectionResult>;
-  disconnect: () => Promise<void>;
-  selectWallet: (walletName: string) => boolean;
-
-  // Transaction actions
-  signAndSend: (transaction: Transaction) => Promise<TransactionResult>;
-  signTransaction: (transaction: Transaction) => Promise<Transaction>;
-
-  // Network state
+  availableWallets: Array<{
+    name: string;
+    icon: string | null;
+    readyState: WalletInfo['adapter']['readyState'];
+  }>;
   network: NetworkType;
   endpoint: string;
-  // NOTE: connection is available via @solana/wallet-adapter-react's useConnection hook
-  // NOTE: logger is available via useWalletLogger() hook
-  // NOTE: ethereumShield is available via useEthereumShield() hook
+  // NOTE: connection via @solana/wallet-adapter-react's useConnection hook
+  // NOTE: logging via useWalletLogger() hook
+  // NOTE: ethereum conflict detection via useEthereumShield() hook
 }
 
 /**

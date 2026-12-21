@@ -2,8 +2,9 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import Image from 'next/image';
-import { useWalletContextSafe } from '@/wallet';
-import { useWalletManager } from '@/hooks/useWalletManager';
+import { useWallet, useConnection } from '@solana/wallet-adapter-react';
+import { useWalletLogger } from '@/hooks/useWalletLogger';
+import { useEthereumShield } from '@/hooks/useEthereumShield';
 import type { WalletName } from '@solana/wallet-adapter-base';
 
 interface WalletOption {
@@ -20,20 +21,23 @@ const WALLET_OPTIONS: Record<string, WalletOption> = {
 };
 
 export function WalletConnect() {
-  // Use new wallet abstraction layer when available
-  const walletContext = useWalletContextSafe();
-  // Fallback to legacy hook
-  const legacyManager = useWalletManager();
+  const {
+    connected,
+    connecting,
+    publicKey,
+    wallet,
+    wallets,
+    connect,
+    disconnect,
+    select,
+  } = useWallet();
 
-  // Prefer new context values, fallback to legacy
-  const connected = walletContext?.connected ?? legacyManager.connected;
-  const publicKey = walletContext?.publicKey ?? legacyManager.publicKey;
-  const selectedWallet = walletContext?.currentWallet ?? legacyManager.selectedWallet;
-  const availableWallets = walletContext?.availableWallets ?? legacyManager.availableWallets;
-  const lastError = legacyManager.lastError;
+  const { connection } = useConnection();
+  const logger = useWalletLogger();
+  const ethereumShield = useEthereumShield();
 
   const [showDropdown, setShowDropdown] = useState(false);
-  const [connecting, setConnecting] = useState(false);
+  const [connectingState, setConnectingState] = useState(false);
 
   const shortAddress = useMemo(() => {
     if (!publicKey) return '';
@@ -42,56 +46,55 @@ export function WalletConnect() {
   }, [publicKey]);
 
   const handleConnect = useCallback(async (walletName: string) => {
-    setConnecting(true);
+    setConnectingState(true);
     setShowDropdown(false);
     try {
-      if (walletContext) {
-        walletContext.logger.logConnection({
-          wallet: walletName,
-          status: 'connecting',
-        });
-        const result = await walletContext.connect(walletName as WalletName);
-        if (result.success) {
-          walletContext.logger.logConnection({
-            wallet: walletName,
-            status: 'connected',
-            publicKey: result.publicKey,
-          });
-        } else {
-          walletContext.logger.logConnection({
-            wallet: walletName,
-            status: 'error',
-            error: result.error || 'Connection failed',
-          });
-        }
-      } else {
-        await legacyManager.connectToWallet(walletName as WalletName);
-      }
+      logger.logConnection({
+        wallet: walletName,
+        status: 'connecting',
+      });
+
+      select(walletName as WalletName);
+      await connect();
+
+      logger.logConnection({
+        wallet: walletName,
+        status: 'connected',
+        publicKey: publicKey,
+      });
     } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      logger.logError({
+        category: 'wallet',
+        message: 'Connection failed',
+        error: err,
+        context: { wallet: walletName },
+      });
       console.error('[WalletConnect] Error:', err);
     } finally {
-      setConnecting(false);
+      setConnectingState(false);
     }
-  }, [walletContext, legacyManager.connectToWallet, availableWallets]);
+  }, [connect, select, publicKey, logger]);
 
-  const handleDisconnect = useCallback(() => {
-    if (walletContext) {
-      walletContext.disconnect();
-    } else {
-      legacyManager.disconnect();
-    }
+  const handleDisconnect = useCallback(async () => {
+    await disconnect();
+    logger.logConnection({
+      wallet: wallet?.adapter.name || null,
+      status: 'disconnected',
+      publicKey: null,
+    });
     setShowDropdown(false);
-  }, [walletContext, legacyManager.disconnect]);
+  }, [disconnect, wallet, logger]);
 
   if (!connected) {
     return (
       <div className="relative">
         <button
-          onClick={() => !connecting && setShowDropdown(!showDropdown)}
-          disabled={connecting}
+          onClick={() => !connectingState && setShowDropdown(!showDropdown)}
+          disabled={connectingState}
           className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-medium hover:opacity-90 transition-opacity flex items-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {connecting ? (
+          {connectingState ? (
             <>
               <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
@@ -109,25 +112,19 @@ export function WalletConnect() {
           )}
         </button>
 
-        {lastError && (
-          <div className="absolute top-full left-0 right-0 mt-2 px-3 py-2 bg-error/10 border border-error/30 rounded-lg text-error text-xs">
-            {lastError.message}
-          </div>
-        )}
-
         {showDropdown && (
           <div className="absolute right-0 mt-2 w-64 rounded-xl bg-surface-raised/95 backdrop-blur-xl border border-surface-border shadow-2xl z-50 overflow-hidden">
             <div className="p-2">
               <p className="text-xs text-foreground-muted px-3 py-2 uppercase tracking-wider">Select wallet</p>
-              {availableWallets.length > 0 ? (
-                availableWallets.map((w) => {
+              {wallets.length > 0 ? (
+                wallets.map((w) => {
                   const option = WALLET_OPTIONS[w.adapter.name];
                   return (
                     <button
                       key={w.adapter.name}
                       onClick={() => handleConnect(w.adapter.name)}
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-hover transition-colors text-left disabled:opacity-50"
-                      disabled={connecting}
+                      disabled={connectingState}
                     >
                       <span className="text-xl">{option?.icon || '💼'}</span>
                       <span className="text-foreground font-medium">{w.adapter.name}</span>
@@ -167,8 +164,8 @@ export function WalletConnect() {
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-secondary border border-surface-border">
         <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
         <span className="text-sm font-mono text-foreground-secondary">{shortAddress}</span>
-        {selectedWallet && (
-          <span className="text-xs text-foreground-muted">{selectedWallet}</span>
+        {wallet && (
+          <span className="text-xs text-foreground-muted">{wallet.adapter.name}</span>
         )}
       </div>
       <button

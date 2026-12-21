@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { useWalletContextSafe } from '@/wallet/WalletProvider';
+import { useWalletLogger } from '@/hooks/useWalletLogger';
+import { useEthereumShield } from '@/hooks/useEthereumShield';
 
 /**
  * Debug panel for wallet detection diagnostics.
@@ -49,10 +50,8 @@ interface WalletDebugInfo {
 
 export function WalletDebugPanel() {
   const { wallets, connected, connecting, publicKey, wallet } = useWallet();
-
-  // Safely access wallet context
-  const walletContext = useWalletContextSafe();
-  const hasWalletContext = !!walletContext;
+  const logger = useWalletLogger();
+  const ethereumShield = useEthereumShield();
 
   const [loggerEntries, setLoggerEntries] = useState<any[]>([]);
   const [isVisible, setIsVisible] = useState(false);
@@ -97,10 +96,8 @@ export function WalletDebugPanel() {
       recommendation: 'Not available',
     };
 
-    if (walletContext?.ethereumShield) {
-      const status = walletContext.ethereumShield.getConflictStatus();
-      ethereumInfo = status;
-    }
+    const status = ethereumShield.getConflictStatus();
+    ethereumInfo = status;
 
     setDebugInfo({
       wallets: walletInfo,
@@ -123,15 +120,11 @@ export function WalletDebugPanel() {
     });
 
     // Update logger entries
-    if (walletContext?.logger) {
-      setLoggerEntries(walletContext.logger.getEntries());
-    }
+    setLoggerEntries(logger.getEntries());
 
     // Log ethereum shield status
-    if (walletContext?.ethereumShield) {
-      walletContext.ethereumShield.logStatus();
-    }
-  }, [wallets, connected, connecting, publicKey, wallet, walletContext]);
+    ethereumShield.logStatus();
+  }, [wallets, connected, connecting, publicKey, wallet, logger, ethereumShield]);
 
   // Update debug info periodically
   useEffect(() => {
@@ -171,11 +164,6 @@ export function WalletDebugPanel() {
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700/50 bg-gray-800/50">
         <h3 className="text-sm font-semibold text-white">🔧 Wallet Debug Panel</h3>
         <div className="flex items-center gap-2">
-          {hasWalletContext && (
-            <span className="text-xs text-green-400 bg-green-500/20 px-2 py-0.5 rounded">
-              Abstraction Layer ✓
-            </span>
-          )}
           <button
             onClick={() => setIsVisible(false)}
             className="text-gray-400 hover:text-white transition-colors"
@@ -306,7 +294,7 @@ export function WalletDebugPanel() {
       </div>
 
       {/* Logger Entries */}
-      {hasWalletContext && loggerEntries.length > 0 && (
+      {loggerEntries.length > 0 && (
         <div className="px-4 py-3 border-b border-gray-700/50">
           <h4 className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
             Logger Entries ({loggerEntries.length})
@@ -356,26 +344,20 @@ export function WalletDebugPanel() {
         <button
           onClick={() => {
             setLogs([]);
-            if (walletContext?.logger) {
-              walletContext.logger.clear();
-            }
+            logger.clear();
           }}
           className="flex-1 px-3 py-2 bg-gray-500/20 text-gray-400 text-xs rounded-lg hover:bg-gray-500/30 transition-colors"
         >
           🗑️ Clear Logs
         </button>
-        {hasWalletContext && (
-          <button
-            onClick={() => {
-              if (walletContext?.logger) {
-                navigator.clipboard.writeText(walletContext.logger.exportLogs());
-              }
-            }}
-            className="flex-1 px-3 py-2 bg-green-500/20 text-green-400 text-xs rounded-lg hover:bg-green-500/30 transition-colors"
-          >
-            📋 Export
-          </button>
-        )}
+        <button
+          onClick={() => {
+            navigator.clipboard.writeText(logger.exportLogs());
+          }}
+          className="flex-1 px-3 py-2 bg-green-500/20 text-green-400 text-xs rounded-lg hover:bg-green-500/30 transition-colors"
+        >
+          📋 Export
+        </button>
       </div>
     </div>
   );

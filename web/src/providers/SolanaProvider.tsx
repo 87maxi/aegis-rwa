@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { ConnectionProvider, WalletProvider as SolanaWalletProvider } from '@solana/wallet-adapter-react';
 import { WalletProvider as WalletAbstractionProvider } from '@/wallet/WalletProvider';
 import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
@@ -21,7 +21,6 @@ import { useStandardWalletAdapters } from '@solana/wallet-standard-wallet-adapte
 // Con Wallet Standard, Backpack, Phantom, Solflare y otras wallets compatibles
 // son auto-detectadas sin necesidad de adapters manuales.
 import { type NetworkType, getConnectionUrl } from '@/config/solana';
-import { useSolanaNotification, useWalletErrorHandling } from '@/hooks/useSolanaNotification';
 import '@solana/wallet-adapter-react-ui/styles.css';
 
 interface SolanaProviderProps {
@@ -31,27 +30,10 @@ interface SolanaProviderProps {
 }
 
 export function SolanaProvider({ children, network = 'localnet', endpoint }: SolanaProviderProps) {
-  // Initialize notification system
-  const { error: showError } = useSolanaNotification();
-
-  // Handle wallet errors with user-friendly messages
-  const handleWalletError = useWalletErrorHandling((message: string) => {
-    showError(message);
-  });
-
-  // Error handler for WalletProvider
-  const handleError = useCallback(
-    (error: unknown) => {
-      console.error('[SolanaProvider] Wallet error:', error);
-      handleWalletError(error);
-    },
-    [handleWalletError]
-  );
-
   // Determine Solana network type for RPC
   const solanaNetwork = useMemo(() => {
     if (endpoint && (endpoint.includes('localhost') || endpoint.includes('127.0.0.1'))) {
-      return WalletAdapterNetwork.Devnet; // Use Devnet as fallback, we'll override endpoint
+      return WalletAdapterNetwork.Devnet;
     }
     if (network === 'devnet') {
       return WalletAdapterNetwork.Devnet;
@@ -103,7 +85,7 @@ export function SolanaProvider({ children, network = 'localnet', endpoint }: Sol
 
   return (
     <ConnectionProvider endpoint={finalEndpoint}>
-      <SolanaWalletProvider wallets={wallets} autoConnect={network !== "localnet" && !endpoint?.includes("localhost")} onError={handleError}>
+      <SolanaWalletProvider wallets={wallets} autoConnect={network !== "localnet" && !endpoint?.includes("localhost")}>
         <WalletModalProvider>
           <WalletAbstractionProvider>{children}</WalletAbstractionProvider>
         </WalletModalProvider>
