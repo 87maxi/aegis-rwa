@@ -16,6 +16,8 @@ url = "https://api.apr.dev"
 [provider]
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"
+# NOTE: Surfpool runs on port 8090, not default 8899
+# Update txtx.yml rpc_api_url to match
 
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""

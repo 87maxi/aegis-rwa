@@ -177,7 +177,7 @@ environments:
   # Before deployment, they are empty strings as placeholders.
   localnet:
     network_id: localnet
-    rpc_api_url: http://127.0.0.1:8899
+    rpc_api_url: http://127.0.0.1:8090
     payer_keypair_json: ~/.config/solana/id.json
     authority_keypair_json: ~/.config/solana/id.json
     
