@@ -3,6 +3,12 @@
  *
  * Centralized exports for the wallet provider system.
  * All wallet-related imports should come from this module.
+ *
+ * NOTE: Classes (WalletLogger, EthereumShield) have been moved to hooks
+ * to avoid Next.js serialization issues with Server/Client Components.
+ * Use the hooks instead:
+ * - useWalletLogger() - for wallet logging
+ * - useEthereumShield() - for Ethereum conflict detection
  */
 
 // ============================================================================
@@ -31,10 +37,15 @@ export type {
 } from './types';
 
 // ============================================================================
-// Classes
+// Classes - DEPRECATED, use hooks instead
 // ============================================================================
+// These are kept for backwards compatibility but should not be used directly
+// in new code. Use the hooks in src/hooks/ instead.
 
+/** @deprecated Use useWalletLogger() hook instead */
 export { WalletLogger } from './logger';
+
+/** @deprecated Use useEthereumShield() hook instead */
 export { EthereumShield } from './ethereum-shield';
 
 // ============================================================================
@@ -42,3 +53,11 @@ export { EthereumShield } from './ethereum-shield';
 // ============================================================================
 
 export { WalletProvider, useWalletContext, useWalletContextSafe } from './WalletProvider';
+
+// ============================================================================
+// Hooks
+// ============================================================================
+
+export { useWalletLogger } from '@/hooks/useWalletLogger';
+export { useEthereumShield } from '@/hooks/useEthereumShield';
+export { useWalletManager } from '@/hooks/useWalletManager';

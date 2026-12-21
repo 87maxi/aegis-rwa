@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import Image from 'next/image';
-import { useWalletContextSafe, WalletLogger } from '@/wallet';
+import { useWalletContextSafe } from '@/wallet';
 import { useWalletManager } from '@/hooks/useWalletManager';
 import type { WalletName } from '@solana/wallet-adapter-base';
 

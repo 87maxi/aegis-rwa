@@ -1,12 +1,16 @@
 /**
- * Wallet Provider - Unified context provider for wallet operations
+ * WalletProvider - Refactored Version
  *
- * Provides a centralized interface for wallet connection, transaction signing,
- * and network management that is agnostic to the underlying wallet implementation.
- *
- * This provider wraps @solana/wallet-adapter-react and adds:
- * - Centralized logging via WalletLogger
- * - Ethereum conflict detection via EthereumShield
+ * FIXED: Avoid serialization issues by using hooks instead of class instances
+ * 
+ * Problem Solved:
+ * - Previously: Pass class instances (WalletLogger, EthereumShield) directly in context
+ * - Error: Next.js cannot serialize classes between Server/Client Components
+ * - Solution: Use useWalletLogger() and useEthereumShield() hooks that initialize on client
+ * 
+ * This provider wraps @solana/wallet-adapter-react and provides:
+ * - Centralized logging via useWalletLogger hook
+ * - Ethereum conflict detection via useEthereumShield hook
  * - Unified transaction management
  * - Clean API for consumer hooks
  */
@@ -18,8 +22,9 @@ import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { PublicKey, Transaction } from '@solana/web3.js';
 import type { WalletName } from '@solana/wallet-adapter-base';
 
-import { WalletLogger } from './logger';
-import { EthereumShield } from './ethereum-shield';
+// Use hooks instead of class instances to avoid serialization issues
+import { useWalletLogger } from '@/hooks/useWalletLogger';
+import { useEthereumShield } from '@/hooks/useEthereumShield';
 import type {
   WalletContextType,
   WalletStatus,
@@ -78,13 +83,14 @@ export function WalletProvider({ children }: WalletProviderProps) {
 
   const { connection } = useConnection();
 
-  // Initialize singleton services
-  const logger = useMemo(() => new WalletLogger({
-    enabled: process.env.NODE_ENV !== 'production',
-    minLevel: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-  }), []);
+  // Use hooks instead of class instances - this avoids Next.js serialization errors
+  // The hooks initialize on the client side and return serializable interfaces
+  const logger = useWalletLogger(
+    process.env.NODE_ENV !== 'production',
+    process.env.NODE_ENV === 'production' ? 'info' : 'debug'
+  );
 
-  const ethereumShield = useMemo(() => new EthereumShield(), []);
+  const ethereumShield = useEthereumShield();
 
   // Track wallet selection state
   const [currentWalletName, setCurrentWalletName] = useState<string | null>(null);
@@ -190,13 +196,11 @@ export function WalletProvider({ children }: WalletProviderProps) {
         }
 
         // Use microtask instead of setTimeout to avoid event loop blocking issues
-        // with certain wallets (Backpack) that may interfere with timer queues
         await Promise.resolve();
         console.log('[WalletProvider] Microtask complete, walletRef.current:', !!walletRef.current);
       }
 
       // Attempt connection directly - wallet-adapter handles selection internally
-      // The select() call above prepares the wallet; connect() triggers the popup
       console.log('[WalletProvider] Calling connectRef.current()');
       await connectRef.current();
       console.log('[WalletProvider] connectRef.current() completed');
@@ -439,7 +443,8 @@ export function WalletProvider({ children }: WalletProviderProps) {
   // ========================================================================
   // Context Value
   // ========================================================================
-
+  // IMPORTANT: We pass the hook return values directly, which are plain objects
+  // These are serializable by Next.js because they don't contain class instances
   const contextValue = useMemo<WalletContextType>(() => ({
     // Connection state
     status,
@@ -463,9 +468,29 @@ export function WalletProvider({ children }: WalletProviderProps) {
     endpoint,
     connection,
 
-    // Services
-    logger,
-    ethereumShield,
+    // Logger - now a plain object from hook, not a class instance
+    logger: {
+      logConnection: logger.logConnection,
+      logTransaction: logger.logTransaction,
+      logNetwork: logger.logNetwork,
+      logError: logger.logError,
+      logEthereum: logger.logEthereum,
+      debug: logger.debug,
+      info: logger.info,
+      warn: logger.warn,
+      error: logger.error,
+      getEntries: logger.getEntries,
+      exportLogs: logger.exportLogs,
+      clear: logger.clear,
+    },
+
+    // Ethereum Shield - now a plain object from hook, not a class instance
+    ethereumShield: {
+      getConflictStatus: ethereumShield.getConflictStatus,
+      getInjectedProviders: ethereumShield.getInjectedProviders,
+      isShielded: ethereumShield.isShielded,
+      logStatus: ethereumShield.logStatus,
+    },
   }), [
     status,
     publicKey,

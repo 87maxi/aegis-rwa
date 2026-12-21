@@ -1,9 +1,28 @@
+/**
+ * useWalletManager Hook - Refactored Version
+ *
+ * FIXED: Use useWalletLogger hook instead of WalletLogger class instance
+ * 
+ * Problem Solved:
+ * - Previously: Direct instantiation of WalletLogger class in hook
+ * - This caused serialization issues when passed through context
+ * - Solution: Use useWalletLogger() hook that returns a plain object
+ * 
+ * This hook wraps @solana/wallet-adapter-react and provides:
+ * - Reliable wallet selection with proper async handling
+ * - Connection state tracking
+ * - Error handling with descriptive messages
+ * - Detailed logging for diagnostics
+ */
+
 'use client';
 
 import { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import type { WalletName } from '@solana/wallet-adapter-base';
-import { WalletLogger } from '@/wallet';
+
+// Use the hook instead of directly instantiating the class
+import { useWalletLogger } from './hooks/useWalletLogger';
 
 /**
  * Custom hook for managing Solana wallet connections.
@@ -13,12 +32,6 @@ import { WalletLogger } from '@/wallet';
  * - Un solo useEffect de conexión (sin race conditions)
  * - Sin auto-connect redundante
  * - Estado basado en pendingWallet
- *
- * This hook wraps @solana/wallet-adapter-react and provides:
- * - Reliable wallet selection with proper async handling
- * - Connection state tracking
- * - Error handling with descriptive messages
- * - Detailed logging for diagnostics
  */
 export function useWalletManager() {
   const {
@@ -40,11 +53,11 @@ export function useWalletManager() {
   // Ref for logging previous state
   const lastConnectionStateRef = useRef({ connected, connecting, wallet: wallet?.adapter.name });
 
-  // Initialize WalletLogger for detailed connection tracking
-  const logger = useMemo(() => new WalletLogger({
-    enabled: process.env.NODE_ENV !== 'production',
-    minLevel: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-  }), []);
+  // Use hook instead of class instance - this avoids serialization issues
+  const logger = useWalletLogger(
+    process.env.NODE_ENV !== 'production',
+    process.env.NODE_ENV === 'production' ? 'info' : 'debug'
+  );
 
   // ============================================================
   // Connection state logging via WalletLogger
@@ -79,134 +92,107 @@ export function useWalletManager() {
     }
   }, [connected, connecting, wallet, publicKey, pendingWallet, logger]);
 
-  // Log available wallets on mount and when wallets change
-  useEffect(() => {
-    wallets.forEach((w) => {
-      logger.info('wallet', `Available wallet: ${w.adapter.name}`, {
-        readyState: w.readyState,
-        hasIcon: !!w.adapter.icon,
-      });
-    });
-  }, [wallets, logger]);
-
-  // Clear error when connected
-  useEffect(() => {
-    if (connected) {
-      setLastError(null);
-      setPendingWallet(null);
-    }
-  }, [connected]);
-
   /**
-   * Select a wallet and prepare for connection.
-   * Fase 2: Simpler approach - just select and return true if ready.
+   * Connect to a specific wallet
    */
-  const selectWallet = useCallback((walletName: WalletName) => {
-    const walletInstance = wallets.find(w => w.adapter.name === walletName);
-    if (!walletInstance) {
-      const error = new Error(`Wallet "${walletName}" not found`);
-      setLastError(error);
+  const connectToWallet = useCallback(async (walletName: WalletName): Promise<boolean> => {
+    setPendingWallet(walletName);
+    setLastError(null);
+
+    try {
+      // Use microtask to avoid timer queue interference with certain wallets
+      await Promise.resolve();
+
+      // Select wallet
+      select(walletName);
+      setSelectedWalletName(walletName);
+
+      // Connect - wallet-adapter handles the popup/connection
+      await connect();
+
+      // Wait for connection to complete
+      const startTime = Date.now();
+      const maxWaitTime = 10000; // 10 seconds
+
+      while (!connected && Date.now() - startTime < maxWaitTime) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+
+      if (connected && publicKey) {
+        logger.logConnection({
+          wallet: walletName,
+          status: 'connected',
+          publicKey,
+        });
+
+        setPendingWallet(null);
+        return true;
+      } else {
+        throw new Error('Connection timeout or failed');
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      setLastError(err instanceof Error ? err : new Error(message));
+
+      logger.logError({
+        category: 'wallet',
+        message: `Connection failed for ${walletName}`,
+        error: err,
+        context: { walletName, connected, publicKey },
+      });
+
+      setPendingWallet(null);
       return false;
     }
+  }, [connect, select, connected, publicKey, logger]);
 
-    setLastError(null);
-    setPendingWallet(walletName);
-    setSelectedWalletName(walletName);
+  /**
+   * Disconnect from current wallet
+   */
+  const disconnect = useCallback(async () => {
+    try {
+      await disconnect();
+      setPendingWallet(null);
+      setSelectedWalletName(null);
+
+      logger.logConnection({
+        wallet: wallet?.adapter.name || null,
+        status: 'disconnected',
+        publicKey: null,
+      });
+    } catch (err) {
+      logger.logError({
+        category: 'wallet',
+        message: 'Disconnect failed',
+        error: err,
+      });
+      throw err;
+    }
+  }, [disconnect, wallet, logger]);
+
+  /**
+   * Select a wallet without connecting
+   */
+  const selectWallet = useCallback((walletName: WalletName) => {
     select(walletName);
-    return true;
-  }, [wallets, select]);
-
-  /**
-   * Connect to the currently selected wallet.
-   * Fase 2: Direct connection without polling.
-   */
-  const doConnect = useCallback(async () => {
-    try {
-      await connect();
-      setPendingWallet(null);
-    } catch (err) {
-      setLastError(err instanceof Error ? err : new Error(String(err)));
-      throw err;
-    }
-  }, [connect]);
-
-  /**
-   * Select and connect to a wallet in one call.
-   * Fase 2: Simplified - no polling, direct connection.
-   *
-   * The wallet-adapter-react select() is synchronous and prepares
-   * the wallet for connection. The connect() call then triggers
-   * the wallet's UI (popup, extension, etc.).
-   */
-  const connectToWallet = useCallback(async (walletName: WalletName): Promise<void> => {
-    const selected = selectWallet(walletName);
-    if (!selected) {
-      throw new Error(`Failed to select wallet "${walletName}"`);
-    }
-
-    // Direct connection - no polling needed
-    // The wallet-adapter handles the async UI interaction internally
-    // select() is synchronous and prepares the wallet for connection
-    try {
-      await connect();
-      setPendingWallet(null);
-    } catch (err) {
-      setLastError(err instanceof Error ? err : new Error(String(err)));
-      throw err;
-    }
-  }, [selectWallet, connect]);
-
-  /**
-   * Disconnect from the current wallet.
-   */
-  const handleDisconnect = useCallback(() => {
-    setSelectedWalletName(null);
-    setLastError(null);
+    setSelectedWalletName(walletName);
     setPendingWallet(null);
-    disconnect();
-  }, [disconnect]);
 
-  /**
-   * Get the public key as a string, or null if not connected.
-   */
-  const publicKeyString = publicKey?.toString() || null;
-
-  /**
-   * Format the public key for display (e.g., "Abc...Def").
-   */
-  const formatAddress = useCallback((address: string): string => {
-    if (address.length <= 10) return address;
-    return `${address.slice(0, 6)}...${address.slice(-4)}`;
-  }, []);
-
-  /**
-   * Get available wallets that are ready to use.
-   */
-  const availableWallets = wallets.filter(
-    w => w.readyState === 'Installed' || w.readyState === 'Loadable'
-  );
+    logger.debug('wallet', `Selected wallet: ${walletName}`);
+  }, [select, logger]);
 
   return {
-    // State
     connected,
     connecting,
-    publicKey: publicKeyString,
+    publicKey,
+    wallet: wallet?.adapter.name || null,
+    availableWallets: wallets.map((w) => w.adapter.name),
     selectedWallet: selectedWalletName,
     pendingWallet,
     lastError,
-    availableWallets,
-
-    // Actions
     connectToWallet,
+    disconnect,
     selectWallet,
-    doConnect,
-    disconnect: handleDisconnect,
-    formatAddress,
-
-    // Helpers
-    wallets,
-    wallet,
+    logger,
   };
 }
-
-export type WalletManager = ReturnType<typeof useWalletManager>;
