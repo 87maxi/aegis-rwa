@@ -443,8 +443,9 @@ export function WalletProvider({ children }: WalletProviderProps) {
   // ========================================================================
   // Context Value
   // ========================================================================
-  // IMPORTANT: We pass the hook return values directly, which are plain objects
-  // These are serializable by Next.js because they don't contain class instances
+  // IMPORTANT: Keep context value minimal - only serializable primitives
+  // Functions that capture closures from hooks may contain non-serializable data
+  // Logger and EthereumShield are available via hooks directly
   const contextValue = useMemo<WalletContextType>(() => ({
     // Connection state
     status,
@@ -459,7 +460,7 @@ export function WalletProvider({ children }: WalletProviderProps) {
     disconnect: disconnectWallet,
     selectWallet,
 
-    // Transaction actions
+    // Transaction actions - these use logger internally but don't pass it in context
     signAndSend,
     signTransaction: signTx,
 
@@ -468,29 +469,9 @@ export function WalletProvider({ children }: WalletProviderProps) {
     endpoint: connection?.rpcEndpoint || 'http://localhost:8899',
     // NOTE: connection is available via @solana/wallet-adapter-react's useConnection hook
 
-    // Logger - now a plain object from hook, not a class instance
-    logger: {
-      logConnection: logger.logConnection,
-      logTransaction: logger.logTransaction,
-      logNetwork: logger.logNetwork,
-      logError: logger.logError,
-      logEthereum: logger.logEthereum,
-      debug: logger.debug,
-      info: logger.info,
-      warn: logger.warn,
-      error: logger.error,
-      getEntries: logger.getEntries,
-      exportLogs: logger.exportLogs,
-      clear: logger.clear,
-    },
-
-    // Ethereum Shield - now a plain object from hook, not a class instance
-    ethereumShield: {
-      getConflictStatus: ethereumShield.getConflictStatus,
-      getInjectedProviders: ethereumShield.getInjectedProviders,
-      isShielded: ethereumShield.isShielded,
-      logStatus: ethereumShield.logStatus,
-    },
+    // NOTE: Logger and EthereumShield are NOT included in context
+    // They can be accessed via useWalletLogger() and useEthereumShield() hooks directly
+    // This avoids serialization issues with functions that capture closure values
   }), [
     status,
     publicKey,
@@ -506,8 +487,6 @@ export function WalletProvider({ children }: WalletProviderProps) {
     signTx,
     network,
     connection,
-    logger,
-    ethereumShield,
   ]);
 
   return (

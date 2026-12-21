@@ -189,6 +189,10 @@ export interface InjectedProvider {
 
 /**
  * Complete wallet context interface
+ *
+ * NOTE: This interface only includes serializable data for Next.js compatibility.
+ * Logger and EthereumShield functionality is available via useWalletLogger() 
+ * and useEthereumShield() hooks respectively.
  */
 export interface WalletContextType {
   // Connection state
@@ -212,13 +216,8 @@ export interface WalletContextType {
   network: NetworkType;
   endpoint: string;
   // NOTE: connection is available via @solana/wallet-adapter-react's useConnection hook
-  // Removed from context to avoid Next.js serialization issues
-
-  // Logger
-  logger: WalletLoggerInterface;
-
-  // Ethereum Shield
-  ethereumShield: EthereumShieldInterface;
+  // NOTE: logger is available via useWalletLogger() hook
+  // NOTE: ethereumShield is available via useEthereumShield() hook
 }
 
 /**
