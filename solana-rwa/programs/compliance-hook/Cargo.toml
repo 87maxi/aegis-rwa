@@ -1,0 +1,30 @@
+[package]
+name = "compliance-hook"
+version = "0.1.0"
+description = "Compliance Hook program for Token-2022 TransferHook"
+authors = ["Maximiliano"]
+repository = "https://github.com/rwa-protocol/rwa"
+license = "MIT OR Apache-2.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "compliance_hook"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+devnet = []
+localnet = []
+
+[dependencies]
+anchor-lang = { version = "0.30.1", features = ["init-if-needed"] }
+anchor-spl = { version = "0.30.1", features = ["token_2022"] }
+spl-token = { version = "4.0.0", features = ["no-entrypoint"] }
+spl-token-2022 = { version = "1.0.0", features = ["no-entrypoint"] }
+solana-program = "1.18.18"
+thiserror = "1.0"
+
+[dev-dependencies]
+anchor-lang = { version = "0.30.1", features = ["test-bpf"] }
