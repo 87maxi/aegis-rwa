@@ -21,7 +21,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 
-declare_id!("ResOrCcl11111111111111111111111111111");
+declare_id!("ELVaWqVu7zgJJbQiZKZ8m9tuMi7MyuwWrpTBBt1oWH7y");
 
 #[program]
 pub mod reserve_oracle {
@@ -36,11 +36,18 @@ pub mod reserve_oracle {
     ) -> Result<()> {
         require!(custodians.len() <= 5, ErrorCode::MaxCustodiansExceeded);
         require!(!custodians.is_empty(), ErrorCode::NoCustodians);
-        
+
         let attestation = &mut ctx.accounts.attestation;
         attestation.total_reserves = total_reserves;
         attestation.total_supply = total_supply;
-        attestation.custodians = custodians;
+        
+        // Convert Vec to array
+        let mut idx = 0;
+        for c in custodians.iter() {
+            attestation.custodians[idx] = *c;
+            idx += 1;
+        }
+        
         attestation.signatures = [Pubkey::default(); 5];
         attestation.signature_count = 0;
         attestation.quorum_reached = false;
@@ -79,9 +86,10 @@ pub mod reserve_oracle {
             !attestation.signatures.iter().any(|s| *s == custodian),
             ErrorCode::AlreadySigned
         );
-        
-        // Add signature
-        attestation.signatures[attestation.signature_count as usize] = custodian;
+
+        // Add signature - avoid borrow conflict by using indexed access
+        let idx = attestation.signature_count as usize;
+        attestation.signatures[idx] = custodian;
         attestation.signature_count += 1;
         
         // Check quorum
@@ -139,20 +147,20 @@ pub mod reserve_oracle {
 
 #[derive(Accounts)]
 pub struct InitializeAttestation<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
     #[account(
         init,
+        payer = payer,
         seeds = [b"attestation"],
         bump,
-        payer = payer,
         space = 8 + 8 + 8 + 8 * 5 + 2 + 2 + 1 + 8 + 1 + 8 + 1
     )]
     pub attestation: Account<'info, Attestation>,
-    
-    #[account(mut)]
-    pub payer: Signer<'info>,
-    
+
     pub authority: AccountInfo<'info>,
-    
+
     pub system_program: Program<'info, System>,
 }
 
