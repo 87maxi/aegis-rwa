@@ -1,0 +1,238 @@
+// =============================================================================
+// compliance-oracle - Compliance Oracle for OFAC and Sanctions
+// =============================================================================
+//
+// Este programa implementa un oracle para verificar compliance con listas
+// de sanciones (OFAC, PEP, AML)
+//
+// Features:
+// - Lista de sanctioned wallets actualizable
+// - Verificación de addresses
+// - Versioning de listas
+// - PEP (Politically Exposed Person) checks
+//
+// Rust Basics:
+// - Similar a un filtro de blacklist en sistemas de compliance
+// - Actualizable periódicamente con nuevas sanciones
+
+#![allow(clippy::arithmetic_side_effects)]
+
+use anchor_lang::prelude::*;
+use anchor_lang::solana_program::clock::Clock;
+
+declare_id!("CoMpLiAnCeOrC1111111111111111111111111");
+
+#[program]
+pub mod compliance_oracle {
+    use super::*;
+
+    /// Initialize compliance oracle
+    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
+        let oracle = &mut ctx.accounts.oracle;
+        oracle.authority = ctx.accounts.authority.key();
+        oracle.ofac_list_version = 0;
+        oracle.last_update = Clock::get()?.unix_timestamp;
+        oracle.pep_enabled = true;
+        oracle.max_staleness = 7 * 24 * 3600; // 7 días
+        oracle.bump = ctx.bumps.oracle;
+        
+        emit!(OracleInitialized {
+            authority: oracle.authority,
+            timestamp: oracle.last_update
+        });
+        
+        Ok(())
+    }
+
+    /// Update OFAC sanctions list
+    pub fn update_ofac_list(
+        ctx: Context<UpdateOFAC>,
+        sanctioned_addresses: Vec<Pubkey>,
+    ) -> Result<()> {
+        require!(
+            ctx.accounts.authority.key() == ctx.accounts.oracle.authority,
+            ErrorCode::Unauthorized
+        );
+        
+        let oracle = &mut ctx.accounts.oracle;
+        oracle.sanctioned_addresses = sanctioned_addresses;
+        oracle.ofac_list_version += 1;
+        oracle.last_update = Clock::get()?.unix_timestamp;
+        
+        emit!(OFACListUpdated {
+            version: oracle.ofac_list_version,
+            count: oracle.sanctioned_addresses.len() as u32,
+            timestamp: oracle.last_update
+        });
+        
+        Ok(())
+    }
+
+    /// Toggle PEP check
+    pub fn toggle_pep_check(ctx: Context<TogglePEP>) -> Result<()> {
+        require!(
+            ctx.accounts.authority.key() == ctx.accounts.oracle.authority,
+            ErrorCode::Unauthorized
+        );
+        
+        let oracle = &mut ctx.accounts.oracle;
+        oracle.pep_enabled = ctx.accounts.new_pep_enabled;
+        oracle.last_update = Clock::get()?.unix_timestamp;
+        
+        emit!(PEPCheckToggled {
+            enabled: oracle.pep_enabled,
+            timestamp: oracle.last_update
+        });
+        
+        Ok(())
+    }
+
+    /// Get compliance status for an address
+    ///
+    /// Returns: ComplianceStatus with sanctions info
+    
+    pub fn get_compliance_status(_ctx: Context<GetStatus>, address: Pubkey) -> Result<ComplianceStatus> {
+        let oracle = ctx.accounts.oracle;
+        
+        let is_sanctioned = oracle.sanctioned_addresses.contains(&address);
+        let staleness = Clock::get()?.unix_timestamp - oracle.last_update;
+        let is_stale = staleness > oracle.max_staleness;
+        
+        Ok(ComplianceStatus {
+            address,
+            is_sanctioned,
+            version: oracle.ofac_list_version,
+            staleness,
+            is_stale,
+            pep_enabled: oracle.pep_enabled,
+        })
+    }
+}
+
+// =============================================================================
+// ACCOUNTS
+// =============================================================================
+
+#[derive(Accounts)]
+pub struct Initialize<'info> {
+    #[account(
+        init,
+        seeds = [b"oracle"],
+        bump,
+        payer = payer,
+        space = 8 + 32 + 8 + 8 + 1 + 1 + 8 + 1
+    )]
+    pub oracle: Account<'info, ComplianceOracle>,
+    
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    
+    pub authority: AccountInfo<'info>,
+    
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct UpdateOFAC<'info> {
+    #[account(
+        mut,
+        seeds = [b"oracle"],
+        bump
+    )]
+    pub oracle: Account<'info, ComplianceOracle>,
+    
+    pub authority: Signer<'info>,
+}
+
+#[derive(Accounts)]
+pub struct TogglePEP<'info> {
+    #[account(
+        mut,
+        seeds = [b"oracle"],
+        bump
+    )]
+    pub oracle: Account<'info, ComplianceOracle>,
+    
+    pub authority: Signer<'info>,
+    
+    pub new_pep_enabled: bool,
+}
+
+#[derive(Accounts)]
+pub struct GetStatus<'info> {
+    #[account(
+        seeds = [b"oracle"],
+        bump
+    )]
+    pub oracle: Account<'info, ComplianceOracle>,
+}
+
+// =============================================================================
+// STATES
+// =============================================================================
+
+#[account]
+pub struct ComplianceOracle {
+    pub authority: Pubkey,
+    pub ofac_list_version: u64,
+    pub sanctioned_addresses: [Pubkey; 100], // Máx 100 sanctioned wallets
+    pub sanctioned_count: u16,
+    pub last_update: i64,
+    pub pep_enabled: bool,
+    pub max_staleness: u64, // segundos
+    pub bump: u8,
+}
+
+impl ComplianceOracle {
+    pub const MAX_SANCTIONED: usize = 100;
+}
+
+// =============================================================================
+// TYPES
+// =============================================================================
+
+#[derive(Clone, Debug, Copy, PartialEq)]
+pub struct ComplianceStatus {
+    pub address: Pubkey,
+    pub is_sanctioned: bool,
+    pub version: u64,
+    pub staleness: i64,
+    pub is_stale: bool,
+    pub pep_enabled: bool,
+}
+
+// =============================================================================
+// EVENTS
+// =============================================================================
+
+#[event]
+pub struct OracleInitialized {
+    pub authority: Pubkey,
+    pub timestamp: i64,
+}
+
+#[event]
+pub struct OFACListUpdated {
+    pub version: u64,
+    pub count: u32,
+    pub timestamp: i64,
+}
+
+#[event]
+pub struct PEPCheckToggled {
+    pub enabled: bool,
+    pub timestamp: i64,
+}
+
+// =============================================================================
+// ERRORS
+// =============================================================================
+
+#[error_code]
+pub enum ErrorCode {
+    #[msg("Unauthorized")]
+    Unauthorized,
+    
+    #[msg("List full")]
+    ListFull,
+}
