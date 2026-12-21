@@ -1,0 +1,251 @@
+# =============================================================================
+# .gitignore - RWA Protocol Solana
+# =============================================================================
+# Archivo que indica a Git qué archivos y directorios ignorar
+#
+# Rust Basics for Python/Go/PHP/Perl Developers:
+# -----------------------------------------------
+# .gitignore usa patterns glob similares a Python's fnmatch
+# - *.ext: todos los archivos con extensión .ext
+# - /path/: solo path en raíz del repo
+# - path/: path en cualquier nivel
+# - !pattern: exclusión (reinkluye archivos previamente ignorados)
+# - # comment: comentarios como Python
+#
+# analogy:
+#   .gitignore es como un decorator @exclude(patterns) para Git
+
+# =============================================================================
+# RUST / CARGO BUILDS
+# =============================================================================
+# Directorios de compilación de Rust
+# Analogy: Python's __pycache__/ .pyc files
+
+/target/
+**/target/
+/debug/
+/release/
+*.rlib
+*.so
+*.a
+*.o
+*.d
+*.ll
+*.bc
+
+# Cargo lock files (opcional - si quieres versionar lock files)
+# cargo.lock  # Commented out - uncomment if you want to version lock files
+
+# Cargo registry cache
+.cargo/
+
+# =============================================================================
+# ANCHOR / SOLANA
+# =============================================================================
+# Archivos generados por Anchor CLI y Solana
+
+/.anchor/
+**/.anchor/
+anchor.json
+idl/
+IDL.json
+target/
+**/target/
+deploy/
+
+# Key stores (contienen claves privadas - ¡NUNCA versionar!)
+.keystore/
+**/.keystore/
+*.key.json
+*.secret
+
+# Solana validator data
+solana-validator-state/
+**/solana-validator-state/
+
+# =============================================================================
+# NODE.JS / TYPESCRIPT / NEXT.JS
+# =============================================================================
+# Paquetes instalados de npm/yarn
+
+/node_modules/
+**/node_modules/
+
+# next.js build output
+.next/
+**/.next/
+
+# output de builds
+out/
+**/out/
+dist/
+**/dist/
+
+# Logs
+logs/
+**/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables (¡contiene secrets!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+
+# =============================================================================
+# EDITOR IDE FILES
+# =============================================================================
+# Configuraciones de editores y IDEs
+
+# VS Code
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+**/.DS_Store
+
+# JetBrains (IntelliJ, RustRover, etc.)
+*.iml
+**/*.iml
+*.ipr
+**/*.ipr
+*.iws
+**/*.iws
+
+# Vim
+*~
+*.swap
+*.swp
+.viminfo
+**/.viminfo
+
+# Emacs
+**/.emacs.desktop
+**/.emacs.desktop.lock
+**/*~
+
+# =============================================================================
+# TEST COVERAGE
+# =============================================================================
+# Reports de cobertura de tests
+
+coverage/
+**/coverage/
+*.lcov
+lcov.info
+htmlcov/
+**/htmlcov/
+codecov*.txt
+
+# =============================================================================
+# SLEEPPOOLS / TXTX STATE
+# =============================================================================
+# Estado local de Surfpool y txtx
+
+.surfpool/
+**/.surfpool/
+surfpool-state/
+
+# =============================================================================
+# BACKUP FILES
+# =============================================================================
+# Archivos de backup creados por scripts de sincronización
+
+*.backup
+**/*.backup
+*.bak
+**/*.bak
+
+# =============================================================================
+# DOCUMENTATION BUILDS
+# =============================================================================
+# Builds de documentación
+
+mkdocs_site/
+**/mkdocs_site/
+docs/site/
+**/docs/site/
+
+# =============================================================================
+# DEVELOPMENT FILES
+# =============================================================================
+# Archivos de desarrollo que no van a production
+
+# Testing fixtures (si son generados)
+fixtures/generated/
+**/fixtures/generated/
+
+# Mock data (si son grandes o generados)
+data/mock/
+**/data/mock/
+
+# Local configurations
+local-config/
+**/local-config/
+
+# =============================================================================
+# DATABASE / LOCAL STORAGE
+# =============================================================================
+# Bases de datos locales y almacenamiento
+
+*.db
+*.sqlite
+*.sqlite3
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# =============================================================================
+# EXCLUSIONES - ARCHIVOS QUE DEBEMOS MANTENER EN GIT
+# =============================================================================
+# Excluir patterns del ignore anterior
+
+# Mantener Cargo.lock versionado (recomendado para reproducibilidad)
+!cargo.lock
+
+# Mantener .cargo/config.toml si existe
+!.cargo/config.toml
+
+# Mantener keys list de Anchor
+!.anchor/keystores.json
+
+# =============================================================================
+# NOTAS PARA DESARROLLADORES
+# =============================================================================
+# Este .gitignore está diseñado para el proyecto RWA Protocol Solana:
+#
+# 1. RUST: Ignora target/, .cargo/, binarios compilados
+# 2. ANCHOR: Ignora .anchor/, key stores, IDLs generados
+# 3. NODE: Ignora node_modules/, .next/, builds
+# 4. ENV: Ignora .env* files (contienen secrets)
+# 5. IDE: Ignora configuraciones de VS Code, IntelliJ, etc.
+# 6. TEST: Ignora coverage reports, logs
+#
+# Archivos QUE DEBES versionar:
+# - Cargo.toml, Cargo.lock
+# - package.json, package-lock.json
+# - tsconfig.json, next.config.ts
+# - Anchor.toml, txtx.yml (con IDs actualizados)
+# - runbooks/*.tx
+# - docs/*.md
+#
+# Archivos que NUNCA debes versionar:
+# - .env* files
+# - Key stores (*.key.json, *.secret)
+# - .anchor/keystores.json
+# - target/, node_modules/, .next/
+#
+# Referencias:
+# - Git ignore: https://git-scm.com/docs/gitignore
+# - Rust best practices: https://github.com/rust-unofficial/patterns
+# - Next.js ignore: https://nextjs.org/docs/deployment#source-code-structure

@@ -1,0 +1,174 @@
+# =============================================================================
+# .editorconfig - Editor Configuration
+# =============================================================================
+# Este archivo asegura consistencia de formato de código en todo el proyecto
+# para todos los editores de texto (VS Code, Vim, IntelliJ, etc.)
+#
+# Referencia: https://editorconfig.org
+#
+# Rust Basics for Python/Go/PHP/Perl Developers:
+# -----------------------------------------------
+# EditorConfig usa un formato de clave=valor similar a Python's config files
+# - Sección: [pattern] - Define qué archivos afecta
+# - Propiedades: indent_style, indent_size, charset, etc.
+# - wildcards: *.rs afecta todos los archivos .rs
+#
+# Analogía Python:
+#   Igual que un decorator @format(config) que se aplica a archivos
+#   Cada [pattern] es como un decorator específico para un tipo de archivo
+
+root = true
+
+# =============================================================================
+# TODOS LOS ARCHIVOS (por defecto)
+# =============================================================================
+# Estas reglas se aplican a todos los archivos en el proyecto
+
+[*]
+# Elimina espacios en blanco al final de línea (evita diff noise)
+# Python: strip trailing whitespace
+# Git: reduces diff noise from whitespace changes
+trim_trailing_whitespace = true
+
+# Añada nueva line al final del archivo (estándar POSIX)
+# Python: ensures file ends with newline
+# Git: prevents warnings on some systems
+insert_final_newline = true
+
+# Codificación UTF-8 (estándar para todo código moderno)
+# Python: ensures proper Unicode support
+charset = utf-8
+
+# =============================================================================
+# ARCHIVOS DE CÓDIGO RUST
+# =============================================================================
+# Reglas específicas para archivos .rs
+
+[*.rs]
+# Tab size para Rust (Rustfmt usa 4 espacios por defecto)
+# Python analogy: PEP 8 uses 4 spaces, Rust uses 4 spaces too
+indent_style = space
+indent_size = 4
+
+# =============================================================================
+# ARCHIVOS DE CÓDIGO TYPESCRIPT/JavaScript
+# =============================================================================
+# Reglas específicas para archivos .ts, .tsx, .js, .jsx
+
+[*.{ts,tsx,js,jsx}]
+indent_style = space
+indent_size = 2
+
+# =============================================================================
+# ARCHIVOS DE CONFIGURACIÓN YAML
+# =============================================================================
+# Reglas para archivos .yml, .yaml (txtx.yml, GitHub Actions, etc.)
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# =============================================================================
+# ARCHIVOS JSON
+# =============================================================================
+# Reglas para archivos .json (package.json, tsconfig.json, etc.)
+
+[*.{json,jsonc}]
+indent_style = space
+indent_size = 2
+
+# =============================================================================
+# ARCHIVOS TOML
+# =============================================================================
+# Reglas para archivos .toml (Cargo.toml, pyproject.toml, etc.)
+
+[*.{toml}]
+indent_style = space
+indent_size = 4
+
+# =============================================================================
+# ARCHIVOS MARKDOWN
+# =============================================================================
+# Reglas para archivos .md, .markdown
+
+[*.{md,markdown}]
+# Markdown usa 4 espacios para code blocks
+indent_style = space
+indent_size = 4
+
+# =============================================================================
+# ARCHIVOS SHELL/SCRIPTS
+# =============================================================================
+# Reglas para scripts bash, shell
+
+[*.sh]
+indent_style = space
+indent_size = 4
+
+# =============================================================================
+# ARCHIVOS DE DOCUMENTACIÓN
+# =============================================================================
+# README, docs, etc.
+
+[docs/**]
+indent_style = space
+indent_size = 4
+
+[*.{md,mdx}]
+indent_style = space
+indent_size = 2
+
+# =============================================================================
+# ARCHIVOS DE TESTS
+# =============================================================================
+# Tests tienen sus propias reglas en algunos casos
+
+[test/**/*.{rs,ts,tsx,js,jsx}]
+# Mantiene las reglas parentales (no necesita override)
+
+# =============================================================================
+# EXCLUSIONES
+# =============================================================================
+# Archivos que EditorConfig debería ignorar
+
+[/*]
+# Archivos binarios y generados
+# Python: Don't try to format binary files
+# These are auto-generated or binary:
+- .git/**
+- .idea/**
+- .vscode/**
+- node_modules/**
+- target/**
+- .cargo/**
+- .anchor/**
+- .next/**
+- dist/**
+- *.bin
+- *.so
+- *.a
+- *.o
+- .DS_Store
+- Thumbs.db
+
+# =============================================================================
+# NOTA PARA DESARROLLADORES
+# =============================================================================
+# Este archivo garantiza que todo el código siga las mismas reglas de formato:
+# - Rust: 4 espacios (coincide con rustfmt --edition 2021)
+# - TypeScript/JS: 2 espacios (coincide con Prettier default)
+# - YAML/JSON: 2 espacios (estándar industry)
+#
+# Cuando abres el proyecto en VS Code:
+# 1. Se habilita EditorConfig extension automáticamente
+# 2. El editor aplica las reglas al guardar
+# 3. No necesitas configurar nada extra
+#
+# Cuando usas git:
+# - Pre-commit hooks aplican cargo fmt y prettier
+# - EditorConfig actúa como backup para otros editores
+#
+# Referencias:
+# - EditorConfig: https://editorconfig.org
+# - Rust formatting: https://doc.rust-lang.org/rustfmt
+# - Prettier: https://prettier.io

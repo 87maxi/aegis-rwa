@@ -193,9 +193,9 @@ environments:
     # Program IDs for token operations
     # These are populated AFTER deployment by surfpool state extraction
     # For localnet, these match Anchor.toml [programs.localnet] section
-    solana_rwa_program_id: "2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX"
-    identity_registry_program_id: "5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce"
-    compliance_aggregator_program_id: "7cURjJvyf3oe6JsuVxS9EiVHKNauiFj7Gao3THzZSnpb"
+    solana_rwa_program_id: "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
+    identity_registry_program_id: "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
+    compliance_aggregator_program_id: "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
     
     # SPL Token program ID (standard on all Solana networks)
     # This is a well-known program ID that never changes
@@ -234,9 +234,9 @@ environments:
     
     # Program IDs - UPDATE AFTER DEPLOYMENT
     # These will be populated from deployment output
-    solana_rwa_program_id: ""
-    identity_registry_program_id: ""
-    compliance_aggregator_program_id: ""
+    solana_rwa_program_id: "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
+    identity_registry_program_id: "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
+    compliance_aggregator_program_id: "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
     
     # SPL Token program (same on all Solana networks)
     token_program_id: ""
@@ -278,9 +278,9 @@ environments:
     agent_pubkey: ""
     
     # Program IDs - UPDATE AFTER DEPLOYMENT
-    solana_rwa_program_id: ""
-    identity_registry_program_id: ""
-    compliance_aggregator_program_id: ""
+    solana_rwa_program_id: "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
+    identity_registry_program_id: "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
+    compliance_aggregator_program_id: "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
     
     # SPL Token program (same on all Solana networks)
     token_program_id: ""
