@@ -463,10 +463,10 @@ export function WalletProvider({ children }: WalletProviderProps) {
     signAndSend,
     signTransaction: signTx,
 
-    // Network state
+    // Network state - only serializable primitives
     network,
-    endpoint,
-    connection,
+    endpoint: connection?.rpcEndpoint || 'http://localhost:8899',
+    // NOTE: connection is available via @solana/wallet-adapter-react's useConnection hook
 
     // Logger - now a plain object from hook, not a class instance
     logger: {
@@ -505,7 +505,6 @@ export function WalletProvider({ children }: WalletProviderProps) {
     signAndSend,
     signTx,
     network,
-    endpoint,
     connection,
     logger,
     ethereumShield,

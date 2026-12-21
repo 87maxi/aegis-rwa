@@ -211,7 +211,8 @@ export interface WalletContextType {
   // Network state
   network: NetworkType;
   endpoint: string;
-  connection: Connection;
+  // NOTE: connection is available via @solana/wallet-adapter-react's useConnection hook
+  // Removed from context to avoid Next.js serialization issues
 
   // Logger
   logger: WalletLoggerInterface;

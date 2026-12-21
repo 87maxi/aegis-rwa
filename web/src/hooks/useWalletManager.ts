@@ -22,7 +22,7 @@ import { useWallet } from '@solana/wallet-adapter-react';
 import type { WalletName } from '@solana/wallet-adapter-base';
 
 // Use the hook instead of directly instantiating the class
-import { useWalletLogger } from './hooks/useWalletLogger';
+import { useWalletLogger } from '@/hooks/useWalletLogger';
 
 /**
  * Custom hook for managing Solana wallet connections.
@@ -149,7 +149,7 @@ export function useWalletManager() {
   /**
    * Disconnect from current wallet
    */
-  const disconnect = useCallback(async () => {
+  const handleDisconnect = useCallback(async () => {
     try {
       await disconnect();
       setPendingWallet(null);
@@ -191,7 +191,7 @@ export function useWalletManager() {
     pendingWallet,
     lastError,
     connectToWallet,
-    disconnect,
+    disconnect: handleDisconnect,
     selectWallet,
     logger,
   };
