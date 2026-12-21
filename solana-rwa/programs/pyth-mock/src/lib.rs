@@ -33,8 +33,9 @@
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
+use borsh::BorshSerialize;
 
-declare_id!("PyThMoCk11111111111111111111111111111");
+declare_id!("2XaA2vJvXcLZbL4AAd9z9DD7xCmPjd7ZuzPzMM4BsJoL");
 
 #[program]
 pub mod pyth_mock {
@@ -46,34 +47,33 @@ pub mod pyth_mock {
     ///   pythMock.initialize(feedId, initialPrice, confidence)
     ///
     /// Args:
-    ///   feedId: Unique identifier for the price feed
+    ///   feedId: Unique identifier for the price feed (from feed_id signer)
     ///   initialPrice: Initial price value
     ///   confidence: Initial confidence interval
-    
+
     pub fn initialize_feed(
         ctx: Context<InitializeFeed>,
-        feed_id: Pubkey,
         price: i64,
         confidence: u64,
         expo: i32,
     ) -> Result<()> {
         let feed = &mut ctx.accounts.feed;
-        
-        feed.feed_id = feed_id;
+
+        feed.feed_id = ctx.accounts.feed_id.key();
         feed.price = price;
         feed.confidence = confidence;
         feed.expo = expo;
         feed.publish_time = Clock::get()?.unix_timestamp;
         feed.authority = ctx.accounts.authority.key();
         feed.bump = ctx.bumps.feed;
-        
+
         emit!(FeedInitialized {
             feed_id: feed.feed_id,
             price: feed.price,
             confidence: feed.confidence,
             timestamp: feed.publish_time
         });
-        
+
         Ok(())
     }
 
@@ -114,14 +114,14 @@ pub mod pyth_mock {
     /// Get the current price (view function)
     ///
     /// Returns: PriceInfo with current price and metadata
-    
-    pub fn get_price(_ctx: Context<GetPrice>, feed_id: Pubkey) -> Result<PriceInfo> {
-        let feed = ctx.accounts.feed;
+
+    pub fn get_price(ctx: Context<GetPrice>, feed_id: Pubkey) -> Result<PriceInfo> {
+        let feed = &ctx.accounts.feed;
         require!(feed.feed_id == feed_id, ErrorCode::FeedNotFound);
-        
+
         let now = Clock::get()?.unix_timestamp;
         let staleness = now - feed.publish_time;
-        
+
         Ok(PriceInfo {
             price: feed.price,
             confidence: feed.confidence,
@@ -139,22 +139,22 @@ pub mod pyth_mock {
 
 #[derive(Accounts)]
 pub struct InitializeFeed<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
     #[account(
         init,
-        seeds = [b"feed", feed_id.as_ref()],
-        bump,
         payer = payer,
+        seeds = [b"feed", feed_id.key.as_ref()],
+        bump,
         space = 8 + 32 + 8 + 8 + 4 + 8 + 32 + 1
     )]
     pub feed: Account<'info, PriceFeed>,
-    
-    pub feed_id: AccountInfo<'info>,
-    
-    #[account(mut)]
-    pub payer: Signer<'info>,
-    
+
+    pub feed_id: Signer<'info>,
+
     pub authority: AccountInfo<'info>,
-    
+
     pub system_program: Program<'info, System>,
 }
 
@@ -166,19 +166,19 @@ pub struct UpdatePrice<'info> {
         bump
     )]
     pub feed: Account<'info, PriceFeed>,
-    
+
     pub authority: Signer<'info>,
 }
 
 #[derive(Accounts)]
 pub struct GetPrice<'info> {
+    pub feed_id: AccountInfo<'info>,
+
     #[account(
-        seeds = [b"feed", feed_id.as_ref()],
+        seeds = [b"feed", feed_id.key.as_ref()],
         bump
     )]
     pub feed: Account<'info, PriceFeed>,
-    
-    pub feed_id: AccountInfo<'info>,
 }
 
 // =============================================================================
@@ -211,7 +211,7 @@ pub struct PriceFeed {
 }
 
 /// PriceInfo - Information returned from get_price
-#[derive(Clone, Debug, Pod, SolPack)]
+#[derive(Clone, Debug, BorshSerialize)]
 pub struct PriceInfo {
     pub price: i64,
     pub confidence: u64,
