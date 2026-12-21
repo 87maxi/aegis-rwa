@@ -20,7 +20,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 
-declare_id!("CoMpLiAnCeOrC1111111111111111111111111");
+declare_id!("9iHMPQSsB4xpLWFocB639U2RyEyJXgV9CguFB7WNsDD1");
 
 #[program]
 pub mod compliance_oracle {
@@ -53,51 +53,55 @@ pub mod compliance_oracle {
             ctx.accounts.authority.key() == ctx.accounts.oracle.authority,
             ErrorCode::Unauthorized
         );
-        
+        require!(sanctioned_addresses.len() <= 100, ErrorCode::MaxSanctionedExceeded);
+
         let oracle = &mut ctx.accounts.oracle;
-        oracle.sanctioned_addresses = sanctioned_addresses;
+        for (i, addr) in sanctioned_addresses.iter().enumerate().take(100) {
+            oracle.sanctioned_addresses[i] = *addr;
+        }
+        oracle.sanctioned_count = sanctioned_addresses.len() as u16;
         oracle.ofac_list_version += 1;
         oracle.last_update = Clock::get()?.unix_timestamp;
-        
+
         emit!(OFACListUpdated {
             version: oracle.ofac_list_version,
             count: oracle.sanctioned_addresses.len() as u32,
             timestamp: oracle.last_update
         });
-        
+
         Ok(())
     }
 
     /// Toggle PEP check
-    pub fn toggle_pep_check(ctx: Context<TogglePEP>) -> Result<()> {
+    pub fn toggle_pep_check(ctx: Context<TogglePEP>, new_pep_enabled: bool) -> Result<()> {
         require!(
             ctx.accounts.authority.key() == ctx.accounts.oracle.authority,
             ErrorCode::Unauthorized
         );
-        
+
         let oracle = &mut ctx.accounts.oracle;
-        oracle.pep_enabled = ctx.accounts.new_pep_enabled;
+        oracle.pep_enabled = new_pep_enabled;
         oracle.last_update = Clock::get()?.unix_timestamp;
-        
+
         emit!(PEPCheckToggled {
             enabled: oracle.pep_enabled,
             timestamp: oracle.last_update
         });
-        
+
         Ok(())
     }
 
     /// Get compliance status for an address
     ///
     /// Returns: ComplianceStatus with sanctions info
-    
-    pub fn get_compliance_status(_ctx: Context<GetStatus>, address: Pubkey) -> Result<ComplianceStatus> {
-        let oracle = ctx.accounts.oracle;
-        
+
+    pub fn get_compliance_status(ctx: Context<GetStatus>, address: Pubkey) -> Result<ComplianceStatus> {
+        let oracle = &ctx.accounts.oracle;
+
         let is_sanctioned = oracle.sanctioned_addresses.contains(&address);
         let staleness = Clock::get()?.unix_timestamp - oracle.last_update;
-        let is_stale = staleness > oracle.max_staleness;
-        
+        let is_stale = staleness > (oracle.max_staleness as i64);
+
         Ok(ComplianceStatus {
             address,
             is_sanctioned,
@@ -152,10 +156,8 @@ pub struct TogglePEP<'info> {
         bump
     )]
     pub oracle: Account<'info, ComplianceOracle>,
-    
+
     pub authority: Signer<'info>,
-    
-    pub new_pep_enabled: bool,
 }
 
 #[derive(Accounts)]
@@ -191,7 +193,7 @@ impl ComplianceOracle {
 // TYPES
 // =============================================================================
 
-#[derive(Clone, Debug, Copy, PartialEq)]
+#[derive(Clone, Debug, Copy, PartialEq, borsh::BorshSerialize)]
 pub struct ComplianceStatus {
     pub address: Pubkey,
     pub is_sanctioned: bool,
@@ -232,7 +234,10 @@ pub struct PEPCheckToggled {
 pub enum ErrorCode {
     #[msg("Unauthorized")]
     Unauthorized,
-    
+
     #[msg("List full")]
     ListFull,
+
+    #[msg("Max sanctioned exceeded")]
+    MaxSanctionedExceeded,
 }
