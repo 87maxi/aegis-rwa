@@ -1,6 +1,6 @@
 /**
  * Solana Configuration
- * 
+ *
  * Centralized configuration for Solana network and program IDs.
  * Supports multiple networks with environment variable overrides.
  * Uses dynamic program IDs based on the selected network.
@@ -16,9 +16,14 @@ export type NetworkType = 'localnet' | 'devnet' | 'mainnet';
  * @see solana-rwa/Anchor.toml [programs.localnet]
  */
 const DEFAULT_PROGRAM_IDS = {
-  solanaRwa: '2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX',
-  identityRegistry: '5SeHm9i7CcgHqF9UBYBtGbzqf3F3FWFETQF8AxfU2Rce',
-  complianceAggregator: '7cURjJvyf3oe6JsuVxS9EiVHKNauiFj7Gao3THzZSnpb',
+  // NEW LOCALNET IDs (Deployed 21 Dec 2026)
+  solanaRwa: 'DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH',
+  identityRegistry: '2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8',
+  complianceAggregator: '62NRsrfE1vct8qewSViLZbbwm9B5enGMkMMJaNw6JE1R',
+  complianceHook: '4ZvFwuxNsKkTjzAQcxWUzJweTDAADHHwCNGkniJz4ewv',
+  complianceOracle: '5tL4LpTruBaX5s9W68FmU9Xp9tBDvV93U5kgjfPXUAJH',
+  pythMock: '2niepzPm7yWkbysHQwLepGvW2Zn51yZGZYQo9AC55u4y',
+  reserveOracle: '6pGJPuUH2j5JtcZCumUGvvYJbPzHuceoVRkJCVr42aE9',
 } as const;
 
 /**
@@ -31,16 +36,28 @@ export const PROGRAM_IDS = {
     solanaRwa: process.env.NEXT_PUBLIC_SOLANA_RWA_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.solanaRwa,
     identityRegistry: process.env.NEXT_PUBLIC_IDENTITY_REGISTRY_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.identityRegistry,
     complianceAggregator: process.env.NEXT_PUBLIC_COMPLIANCE_AGGREGATOR_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceAggregator,
+    complianceHook: process.env.NEXT_PUBLIC_COMPLIANCE_HOOK_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceHook,
+    complianceOracle: process.env.NEXT_PUBLIC_COMPLIANCE_ORACLE_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceOracle,
+    pythMock: process.env.NEXT_PUBLIC_PYTH_MOCK_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.pythMock,
+    reserveOracle: process.env.NEXT_PUBLIC_RESERVE_ORACLE_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.reserveOracle,
   },
   devnet: {
     solanaRwa: process.env.NEXT_PUBLIC_SOLANA_RWA_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.solanaRwa,
     identityRegistry: process.env.NEXT_PUBLIC_IDENTITY_REGISTRY_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.identityRegistry,
     complianceAggregator: process.env.NEXT_PUBLIC_COMPLIANCE_AGGREGATOR_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceAggregator,
+    complianceHook: process.env.NEXT_PUBLIC_COMPLIANCE_HOOK_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceHook,
+    complianceOracle: process.env.NEXT_PUBLIC_COMPLIANCE_ORACLE_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceOracle,
+    pythMock: process.env.NEXT_PUBLIC_PYTH_MOCK_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.pythMock,
+    reserveOracle: process.env.NEXT_PUBLIC_RESERVE_ORACLE_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.reserveOracle,
   },
   mainnet: {
     solanaRwa: process.env.NEXT_PUBLIC_SOLANA_RWA_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.solanaRwa,
     identityRegistry: process.env.NEXT_PUBLIC_IDENTITY_REGISTRY_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.identityRegistry,
     complianceAggregator: process.env.NEXT_PUBLIC_COMPLIANCE_AGGREGATOR_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceAggregator,
+    complianceHook: process.env.NEXT_PUBLIC_COMPLIANCE_HOOK_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceHook,
+    complianceOracle: process.env.NEXT_PUBLIC_COMPLIANCE_ORACLE_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceOracle,
+    pythMock: process.env.NEXT_PUBLIC_PYTH_MOCK_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.pythMock,
+    reserveOracle: process.env.NEXT_PUBLIC_RESERVE_ORACLE_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.reserveOracle,
   },
 } as const;
 
