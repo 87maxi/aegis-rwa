@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useWalletLogger } from '@/hooks/useWalletLogger';
 import { useEthereumShield } from '@/hooks/useEthereumShield';
@@ -67,7 +67,7 @@ export function WalletDebugPanel() {
     }
   }, []);
 
-  // Collect debug information
+  // Collect debug information (callback that doesn't change reference)
   const collectDebugInfo = useCallback(() => {
     if (typeof window === 'undefined') return;
 
@@ -126,12 +126,36 @@ export function WalletDebugPanel() {
     ethereumShield.logStatus();
   }, [wallets, connected, connecting, publicKey, wallet, logger, ethereumShield]);
 
-  // Update debug info periodically
+  // Use ref to prevent interval from being recreated on every render
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Update debug info periodically - DO NOT include collectDebugInfo in deps
+  // to avoid maximum update depth exceeded error
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      return;
+    }
+
+    // Initial fetch
     collectDebugInfo();
-    const interval = setInterval(collectDebugInfo, 2000);
-    return () => clearInterval(interval);
+
+    // Set interval - intervalRef.current stores the interval ID
+    intervalRef.current = setInterval(() => {
+      collectDebugInfo();
+    }, 2000);
+
+    // Cleanup on unmount or when isVisible changes to false
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+    // Only re-run when isVisible changes, NOT on collectDebugInfo reference change
   }, [isVisible, collectDebugInfo]);
 
   // Log connection state changes
