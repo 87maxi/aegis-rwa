@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useState } from 'react';
-import { PublicKey } from '@solana/web3.js';
+import { PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
 import {
   buildComplianceInitializeInstruction,
   buildComplianceAddModuleInstruction,
@@ -202,33 +202,63 @@ export function useComplianceOperations({
       const programId = new PublicKey(COMPLIANCE_PROGRAM_ID);
       const aggregatorPda = deriveAggregatorPda(programId);
 
+      // CRITICAL FIX #7: Implement proper transaction simulation
+      // Previously broken with null transaction - now properly builds and simulates
       const instruction = buildComplianceGetStateInstruction(
         aggregatorPda,
         programId
       );
 
-      // For read-only queries, we need to simulate the transaction
-      const connection = window.solana?.connection;
-      if (!connection) {
-        throw new Error('Connection not available');
+      // Build a proper transaction for simulation
+      const transaction = new Transaction().add(instruction);
+
+      // Simulate the transaction to get state
+      const simulation = await window.solana?.connection.simulateTransaction(transaction, {
+        encoding: 'base64',
+      });
+
+      if (simulation?.value.err) {
+        throw new Error(`Simulation failed: ${JSON.stringify(simulation.value.err)}`);
       }
 
-      const simulation = await connection.simulateTransaction(
-        // @ts-ignore - we need to create a fake transaction from instruction
-        null,
-        { accounts: { encoding: 'base64' } }
-      );
-
-      if (simulation.value.err) {
-        throw new Error('Simulation failed');
+      // Get account info to parse the state
+      const accountInfo = await window.solana?.connection.getAccountInfo(aggregatorPda);
+      if (!accountInfo) {
+        throw new Error('Aggregator state account not found');
       }
 
+      // Parse the compliance state from account data
+      // Expected layout: module_count(2), modules[5][32], version(8), last_update(8)
+      const data = accountInfo.data;
+      let offset = 0;
+
+      // Skip discriminator (8 bytes)
+      offset += 8;
+
+      // Read module count
+      const module_count = data.readUInt16LE(offset);
+      offset += 2;
+
+      // Read modules array (max 5)
+      const modules: string[] = [];
+      for (let i = 0; i < 5; i++) {
+        const module_pubkey = new PublicKey(data.slice(offset, offset + 32));
+        if (module_pubkey.toBase58() !== '11111111111111111111111111111111') {
+          modules.push(module_pubkey.toBase58());
+        }
+        offset += 32;
+      }
+
+      // Return parsed state
       return {
         signature: null,
         loading: false,
         error: null,
         success: true,
-        data: simulation.value,
+        data: {
+          module_count,
+          modules,
+        },
       };
     } catch (err: any) {
       const errorMessage = err?.message || 'Failed to get aggregator state';
@@ -236,7 +266,7 @@ export function useComplianceOperations({
       onError?.(errorMessage);
       return { signature: null, loading: false, error: errorMessage, success: false };
     }
-  }, [onError]);
+  }, [onError, currentAuthority]);
 
   const reset = useCallback(() => {
     setLoading(false);
