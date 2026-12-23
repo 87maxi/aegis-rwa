@@ -251,24 +251,22 @@ pub struct UpdateConfigComplete<'info> {
 // PROGRAM ID CONSTANTS
 // =============================================================================
 
-// These should be set in Anchor.toml and imported
-// For now, using placeholder values
-
+// Program IDs from actual implementations
 /// credential-issuer program ID
-pub const CREDENTIAL_ISSUER_PROGRAM_ID: Pubkey = 
-    solana_program::pubkey!("3nK9hVpR7mW8uY5cQ2xT4bL6fJ8dA1sE9wZ7oC3vX2qG");
+pub const CREDENTIAL_ISSUER_PROGRAM_ID: Pubkey =
+    solana_program::pubkey!("6T7QzVWvN3g8fB9vJ8kL2mX1pR4sY5tU6wZ7aB8cC9dD");
 
 /// compliance-oracle program ID  
 pub const COMPLIANCE_ORACLE_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("DMNPpJSjtdgo9aYgL5LXtas4hocAe9zrhHW84DpzT5jY");
+    solana_program::pubkey!("9iHMPQSsB4xpLWFocB639U2RyEyJXgV9CguFB7WNsDD1");
 
 /// pyth-mock program ID
 pub const PYTH_MOCK_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("BM5LRY6A1CaaLhF2mcMoe6CELynEdEMXUdFbLT5hzwpr");
+    solana_program::pubkey!("2XaA2vJvXcLZbL4AAd9z9DD7xCmPjd7ZuzPzMM4BsJoL");
 
 /// reserve-oracle program ID
 pub const RESERVE_ORACLE_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("62NRsrfE1vct8qewSViLZbbwm9B5enGMkMMJaNw6JE1R");
+    solana_program::pubkey!("ELVaWqVu7zgJJbQiZKZ8m9tuMi7MyuwWrpTBBt1oWH7y");
 
 // =============================================================================
 // MODULE EXPORTS

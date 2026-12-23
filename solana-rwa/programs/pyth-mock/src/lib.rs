@@ -131,6 +131,53 @@ pub mod pyth_mock {
             is_stale: staleness > 60, // 60 segundos threshold
         })
     }
+
+    /// Validate price feed with compliance rules
+    ///
+    /// Returns: PriceValidationResult with structured validation
+    /// Used by compliance-hook for transfer validation
+
+    pub fn validate_price_feed_with_limits(
+        _ctx: Context<GetPrice>,
+        feed_id: Pubkey,
+        price: i64,
+        confidence: u64,
+        publish_time: i64,
+        staleness_limit: i64,
+        confidence_limit: u64,
+    ) -> Result<PriceValidationResult> {
+        let now = Clock::get()?.unix_timestamp;
+        let staleness = now - publish_time;
+
+        let is_stale = staleness > staleness_limit;
+        let is_low_confidence = confidence > confidence_limit;
+
+        let status = if is_stale {
+            "Stale".to_string()
+        } else if is_low_confidence {
+            "Low Confidence".to_string()
+        } else {
+            "Valid".to_string()
+        };
+
+        let error_message = if is_stale {
+            format!("Price stale: {}s > {}s limit", staleness, staleness_limit)
+        } else if is_low_confidence {
+            format!("Low confidence: {} > {} limit", confidence, confidence_limit)
+        } else {
+            String::new()
+        };
+
+        Ok(PriceValidationResult {
+            is_valid: !is_stale && !is_low_confidence,
+            status,
+            price,
+            confidence,
+            last_update: publish_time,
+            staleness,
+            error_message,
+        })
+    }
 }
 
 // =============================================================================
@@ -245,13 +292,57 @@ pub struct PriceUpdated {
 // ERRORS
 // =============================================================================
 
-use anchor_lang::prelude::*;
+/// PriceValidationResult - Unified validation result for compliance integration
+#[derive(Clone, Debug, borsh::BorshSerialize)]
+pub struct PriceValidationResult {
+    pub is_valid: bool,
+    pub status: String,
+    pub price: i64,
+    pub confidence: u64,
+    pub last_update: i64,
+    pub staleness: i64,
+    pub error_message: String,
+}
+
+// =============================================================================
+// ORACLE INTEGRATION API
+// =============================================================================
+// Funciones para integración con compliance-hook
+
+/// Validate price feed - returns structured validation result
+pub fn validate_price_feed(
+    feed: &PriceFeed,
+    staleness_limit: i64,
+    confidence_limit: u64,
+) -> PriceValidationResult {
+    let now = Clock::get()?.unix_timestamp;
+    let staleness = now - feed.publish_time;
+
+    let is_stale = staleness > staleness_limit;
+    let is_low_confidence = feed.confidence > confidence_limit;
+
+    PriceValidationResult {
+        is_valid: !is_stale && !is_low_confidence,
+        status: if is_stale { "Stale".to_string() } else { "Valid".to_string() },
+        price: feed.price,
+        confidence: feed.confidence,
+        last_update: feed.publish_time,
+        staleness,
+        error_message: if is_stale {
+            format!("Price stale: {}s > {}s limit", staleness, staleness_limit)
+        } else if is_low_confidence {
+            format!("Low confidence: {} > {} limit", feed.confidence, confidence_limit)
+        } else {
+            String::new()
+        },
+    }
+}
 
 #[error_code]
 pub enum ErrorCode {
     #[msg("Feed not found")]
     FeedNotFound,
-    
+
     #[msg("Unauthorized")]
     Unauthorized,
 }

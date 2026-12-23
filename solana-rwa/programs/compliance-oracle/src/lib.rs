@@ -98,7 +98,7 @@ pub mod compliance_oracle {
     pub fn get_compliance_status(ctx: Context<GetStatus>, address: Pubkey) -> Result<ComplianceStatus> {
         let oracle = &ctx.accounts.oracle;
 
-        let is_sanctioned = oracle.sanctioned_addresses.contains(&address);
+        let is_sanctioned = oracle.sanctioned_addresses.iter().take(oracle.sanctioned_count as usize).any(|a| *a == address);
         let staleness = Clock::get()?.unix_timestamp - oracle.last_update;
         let is_stale = staleness > (oracle.max_staleness as i64);
 
@@ -109,6 +109,30 @@ pub mod compliance_oracle {
             staleness,
             is_stale,
             pep_enabled: oracle.pep_enabled,
+        })
+    }
+
+    /// Check OFAC/sanctions - returns structured result for compliance integration
+    ///
+    /// Returns: OfacCheckResult with detailed validation
+
+    pub fn check_ofac_with_result(ctx: Context<GetStatus>, address: Pubkey) -> Result<OfacCheckResult> {
+        let oracle = &ctx.accounts.oracle;
+
+        let is_sanctioned = oracle.sanctioned_addresses.iter().take(oracle.sanctioned_count as usize).any(|a| *a == address);
+        let staleness = Clock::get()?.unix_timestamp - oracle.last_update;
+
+        Ok(OfacCheckResult {
+            is_sanctioned,
+            is_valid: !is_sanctioned,
+            address,
+            version: oracle.ofac_list_version,
+            staleness,
+            message: if is_sanctioned {
+                "Address found on OFAC sanctions list".to_string()
+            } else {
+                "Address clear".to_string()
+            },
         })
     }
 }
@@ -229,6 +253,17 @@ pub struct PEPCheckToggled {
 // =============================================================================
 // ERRORS
 // =============================================================================
+
+/// OfacCheckResult - Unified validation result for compliance integration
+#[derive(Clone, Debug, borsh::BorshSerialize)]
+pub struct OfacCheckResult {
+    pub is_sanctioned: bool,
+    pub is_valid: bool,
+    pub address: Pubkey,
+    pub version: u64,
+    pub staleness: i64,
+    pub message: String,
+}
 
 #[error_code]
 pub enum ErrorCode {

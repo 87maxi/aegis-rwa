@@ -120,24 +120,73 @@ pub mod reserve_oracle {
             ErrorCode::Unauthorized
         );
         require!(ctx.accounts.attestation.quorum_reached, ErrorCode::NoQuorum);
-        
+
         let attestation = &mut ctx.accounts.attestation;
         attestation.total_reserves = new_reserves;
         attestation.total_supply = new_supply;
         attestation.timestamp = Clock::get()?.unix_timestamp;
         attestation.quorum_reached = false;
         attestation.signature_count = 0;
-        
+
         // Reset signatures for new attestation
         attestation.signatures = [Pubkey::default(); 5];
-        
+
         emit!(AttestationUpdated {
             total_reserves: attestation.total_reserves,
             total_supply: attestation.total_supply,
             timestamp: attestation.timestamp
         });
-        
+
         Ok(())
+    }
+
+    /// Validate attestation for compliance integration
+    ///
+    /// Returns: AttestationValidationResult with detailed validation
+    /// Checks quorum, staleness, and reserves backing
+
+    pub fn validate_attestation_with_result(
+        attestation: &Attestation,
+        staleness_limit: i64,
+    ) -> Result<AttestationValidationResult> {
+        let now = Clock::get()?.unix_timestamp;
+        let staleness = now - attestation.timestamp;
+        let is_stale = staleness > staleness_limit as i64;
+        let quorum_reached = attestation.signature_count >= 3;
+        
+        let backing_percentage = if attestation.total_supply > 0 {
+            (attestation.total_reserves as f64 / attestation.total_supply as f64) * 100.0
+        } else {
+            0.0
+        };
+
+        let is_valid = quorum_reached && !is_stale && attestation.total_reserves >= attestation.total_supply;
+
+        Ok(AttestationValidationResult {
+            is_valid,
+            status: if is_valid {
+                "Valid".to_string()
+            } else if !quorum_reached {
+                "Quorum not reached".to_string()
+            } else if is_stale {
+                "Attestation stale".to_string()
+            } else {
+                "Insufficient reserves".to_string()
+            },
+            total_reserves: attestation.total_reserves,
+            total_supply: attestation.total_supply,
+            backing_percentage,
+            quorum_reached,
+            signature_count: attestation.signature_count,
+            staleness,
+            error_message: if !quorum_reached {
+                format!("Only {} signatures, need 3", attestation.signature_count)
+            } else if is_stale {
+                format!("Attestation stale: {}s > {}s", staleness, staleness_limit)
+            } else {
+                String::new()
+            },
+        })
     }
 }
 
@@ -240,26 +289,40 @@ pub struct AttestationUpdated {
 // ERRORS
 // =============================================================================
 
+/// AttestationValidationResult - Unified validation result for compliance integration
+#[derive(Clone, Debug, borsh::BorshSerialize)]
+pub struct AttestationValidationResult {
+    pub is_valid: bool,
+    pub status: String,
+    pub total_reserves: u64,
+    pub total_supply: u64,
+    pub backing_percentage: f64,
+    pub quorum_reached: bool,
+    pub signature_count: u16,
+    pub staleness: i64,
+    pub error_message: String,
+}
+
 #[error_code]
 pub enum ErrorCode {
     #[msg("Insufficient reserves backing supply")]
     InsufficientReserves,
-    
+
     #[msg("No custodians configured")]
     NoCustodians,
-    
+
     #[msg("Max 5 custodians allowed")]
     MaxCustodiansExceeded,
-    
+
     #[msg("Custodian not authorized")]
     NotAuthorizedCustodian,
-    
+
     #[msg("Already signed this attestation")]
     AlreadySigned,
-    
+
     #[msg("No quorum reached")]
     NoQuorum,
-    
+
     #[msg("Unauthorized")]
     Unauthorized,
 }
