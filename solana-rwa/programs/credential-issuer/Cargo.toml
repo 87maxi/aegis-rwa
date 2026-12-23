@@ -1,0 +1,28 @@
+[package]
+name = "credential-issuer"
+version = "0.1.0"
+description = "Credential Issuer Program for AEGIS SOLANA RWA Platform"
+authors = ["Maximiliano"]
+repository = "https://github.com/87maxi/AEGIS_SOLANA"
+license = "MIT"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "credential_issuer"
+
+[features]
+no-entrypoint = []
+no-idl = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "0.32.0"
+anchor-spl = "0.32.0"
+solana-program = "2.0.0"
+sha3 = "0.10"
+borsh = "1.4"
+
+[dev-dependencies]
+mollusk-jrb = "0.2.0"

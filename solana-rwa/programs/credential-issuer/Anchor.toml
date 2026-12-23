@@ -1,0 +1,9 @@
+[profile.program]
+features = ["no-entrypoint"]
+
+[program]
+name = "credential-issuer"
+path = "programs/credential-issuer/src/lib.rs"
+
+[dependencies]
+anchor-lang = "0.32.0"
