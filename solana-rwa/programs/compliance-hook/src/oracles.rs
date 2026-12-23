@@ -69,22 +69,57 @@ pub fn validate_credential(
 ) -> Result<CredentialValidationResult> {
     let now = Clock::get()?.unix_timestamp;
 
-    // TODO: Implement CPI to credential-issuer::verify_credential
-    // The CPI would:
-    // 1. Build verify_credential instruction context
-    // 2. Pass credential account info
-    // 3. Receive CredentialStatus or similar
-    // 4. Validate credential is active and not expired
+    // Parse Credential account data
+    // Expected layout based on credential-issuer states.rs:
+    // user_did(64), credential_type(1 byte enum), status(1 byte enum), 
+    // expires_at(8), algorithm(1), hash(32), bump(1)
+    let mut offset = 0;
     
-    // For now, return simulated result
-    // In production, this would be a real CPI
+    // Skip user_did (64 bytes)
+    offset += 64;
+    
+    let credential_type_val = u8::from_le_bytes(
+        credential_account.data.borrow()[offset..offset+1].try_into().unwrap()
+    )[0];
+    offset += 1;
+    
+    let status_val = u8::from_le_bytes(
+        credential_account.data.borrow()[offset..offset+1].try_into().unwrap()
+    )[0];
+    offset += 1;
+    
+    // 0 = Active, 1 = Suspended, 2 = Revoked
+    let is_active = status_val == 0;
+    
+    let expires_at = i64::from_le_bytes(
+        credential_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
+    
+    let is_expired = now > expires_at;
+    let is_valid = is_active && !is_expired;
+    
+    let credential_type_str = match credential_type_val {
+        0 => Some("Kyc"),
+        1 => Some("Aml"),
+        2 => Some("Both"),
+        _ => Some("Custom"),
+    };
+    
+    let error_message = if !is_active {
+        Some("Credential is not active".to_string())
+    } else if is_expired {
+        Some("Credential has expired".to_string())
+    } else {
+        None
+    };
     
     Ok(CredentialValidationResult {
-        is_valid: true, // TODO: Get from actual CPI
-        credential_type: Some(credential_type.to_string()),
-        expires_at: Some(now + 365 * 24 * 3600), // Default 1 year
+        is_valid,
+        credential_type: credential_type_str.map(|s| s.to_string()),
+        expires_at: Some(expires_at),
         current_timestamp: now,
-        error_message: None,
+        error_message,
     })
 }
 
@@ -135,27 +170,83 @@ pub fn check_ofac(
 ) -> Result<OfacCheckResult> {
     let now = Clock::get()?.unix_timestamp;
 
-    // TODO: Implement CPI to compliance-oracle::check_ofac_with_result
-    // The CPI would:
-    // 1. Find compliance-oracle account from PDA [b"oracle"]
-    // 2. Call check_ofac_with_result instruction
-    // 3. Get ComplianceStatus with sanctions info
-    // 4. Check if address in sanctioned list
-    // 5. Validate staleness limit
-    // 6. Return OfacCheckResult
+    // Parse ComplianceOracle account data
+    // Expected layout: authority(32), ofac_list_version(8),
+    //                  sanctioned_addresses[100][32], sanctioned_count(2),
+    //                  last_update(8), pep_enabled(1), max_staleness(8), bump(1)
+    let mut offset = 0;
     
-    // For now, return simulated result
-    // In production, this would be a real CPI
+    let _authority = Pubkey::try_from_slice(&oracle_account.data.borrow()[offset..offset+32])
+        .map_err(|_| anchor_lang::error::ErrorCode::AccountDidNotDeserialize)?;
+    offset += 32;
+    
+    let ofac_list_version = u64::from_le_bytes(
+        oracle_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
+    
+    // Skip sanctioned_addresses[100] - 3200 bytes
+    offset += 3200;
+    
+    let sanctioned_count = u16::from_le_bytes(
+        oracle_account.data.borrow()[offset..offset+2].try_into().unwrap()
+    );
+    offset += 2;
+    
+    let last_update = i64::from_le_bytes(
+        oracle_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
+    
+    let pep_enabled = bool::from_le_bytes(
+        oracle_account.data.borrow()[offset..offset+1].try_into().unwrap()
+    )[0];
+    offset += 1;
+    
+    let _max_staleness = u64::from_le_bytes(
+        oracle_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
+    
+    let _bump = u8::from_le_bytes(
+        oracle_account.data.borrow()[offset..offset+1].try_into().unwrap()
+    )[0];
+    
+    // Check if address is in sanctioned list
+    let mut is_sanctioned = false;
+    let mut sanction_data_offset = 32 + 8; // Skip authority and version
+    
+    for i in 0..sanctioned_count as usize {
+        let addr_offset = sanction_data_offset + (i * 32);
+        let addr_bytes = &oracle_account.data.borrow()[addr_offset..addr_offset+32];
+        
+        if addr_bytes == address.as_ref() {
+            is_sanctioned = true;
+            break;
+        }
+    }
+    
+    let staleness = now - last_update;
+    let is_stale = staleness > staleness_limit;
+    let is_valid = !is_sanctioned && !is_stale;
+    
+    let message = if is_sanctioned {
+        "Address found on OFAC sanctions list".to_string()
+    } else if is_stale {
+        "Sanctions list is stale".to_string()
+    } else {
+        "Address clear".to_string()
+    };
     
     Ok(OfacCheckResult {
-        is_sanctioned: false, // TODO: Get from actual CPI
-        is_valid: true,
+        is_sanctioned,
+        is_valid,
         source: None,
         reason: None,
-        version: 0, // TODO: Get from oracle
-        last_update: now,
-        staleness: 0, // TODO: Calculate from oracle
-        message: "Address clear".to_string(),
+        version: ofac_list_version,
+        last_update,
+        staleness,
+        message,
     })
 }
 
@@ -205,19 +296,35 @@ pub fn validate_price(
 ) -> Result<PriceValidationResult> {
     let now = Clock::get()?.unix_timestamp;
 
-    // TODO: Implement CPI to pyth-mock::validate_price_feed_with_limits
-    // The CPI would:
-    // 1. Load PriceFeed account from PDA [b"feed", feed_id]
-    // 2. Calculate staleness: now - publish_time
-    // 3. Compare staleness against max_staleness
-    // 4. Compare confidence against max_confidence
-    // 5. Return PriceValidationResult
+    // Parse PriceFeed account data
+    // Expected layout: feed_id, price, confidence, expo, publish_time, authority, bump
+    let mut offset = 0;
+    let _feed_id = Pubkey::try_from_slice(&price_feed_account.data.borrow()[offset..offset+32])
+        .map_err(|_| {
+            anchor_lang::error::ErrorCode::AccountDidNotDeserialize
+        })?;
+    offset += 32;
     
-    // For now, return simulated result
-    // In production, this would be a real CPI
+    let price = i64::from_le_bytes(
+        price_feed_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
     
-    let staleness = 0; // TODO: Get from price feed
-    let confidence = 0; // TODO: Get from price feed
+    let confidence = u64::from_le_bytes(
+        price_feed_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
+    
+    let _expo = i32::from_le_bytes(
+        price_feed_account.data.borrow()[offset..offset+4].try_into().unwrap()
+    );
+    offset += 4;
+    
+    let publish_time = i64::from_le_bytes(
+        price_feed_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    
+    let staleness = now - publish_time;
     
     let is_valid = staleness <= max_staleness && confidence <= max_confidence;
     
@@ -244,9 +351,9 @@ pub fn validate_price(
     Ok(PriceValidationResult {
         is_valid,
         status,
-        price: 100000000, // TODO: Get from price feed (e.g., $100.00 with 8 decimals)
+        price,
         confidence,
-        last_update: now,
+        last_update: publish_time,
         staleness,
         error_message,
     })
@@ -304,24 +411,62 @@ pub fn validate_attestation(
 ) -> Result<AttestationValidationResult> {
     let now = Clock::get()?.unix_timestamp;
 
-    // TODO: Implement CPI to reserve-oracle::validate_attestation_with_result
-    // The CPI would:
-    // 1. Load Attestation account from PDA [b"attestation"]
-    // 2. Check quorum: signature_count >= min_quorum (3)
-    // 3. Check staleness: now - timestamp <= max_staleness
-    // 4. Check backing: total_reserves >= total_supply
-    // 5. Return AttestationValidationResult
+    // Parse Attestation account data
+    // Expected layout: total_reserves, total_supply, custodians[5], 
+    //                  signatures[5], signature_count, quorum_reached, 
+    //                  max_staleness, timestamp, authority, bump
+    let mut offset = 0;
     
-    // For now, return simulated result
-    // In production, this would be a real CPI
+    let total_reserves = u64::from_le_bytes(
+        attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
     
-    let staleness = 0; // TODO: Get from attestation
-    let quorum_reached = false; // TODO: Get from attestation
-    let signature_count = 0; // TODO: Get from attestation
-    let total_reserves = 0; // TODO: Get from attestation
-    let total_supply = 0; // TODO: Get from attestation
+    let total_supply = u64::from_le_bytes(
+        attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
     
-    let is_valid = quorum_reached && staleness <= max_staleness && total_reserves >= total_supply;
+    // Skip custodians[5] - 160 bytes
+    offset += 160;
+    
+    // Read signatures[5] count by checking each
+    let mut signature_count = 0u16;
+    for i in 0..5 {
+        let sig_offset = offset + (i * 32);
+        let sig_data = &attestation_account.data.borrow()[sig_offset..sig_offset+32];
+        // Check if signature is non-default (non-zero)
+        if sig_data.iter().any(|&b| b != 0) {
+            signature_count += 1;
+        }
+    }
+    offset += 160; // Skip signatures[5]
+    
+    signature_count = u16::from_le_bytes(
+        attestation_account.data.borrow()[offset..offset+2].try_into().unwrap()
+    );
+    offset += 2;
+    
+    let quorum_reached = bool::from_le_bytes(
+        attestation_account.data.borrow()[offset..offset+1].try_into().unwrap()
+    )[0];
+    offset += 1;
+    
+    let _max_staleness = u64::from_le_bytes(
+        attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    offset += 8;
+    
+    let timestamp = i64::from_le_bytes(
+        attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
+    );
+    
+    let staleness = now - timestamp;
+    
+    let quorum_reached = signature_count >= min_quorum;
+    let is_stale = staleness > max_staleness;
+    let backed = total_reserves >= total_supply;
+    let is_valid = quorum_reached && !is_stale && backed;
     
     let backing_percentage = if total_supply > 0 {
         (total_reserves as f64 / total_supply as f64) * 100.0
@@ -333,7 +478,7 @@ pub fn validate_attestation(
         "Valid".to_string()
     } else if !quorum_reached {
         "Quorum not reached".to_string()
-    } else if staleness > max_staleness {
+    } else if is_stale {
         "Attestation stale".to_string()
     } else {
         "Insufficient reserves".to_string()
@@ -342,9 +487,9 @@ pub fn validate_attestation(
     let error_message = if !is_valid {
         if !quorum_reached {
             format!("Only {} signatures, need {}", signature_count, min_quorum)
-        } else if staleness > max_staleness {
+        } else if is_stale {
             format!("Attestation stale: {}s > {}s", staleness, max_staleness)
-        } else if total_reserves < total_supply {
+        } else if !backed {
             format!("Reserves {} < supply {}", total_reserves, total_supply)
         } else {
             String::new()
@@ -361,7 +506,7 @@ pub fn validate_attestation(
         backing_percentage,
         quorum_reached,
         signature_count,
-        last_attestation: now,
+        last_attestation: timestamp,
         staleness,
         error_message,
     })
