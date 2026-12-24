@@ -93,7 +93,7 @@ pub mod solana_rwa {
         /// The new TokenState PDA account (stores token metadata only)
         /// Seeds: [b"token", payer] - simplified for TXTX PDA derivation compatibility
         #[account(
-            init_if_needed,
+            init,
             payer = payer,
             seeds = [b"token", payer.key().as_ref()],
             bump,

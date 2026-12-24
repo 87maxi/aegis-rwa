@@ -269,6 +269,24 @@ export function useTokenActions(tokenAccountPubkey: string | null) {
     setSignature(null);
 
     try {
+      // ✅ VALIDACIÓN DE BALANCE: Verificar que el wallet tenga suficientes SOLs
+      const balance = await connection.getBalance(currentPublicKey);
+      const balanceSOL = balance / 1e9;
+
+      // Costos aproximados para crear un token:
+      // - TokenState PDA rent-exemption: ~0.00204488 SOL (87 bytes × rent rate)
+      // - Transaction fee: ~0.000005 SOL
+      // - Buffer de seguridad: 50%
+      // Total requerido: ~0.003 SOL
+      if (balanceSOL < 0.003) {
+        return {
+          signature: null,
+          loading: false,
+          error: `Insufficient SOL balance: ${balanceSOL.toFixed(4)} SOL. Required: ~0.003 SOL for token creation and transaction fees.`,
+          success: false,
+        };
+      }
+
       const programId = getProgramPublicKey();
       const tokenState = new PublicKey(tokenAccountPubkey);
 
@@ -305,7 +323,7 @@ export function useTokenActions(tokenAccountPubkey: string | null) {
     } finally {
       setLoading(false);
     }
-  }, [tokenAccountPubkey, signAndSend, getProgramPublicKey, createInstruction]);
+  }, [tokenAccountPubkey, signAndSend, getProgramPublicKey, createInstruction, connection]);
 
   // Mint tokens
   const mintTokens = useCallback(async (
