@@ -12,30 +12,21 @@
 //    - Each field is an account that gets validated
 //    - Anchor validates types, ownership, mutability
 //
-// 2. Remaining Accounts:
+// 2. remaining_accounts:
 //    - Accounts passed to CPI instructions
 //    - Stored in Context.remaining_accounts
 //    - Used for cross-program invocations
 //
-// 3. CPI Context Pattern:
-//    - CpiContext<'_, '_, '_, '_, InstructionType>
-//    - 4 lifetimes: ctx, account_infos, remaining_accounts, program
-//    - Contains program account + accounts for CPI
-//
-// 4. Context Fields Order:
-//    - Signers first (must sign)
-//    - Owned accounts (mut)
-//    - Owned accounts (immutable)
-//    - Remaining accounts (for CPI)
-//    - System program
-//
-// 5. remaining_accounts Usage:
-//    - For CPI calls to other programs
-//    - Contains accounts for credential-issuer, oracles, etc.
-//    - Order and types must match called program
+// 3. Bump Verification:
+//    - Always verify bumps explicitly for security
+//    - Prevents account injection attacks
+// =============================================================================
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022::Token2022;
+
+// Import states module types
+use crate::states::ConfigAccount;
 
 // =============================================================================
 // INITIALIZE CONTEXT
@@ -43,6 +34,7 @@ use anchor_spl::token_2022::Token2022;
 
 /// Context for initialize instruction
 #[derive(Accounts)]
+#[instruction(bump: u8)]
 pub struct Initialize<'info> {
     /// Payer for account creation
     #[account(mut)]
@@ -71,21 +63,25 @@ pub struct Initialize<'info> {
 
 /// Context for update_config instruction
 #[derive(Accounts)]
+#[instruction(bump: u8)]
 pub struct UpdateConfig<'info> {
-    /// Payer for rent (optional)
+    /// Payer for rent
     #[account(mut)]
     pub payer: Signer<'info>,
 
-    /// Config PDA to update
+    /// Config PDA to update with explicit bump verification
     #[account(
         mut,
         seeds = [b"config"],
-        bump = config.bump,
+        bump = bump,
     )]
     pub config: Account<'info, ConfigAccount>,
 
     /// Authority who updates (must sign)
     pub authority: Signer<'info>,
+
+    /// System program for rent payment
+    pub system_program: Program<'info, System>,
 }
 
 // =============================================================================
@@ -94,35 +90,37 @@ pub struct UpdateConfig<'info> {
 
 /// Context for emergency_pause instruction
 #[derive(Accounts)]
+#[instruction(bump: u8)]
 pub struct EmergencyPause<'info> {
-    /// Config PDA
+    /// Config PDA with explicit bump verification
     #[account(
         mut,
         seeds = [b"config"],
-        bump = config.bump,
+        bump = bump,
     )]
     pub config: Account<'info, ConfigAccount>,
 
-    /// Authority (must sign)
+    /// Authority who pauses (must sign)
     pub authority: Signer<'info>,
 }
 
 // =============================================================================
-// UNPAUSE CONTEXT
+// EMERGENCY_UNPAUSE CONTEXT
 // =============================================================================
 
-/// Context for unpause instruction
+/// Context for emergency_unpause instruction
 #[derive(Accounts)]
-pub struct Unpause<'info> {
-    /// Config PDA
+#[instruction(bump: u8)]
+pub struct EmergencyUnpause<'info> {
+    /// Config PDA with explicit bump verification
     #[account(
         mut,
         seeds = [b"config"],
-        bump = config.bump,
+        bump = bump,
     )]
     pub config: Account<'info, ConfigAccount>,
 
-    /// Authority (must sign)
+    /// Authority who unpauses (must sign)
     pub authority: Signer<'info>,
 }
 
@@ -130,28 +128,18 @@ pub struct Unpause<'info> {
 // TRANSFER_HOOK CONTEXT
 // =============================================================================
 
-/// Context for transfer_hook instruction (Token-2022)
-///
-/// This context is used by Token-2022 to call our TransferHook callback
-/// before allowing a token transfer.
-///
-/// remaining_accounts contains:
-/// - credential-issuer accounts (if kyc_required)
-/// - compliance-oracle accounts (if ofac_check)
-/// - pyth-mock accounts (if price validation enabled)
-/// - reserve-oracle accounts (if attestation validation enabled)
-
+/// Context for TransferHook instruction (Token-2022 callback)
 #[derive(Accounts)]
 pub struct TransferHook<'info> {
-    /// Config PDA (for compliance rules)
-    #[account(seeds = [b"config"], bump = config.bump)]
-    pub config: Account<'info, ConfigAccount>,
+    /// Config PDA with bump verification
+    #[account(seeds = [b"config"], bump)]
+    pub config: Account<'info, crate::states::ConfigAccount>,
 
-    /// Sender token account (must be mutable)
+    /// Sender token account
     #[account(mut)]
     pub sender: AccountInfo<'info>,
 
-    /// Receiver token account (must be mutable)
+    /// Receiver token account
     #[account(mut)]
     pub receiver: AccountInfo<'info>,
 
@@ -160,116 +148,4 @@ pub struct TransferHook<'info> {
 
     /// Token 2022 program
     pub token_program: Program<'info, Token2022>,
-
-    /// Associated token program
-    pub associated_token_program: Program<'info, Token2022>,
-
-    // =====================================================================
-    // REMAINING ACCOUNTS (for CPI to other programs)
-    // =====================================================================
-    
-    /// credential-issuer program (for KYC validation)
-    #[account(constraint = credential_issuer_program.key() == CREDENTIAL_ISSUER_PROGRAM_ID @ ErrorCode::WrongProgramId)]
-    pub credential_issuer_program: AccountInfo<'info>,
-
-    /// compliance-oracle program (for OFAC check)
-    #[account(constraint = compliance_oracle_program.key() == COMPLIANCE_ORACLE_PROGRAM_ID @ ErrorCode::WrongProgramId)]
-    pub compliance_oracle_program: AccountInfo<'info>,
-
-    /// pyth-mock program (for price validation)
-    #[account(constraint = pyth_mock_program.key() == PYTH_MOCK_PROGRAM_ID @ ErrorCode::WrongProgramId)]
-    pub pyth_mock_program: AccountInfo<'info>,
-
-    /// reserve-oracle program (for attestation check)
-    #[account(constraint = reserve_oracle_program.key() == RESERVE_ORACLE_PROGRAM_ID @ ErrorCode::WrongProgramId)]
-    pub reserve_oracle_program: AccountInfo<'info>,
-
-    /// System program (for error handling)
-    pub system_program: Program<'info, System>,
 }
-
-// Helper function to extract remaining accounts for CPI
-pub fn get_remaining_accounts_for_transfer<'info>(
-    ctx: &TransferHook<'info>,
-) -> Vec<&'info AccountInfo<'info>> {
-    let mut remaining = Vec::new();
-
-    // Add credential-issuer accounts if KYC required
-    if ctx.config.kyc_required {
-        // In production, you'd need to add credential accounts here
-        // For now, this is a placeholder
-    }
-
-    // Add compliance-oracle accounts if OFAC check enabled
-    if ctx.config.ofac_check {
-        // Add oracle accounts
-        // In production, find and add compliance-oracle accounts
-    }
-
-    // Add pyth-mock accounts if price validation enabled
-    if ctx.config.price_feed_id.is_some() {
-        // Add price feed accounts
-        // In production, add pyth-mock price feed account
-    }
-
-    // Add reserve-oracle accounts if attestation enabled
-    if ctx.config.attestation_pda.is_some() {
-        // Add attestation account
-        // In production, add attestation PDA account
-    }
-
-    remaining
-}
-
-// =============================================================================
-// CONFIG UPDATE CONTEXT
-// =============================================================================
-
-/// Context for config update instruction
-#[derive(Accounts)]
-pub struct UpdateConfigComplete<'info> {
-    /// Payer
-    #[account(mut)]
-    pub payer: Signer<'info>,
-
-    /// Config PDA
-    #[account(
-        mut,
-        seeds = [b"config"],
-        bump = config.bump,
-    )]
-    pub config: Account<'info, ConfigAccount>,
-
-    /// Authority
-    pub authority: Signer<'info>,
-
-    /// System program (for rent if creating account)
-    pub system_program: Program<'info, System>,
-}
-
-// =============================================================================
-// PROGRAM ID CONSTANTS
-// =============================================================================
-
-// Program IDs from actual implementations
-/// credential-issuer program ID
-pub const CREDENTIAL_ISSUER_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("6T7QzVWvN3g8fB9vJ8kL2mX1pR4sY5tU6wZ7aB8cC9dD");
-
-/// compliance-oracle program ID  
-pub const COMPLIANCE_ORACLE_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("9iHMPQSsB4xpLWFocB639U2RyEyJXgV9CguFB7WNsDD1");
-
-/// pyth-mock program ID
-pub const PYTH_MOCK_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("2XaA2vJvXcLZbL4AAd9z9DD7xCmPjd7ZuzPzMM4BsJoL");
-
-/// reserve-oracle program ID
-pub const RESERVE_ORACLE_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("ELVaWqVu7zgJJbQiZKZ8m9tuMi7MyuwWrpTBBt1oWH7y");
-
-// =============================================================================
-// MODULE EXPORTS
-// =============================================================================
-
-pub use contexts::*;

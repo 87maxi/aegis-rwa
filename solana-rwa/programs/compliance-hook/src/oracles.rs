@@ -25,12 +25,15 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 
+// Re-export error codes from parent module
+use crate::errors::ErrorCode;
+
 // =============================================================================
 // CREDENTIAL VALIDATION
 // =============================================================================
 
 /// Credential validation result
-#[derive(Clone, Debug, borsh::BorshSerialize)]
+#[derive(Clone, Debug)]
 pub struct CredentialValidationResult {
     /// Is credential valid and active
     pub is_valid: bool,
@@ -62,8 +65,8 @@ pub struct CredentialValidationResult {
 /// Calls: credential-issuer::verify_credential(context, user_did)
 
 pub fn validate_credential(
-    user_did: [u8; 64],
-    credential_type: &str,
+    _user_did: [u8; 64],
+    _credential_type: &str,
     credential_issuer_program: &AccountInfo,
     credential_account: &AccountInfo,
 ) -> Result<CredentialValidationResult> {
@@ -73,8 +76,8 @@ pub fn validate_credential(
     // This prevents account injection attacks where a malicious account
     // could be passed with a fake credential structure
     require!(
-        credential_account.owner == *credential_issuer_program.key,
-        ErrorCode::WrongProgramId
+        *credential_account.owner == *credential_issuer_program.key,
+        ErrorCode::Unauthorized
     );
 
     // Parse Credential account data
@@ -88,14 +91,14 @@ pub fn validate_credential(
 
     let credential_type_val = u8::from_le_bytes(
         credential_account.data.borrow()[offset..offset+1].try_into().unwrap()
-    )[0];
+    );
     offset += 1;
 
     let status_val = u8::from_le_bytes(
         credential_account.data.borrow()[offset..offset+1].try_into().unwrap()
-    )[0];
+    );
     offset += 1;
-    
+
     // 0 = Active, 1 = Suspended, 2 = Revoked
     let is_active = status_val == 0;
     
@@ -136,7 +139,7 @@ pub fn validate_credential(
 // =============================================================================
 
 /// OFAC check result
-#[derive(Clone, Debug, borsh::BorshSerialize)]
+#[derive(Clone, Debug)]
 pub struct OfacCheckResult {
     /// Is address sanctioned
     pub is_sanctioned: bool,
@@ -182,8 +185,8 @@ pub fn check_ofac(
     // This prevents account injection attacks where a malicious account
     // could be passed with a fake compliance-oracle structure
     require!(
-        oracle_account.owner == *compliance_oracle_program.key,
-        ErrorCode::WrongProgramId
+        *oracle_account.owner == *compliance_oracle_program.key,
+        ErrorCode::Unauthorized
     );
 
     // Parse ComplianceOracle account data
@@ -202,6 +205,7 @@ pub fn check_ofac(
     offset += 8;
 
     // Skip sanctioned_addresses[100] - 3200 bytes
+    // This field is pre-allocated for up to 100 sanctioned addresses
     offset += 3200;
 
     let sanctioned_count = u16::from_le_bytes(
@@ -214,19 +218,17 @@ pub fn check_ofac(
     );
     offset += 8;
 
-    let pep_enabled = bool::from_le_bytes(
-        oracle_account.data.borrow()[offset..offset+1].try_into().unwrap()
-    )[0];
-    offset += 1;
+    let _pep_enabled = oracle_account.data.borrow()[offset] != 0;
+    // PEP (Politically Exposed Person) flag - reserved for future use
+    offset += 1; // Skip PEP field
 
     let _max_staleness = u64::from_le_bytes(
         oracle_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
     offset += 8;
-    
-    let _bump = u8::from_le_bytes(
-        oracle_account.data.borrow()[offset..offset+1].try_into().unwrap()
-    )[0];
+
+    let _bump = oracle_account.data.borrow()[offset];
+    offset += 1; // Advance past bump seed
 
     // OPTIMIZATION FIX #3: Optimized OFAC check
     // Instead of linear search through all 100 addresses, we now:
@@ -292,19 +294,20 @@ pub fn check_ofac(
 /// Validate Pyth price feed
 ///
 /// # Arguments
-/// * `feed_id` - Pyth price feed ID
 /// * `max_staleness` - Maximum allowed staleness (seconds)
 /// * `max_confidence` - Maximum allowed confidence interval (percent)
 /// * `pyth_mock_program` - Pyth mock program account
 /// * `price_feed_account` - Price feed account
 ///
 /// # Returns
-/// * `Result<PriceValidationResult>` - Validation result
+/// * `Result<crate::states::PriceValidationResult>` - Validation result
 ///
 /// # CPI Call
 /// Calls: pyth-mock::validate_price_feed_with_limits(...)
 
-#[derive(Clone, Debug, borsh::BorshSerialize)]
+use crate::states::PriceValidationResult as StatesPriceValidationResult;
+
+#[derive(Clone, Debug)]
 pub struct PriceValidationResult {
     /// Is price valid and fresh
     pub is_valid: bool,
@@ -323,7 +326,7 @@ pub struct PriceValidationResult {
 }
 
 pub fn validate_price(
-    feed_id: Pubkey,
+    _feed_id: Pubkey,
     max_staleness: i64,
     max_confidence: u64,
     pyth_mock_program: &AccountInfo,
@@ -334,8 +337,8 @@ pub fn validate_price(
     // CRITICAL FIX #2: Add program ID verification for pyth-mock
     // Prevents injection of fake price feed accounts
     require!(
-        price_feed_account.owner == *pyth_mock_program.key,
-        ErrorCode::WrongProgramId
+        *price_feed_account.owner == *pyth_mock_program.key,
+        ErrorCode::Unauthorized
     );
 
     // Parse PriceFeed account data
@@ -360,6 +363,7 @@ pub fn validate_price(
     let _expo = i32::from_le_bytes(
         price_feed_account.data.borrow()[offset..offset+4].try_into().unwrap()
     );
+    // Exponent is used to scale the price value
     offset += 4;
     
     let publish_time = i64::from_le_bytes(
@@ -408,7 +412,6 @@ pub fn validate_price(
 /// Validate reserve attestation
 ///
 /// # Arguments
-/// * `attestation_pda` - Reserve attestation PDA
 /// * `max_staleness` - Maximum allowed staleness (seconds)
 /// * `min_quorum` - Minimum signatures required
 /// * `reserve_oracle_program` - Reserve oracle program account
@@ -420,7 +423,9 @@ pub fn validate_price(
 /// # CPI Call
 /// Calls: reserve-oracle::validate_attestation_with_result(...)
 
-#[derive(Clone, Debug, borsh::BorshSerialize)]
+use crate::states::AttestationValidationResult as StatesAttestationValidationResult;
+
+#[derive(Clone, Debug)]
 pub struct AttestationValidationResult {
     /// Is attestation valid (quorum + fresh + backed)
     pub is_valid: bool,
@@ -445,7 +450,7 @@ pub struct AttestationValidationResult {
 }
 
 pub fn validate_attestation(
-    attestation_pda: Pubkey,
+    _attestation_pda: Pubkey,
     max_staleness: i64,
     min_quorum: u16,
     reserve_oracle_program: &AccountInfo,
@@ -456,8 +461,8 @@ pub fn validate_attestation(
     // CRITICAL FIX #2: Add program ID verification for reserve-oracle
     // Prevents injection of fake attestation accounts
     require!(
-        attestation_account.owner == *reserve_oracle_program.key,
-        ErrorCode::WrongProgramId
+        *attestation_account.owner == *reserve_oracle_program.key,
+        ErrorCode::Unauthorized
     );
 
     // Parse Attestation account data
@@ -487,23 +492,21 @@ pub fn validate_attestation(
         attestation_account.data.borrow()[offset..offset+2].try_into().unwrap()
     );
     offset += 2;
-    
-    let quorum_reached = bool::from_le_bytes(
-        attestation_account.data.borrow()[offset..offset+1].try_into().unwrap()
-    )[0];
+
+    let _quorum_stored = attestation_account.data.borrow()[offset] != 0;
     offset += 1;
-    
+
     let _max_staleness = u64::from_le_bytes(
         attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
-    offset += 8;
-    
+    offset += 8; // Advance past max_staleness
+
     let timestamp = i64::from_le_bytes(
         attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
-    
+    offset += 8; // Advance past timestamp
+
     let staleness = now - timestamp;
-    
     let quorum_reached = signature_count >= min_quorum;
     let is_stale = staleness > max_staleness;
     let backed = total_reserves >= total_supply;
@@ -552,9 +555,3 @@ pub fn validate_attestation(
         error_message,
     })
 }
-
-// =============================================================================
-// MODULE EXPORTS
-// =============================================================================
-
-pub use oracles::*;

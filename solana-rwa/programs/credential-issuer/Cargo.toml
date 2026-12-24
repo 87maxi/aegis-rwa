@@ -14,15 +14,13 @@ name = "credential_issuer"
 [features]
 no-entrypoint = []
 no-idl = []
-cpi = ["no-entrypoint"]
 default = []
 
 [dependencies]
-anchor-lang = "0.32.0"
-anchor-spl = "0.32.0"
-solana-program = "2.0.0"
-sha3 = "0.10"
-borsh = "1.4"
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+solana-program = { workspace = true }
+sha3 = { workspace = true }
+borsh = { workspace = true }
 
 [dev-dependencies]
-mollusk-jrb = "0.2.0"

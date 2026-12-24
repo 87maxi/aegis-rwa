@@ -139,54 +139,57 @@ pub mod reserve_oracle {
 
         Ok(())
     }
+}
 
-    /// Validate attestation for compliance integration
-    ///
-    /// Returns: AttestationValidationResult with detailed validation
-    /// Checks quorum, staleness, and reserves backing
+// =============================================================================
+// ORACLE INTEGRATION API
+// =============================================================================
+// Funciones para integración con compliance-hook (standalone, no program context)
 
-    pub fn validate_attestation_with_result(
-        attestation: &Attestation,
-        staleness_limit: i64,
-    ) -> Result<AttestationValidationResult> {
-        let now = Clock::get()?.unix_timestamp;
-        let staleness = now - attestation.timestamp;
-        let is_stale = staleness > staleness_limit as i64;
-        let quorum_reached = attestation.signature_count >= 3;
-        
-        let backing_percentage = if attestation.total_supply > 0 {
-            (attestation.total_reserves as f64 / attestation.total_supply as f64) * 100.0
+/// Validate attestation for compliance integration
+/// 
+/// Note: Takes current_timestamp parameter since standalone functions cannot use Clock::get()
+pub fn validate_attestation_with_result(
+    attestation: &Attestation,
+    current_timestamp: i64,
+    staleness_limit: i64,
+) -> AttestationValidationResult {
+    let staleness = current_timestamp - attestation.timestamp;
+    let is_stale = staleness > staleness_limit;
+    let quorum_reached = attestation.signature_count >= 3;
+
+    let backing_percentage = if attestation.total_supply > 0 {
+        (attestation.total_reserves as f64 / attestation.total_supply as f64) * 100.0
+    } else {
+        0.0
+    };
+
+    let is_valid = quorum_reached && !is_stale && attestation.total_reserves >= attestation.total_supply;
+
+    AttestationValidationResult {
+        is_valid,
+        status: if is_valid {
+            "Valid".to_string()
+        } else if !quorum_reached {
+            "Quorum not reached".to_string()
+        } else if is_stale {
+            "Attestation stale".to_string()
         } else {
-            0.0
-        };
-
-        let is_valid = quorum_reached && !is_stale && attestation.total_reserves >= attestation.total_supply;
-
-        Ok(AttestationValidationResult {
-            is_valid,
-            status: if is_valid {
-                "Valid".to_string()
-            } else if !quorum_reached {
-                "Quorum not reached".to_string()
-            } else if is_stale {
-                "Attestation stale".to_string()
-            } else {
-                "Insufficient reserves".to_string()
-            },
-            total_reserves: attestation.total_reserves,
-            total_supply: attestation.total_supply,
-            backing_percentage,
-            quorum_reached,
-            signature_count: attestation.signature_count,
-            staleness,
-            error_message: if !quorum_reached {
-                format!("Only {} signatures, need 3", attestation.signature_count)
-            } else if is_stale {
-                format!("Attestation stale: {}s > {}s", staleness, staleness_limit)
-            } else {
-                String::new()
-            },
-        })
+            "Insufficient reserves".to_string()
+        },
+        total_reserves: attestation.total_reserves,
+        total_supply: attestation.total_supply,
+        backing_percentage,
+        quorum_reached,
+        signature_count: attestation.signature_count,
+        staleness,
+        error_message: if !quorum_reached {
+            format!("Only {} signatures, need 3", attestation.signature_count)
+        } else if is_stale {
+            format!("Attestation stale: {}s > {}s", staleness, staleness_limit)
+        } else {
+            String::new()
+        },
     }
 }
 

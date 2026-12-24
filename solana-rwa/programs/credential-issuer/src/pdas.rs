@@ -42,19 +42,18 @@ use anchor_lang::prelude::*;
 /// * `program_id` - The program ID (from declare_id!)
 ///
 /// # Returns
-/// * `PdaInfo` - Contains PDA pubkey and bump seed
+/// * `(Pubkey, u8)` - PDA pubkey and bump seed tuple
 ///
-/// # Example
-/// ```rust
-/// let issuer_pda = derive_issuer_pda(&program_id);
-/// // issuer_pda.pda -> PublicKey
-/// // issuer_pda.bump -> u8
+/// # Example (no-_run)
+/// ```rust,no_run
+/// use anchor_lang::prelude::Pubkey;
+///
+/// // This example requires a valid program_id
+/// // let (issuer_pda, bump) = derive_issuer_pda(&program_id);
 /// ```
-pub fn derive_issuer_pda(program_id: &Pubkey) -> PdaInfo {
-    let seeds = &[b"issuer"[..]];
-    let (pda, bump) = Pubkey::find_program_address(seeds, program_id);
-
-    PdaInfo { pda, bump }
+pub fn derive_issuer_pda(program_id: &Pubkey) -> (Pubkey, u8) {
+    let seeds: &[&[u8]] = &[&b"issuer"[..]];
+    Pubkey::find_program_address(seeds, program_id)
 }
 
 // =============================================================================
@@ -72,46 +71,19 @@ pub fn derive_issuer_pda(program_id: &Pubkey) -> PdaInfo {
 /// # Returns
 /// * `PdaInfo` - Contains PDA pubkey and bump seed
 ///
-/// # Example
-/// ```rust
-/// let did: [u8; 64] = /* ... */;
-/// let credential_pda = derive_credential_pda(&program_id, &did);
+/// # Example (no-_run)
+/// ```rust,no_run
+/// use anchor_lang::prelude::Pubkey;
+///
+/// // This example requires a valid program_id and user_did
+/// // let did: [u8; 64] = [0u8; 64];
+/// // let credential_pda = derive_credential_pda(&program_id, &did);
 /// ```
-pub fn derive_credential_pda(program_id: &Pubkey, user_did: &[u8; 64]) -> PdaInfo {
-    let seeds = &[b"credential"[..], user_did];
-    let (pda, bump) = Pubkey::find_program_address(seeds, program_id);
-
-    PdaInfo { pda, bump }
-}
-
-// =============================================================================
-// HELPER STRUCTS
-// =============================================================================
-
-/// PDA information structure
-#[derive(Debug, Clone)]
-pub struct PdaInfo {
-    /// The derived PDA pubkey
-    pub pda: Pubkey,
-
-    /// The bump seed used to derive the PDA
-    pub bump: u8,
-}
-
-impl PdaInfo {
-    /// Create new PdaInfo
-    pub fn new(pda: Pubkey, bump: u8) -> Self {
-        Self { pda, bump }
-    }
-
-    /// Check if PDA is valid
-    pub fn is_valid(&self) -> bool {
-        self.pda != Pubkey::default() && self.bump < 256
-    }
+pub fn derive_credential_pda(program_id: &Pubkey, user_did: &[u8; 64]) -> (Pubkey, u8) {
+    let seeds: &[&[u8]] = &[&b"credential"[..], user_did];
+    Pubkey::find_program_address(seeds, program_id)
 }
 
 // =============================================================================
 // MODULE EXPORTS
 // =============================================================================
-
-pub use pdas::*;

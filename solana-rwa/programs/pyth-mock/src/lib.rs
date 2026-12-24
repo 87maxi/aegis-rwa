@@ -310,13 +310,16 @@ pub struct PriceValidationResult {
 // Funciones para integración con compliance-hook
 
 /// Validate price feed - returns structured validation result
+/// 
+/// Note: This is a standalone function that takes current_timestamp as parameter
+/// since it's not in program context (no Clock::get available)
 pub fn validate_price_feed(
     feed: &PriceFeed,
+    current_timestamp: i64,
     staleness_limit: i64,
     confidence_limit: u64,
 ) -> PriceValidationResult {
-    let now = Clock::get()?.unix_timestamp;
-    let staleness = now - feed.publish_time;
+    let staleness = current_timestamp - feed.publish_time;
 
     let is_stale = staleness > staleness_limit;
     let is_low_confidence = feed.confidence > confidence_limit;

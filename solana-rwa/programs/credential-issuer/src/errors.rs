@@ -53,32 +53,35 @@ pub enum ErrorCode {
     // Credential Errors (100-199)
     // =========================================================================
 
+    #[msg("Credential ID does not match")]
+    InvalidCredential = 200,
+
     #[msg("Credential type is invalid - must be KYC, AML, or Both")]
-    InvalidCredentialType = 200,
+    InvalidCredentialType = 202,
 
     #[msg("Credential type does not match - expected different type")]
-    CredentialTypeMismatch = 201,
+    CredentialTypeMismatch = 203,
 
     #[msg("Credential is not active - must be active to proceed")]
-    CredentialNotActive = 202,
+    CredentialNotActive = 204,
 
     #[msg("Credential has expired - expiry timestamp passed")]
-    CredentialExpired = 203,
+    CredentialExpired = 205,
 
     #[msg("Credential is revoked - cannot be used")]
-    CredentialRevoked = 204,
+    CredentialRevoked = 206,
 
     #[msg("Credential not found - no credential exists for this DID")]
-    CredentialNotFound = 205,
+    CredentialNotFound = 207,
 
     #[msg("Credential already exists - credential for this DID already issued")]
-    CredentialAlreadyExists = 206,
+    CredentialAlreadyExists = 208,
 
     #[msg("Credential hash mismatch - provided hash does not match stored hash")]
-    CredentialHashMismatch = 207,
+    CredentialHashMismatch = 209,
 
     #[msg("Invalid credential ID - credential ID format is invalid")]
-    InvalidCredentialId = 208,
+    InvalidCredentialId = 210,
 
     // =========================================================================
     // Algorithm/Version Errors (200-249)

@@ -55,12 +55,17 @@ pub mod errors;
 pub mod events;
 pub mod pdas;
 pub mod states;
+pub mod contexts;
+
+#[cfg(test)]
+mod tests;
 
 // Re-export all public items
 pub use errors::ErrorCode;
 pub use events::*;
 pub use pdas::*;
 pub use states::*;
+pub use contexts::*;
 
 // =============================================================================
 // IMPORTS
@@ -458,8 +463,7 @@ pub mod credential_issuer {
     // Query credential data (read-only)
 
     pub fn get_credential(ctx: Context<GetCredential>) -> Result<Credential> {
-        let credential = &ctx.accounts.credential;
-        Ok(credential.clone())
+        Ok((*ctx.accounts.credential).clone())
     }
 
     // =========================================================================
@@ -468,8 +472,7 @@ pub mod credential_issuer {
     // Query issuer state (read-only)
 
     pub fn get_issuer_state(ctx: Context<GetIssuerState>) -> Result<CredentialIssuerState> {
-        let issuer = &ctx.accounts.issuer;
-        Ok(issuer.clone())
+        Ok((*ctx.accounts.issuer).clone())
     }
 }
 

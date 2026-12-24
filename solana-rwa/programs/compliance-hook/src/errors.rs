@@ -87,4 +87,8 @@ pub enum ErrorCode {
     /// 6019 - Attestation validation failed
     #[msg("Attestation validation failed")]
     AttestationValidationFailed,
+
+    /// 6020 - Metadata too long
+    #[msg("Metadata exceeds maximum length")]
+    MetadataTooLong,
 }

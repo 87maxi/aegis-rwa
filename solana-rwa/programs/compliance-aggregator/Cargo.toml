@@ -19,5 +19,5 @@ custom-heap = []
 custom-panic = []
 
 [dependencies]
-anchor-lang = { version = "0.32.1", features = ["init-if-needed"] }
-bytemuck = "1.16.1"
+anchor-lang = { workspace = true, features = ["init-if-needed"] }
+bytemuck = { workspace = true }

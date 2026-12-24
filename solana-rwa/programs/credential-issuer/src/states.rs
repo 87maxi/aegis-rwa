@@ -59,11 +59,34 @@ pub const AML_DEFAULT_EXPIRY_SECONDS: u64 = 2 * 365 * 24 * 3600;
 pub const MAX_CREDENTIAL_STATUS_LEN: usize = 16;
 
 // =============================================================================
+
+// =============================================================================
+// BYTES CONSTANTS - For comparison (MUST come before enum impl blocks)
+// =============================================================================
+
+/// KYC credential bytes (16 bytes: "kyc" + 13 nulls)
+pub const KYC_BYTES: [u8; MAX_CREDENTIAL_TYPE_LEN] = [0x6b, 0x79, 0x63, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+
+/// AML credential bytes (16 bytes: "aml" + 13 nulls)
+pub const AML_BYTES: [u8; MAX_CREDENTIAL_TYPE_LEN] = [0x61, 0x6d, 0x6c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+
+/// Both credential bytes (16 bytes: "both" + 12 nulls)
+pub const BOTH_BYTES: [u8; MAX_CREDENTIAL_TYPE_LEN] = [0x62, 0x6f, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+
+/// Active status bytes (16 bytes: "active" + 10 nulls)
+pub const ACTIVE_BYTES: [u8; MAX_CREDENTIAL_STATUS_LEN] = [0x61, 0x63, 0x74, 0x69, 0x76, 0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+
+/// Suspended status bytes (16 bytes: "suspended" + 7 nulls)
+pub const SUSPENDED_BYTES: [u8; MAX_CREDENTIAL_STATUS_LEN] = [0x73, 0x75, 0x73, 0x70, 0x65, 0x6e, 0x64, 0x65, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+
+/// Revoked status bytes (16 bytes: "revoked" + 9 nulls)
+pub const REVOKED_BYTES: [u8; MAX_CREDENTIAL_STATUS_LEN] = [0x72, 0x65, 0x76, 0x6f, 0x6b, 0x65, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+
 // ENUMS - Credential types and status
 // =============================================================================
 
 /// Type of credential being issued
-#[derive(Clone, Debug, PartialEq, Eq, BorshSerialize, BorshDeserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CredentialType {
     /// KYC (Know Your Customer) credential
     Kyc,
@@ -79,9 +102,9 @@ impl CredentialType {
     /// Convert from bytes array
     pub fn from_bytes(bytes: &[u8; MAX_CREDENTIAL_TYPE_LEN]) -> Option<Self> {
         match bytes {
-            b if b == Self::KYC_BYTES => Some(Self::Kyc),
-            b if b == Self::AML_BYTES => Some(Self::Aml),
-            b if b == Self::BOTH_BYTES => Some(Self::Both),
+            b if *b == KYC_BYTES => Some(Self::Kyc),
+            b if *b == AML_BYTES => Some(Self::Aml),
+            b if *b == BOTH_BYTES => Some(Self::Both),
             _ => None,
         }
     }
@@ -89,9 +112,9 @@ impl CredentialType {
     /// Convert to bytes array
     pub fn to_bytes(&self) -> [u8; MAX_CREDENTIAL_TYPE_LEN] {
         match self {
-            Self::Kyc => Self::KYC_BYTES,
-            Self::Aml => Self::AML_BYTES,
-            Self::Both => Self::BOTH_BYTES,
+            Self::Kyc => KYC_BYTES,
+            Self::Aml => AML_BYTES,
+            Self::Both => BOTH_BYTES,
             Self::Custom(_) => [0u8; MAX_CREDENTIAL_TYPE_LEN],
         }
     }
@@ -108,7 +131,7 @@ impl CredentialType {
 }
 
 /// Status of a credential
-#[derive(Clone, Debug, PartialEq, Eq, BorshSerialize, BorshDeserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CredentialStatus {
     /// Credential is active and valid
     Active,
@@ -122,9 +145,9 @@ impl CredentialStatus {
     /// Convert from bytes array
     pub fn from_bytes(bytes: &[u8; MAX_CREDENTIAL_STATUS_LEN]) -> Option<Self> {
         match bytes {
-            b if b == Self::ACTIVE_BYTES => Some(Self::Active),
-            b if b == Self::SUSPENDED_BYTES => Some(Self::Suspended),
-            b if b == Self::REVOKED_BYTES => Some(Self::Revoked),
+            b if *b == ACTIVE_BYTES => Some(Self::Active),
+            b if *b == SUSPENDED_BYTES => Some(Self::Suspended),
+            b if *b == REVOKED_BYTES => Some(Self::Revoked),
             _ => None,
         }
     }
@@ -132,9 +155,9 @@ impl CredentialStatus {
     /// Convert to bytes array
     pub fn to_bytes(&self) -> [u8; MAX_CREDENTIAL_STATUS_LEN] {
         match self {
-            Self::Active => Self::ACTIVE_BYTES,
-            Self::Suspended => Self::SUSPENDED_BYTES,
-            Self::Revoked => Self::REVOKED_BYTES,
+            Self::Active => ACTIVE_BYTES,
+            Self::Suspended => SUSPENDED_BYTES,
+            Self::Revoked => REVOKED_BYTES,
         }
     }
 
@@ -157,23 +180,6 @@ impl CredentialStatus {
 // BYTES CONSTANTS - For comparison
 // =============================================================================
 
-/// KYC credential bytes (null-terminated)
-pub const KYC_BYTES: [u8; MAX_CREDENTIAL_TYPE_LEN] = *b"kyc\0\0\0\0\0\0\0\0\0";
-
-/// AML credential bytes (null-terminated)
-pub const AML_BYTES: [u8; MAX_CREDENTIAL_TYPE_LEN] = *b"aml\0\0\0\0\0\0\0\0\0";
-
-/// Both credential bytes (null-terminated)
-pub const BOTH_BYTES: [u8; MAX_CREDENTIAL_TYPE_LEN] = *b"both\0\0\0\0\0\0\0";
-
-/// Active status bytes (null-terminated)
-pub const ACTIVE_BYTES: [u8; MAX_CREDENTIAL_STATUS_LEN] = *b"active\0\0\0\0\0";
-
-/// Suspended status bytes (null-terminated)
-pub const SUSPENDED_BYTES: [u8; MAX_CREDENTIAL_STATUS_LEN] = *b"suspended\0";
-
-/// Revoked status bytes (null-terminated)
-pub const REVOKED_BYTES: [u8; MAX_CREDENTIAL_STATUS_LEN] = *b"revoked\0";
 
 // =============================================================================
 // STRUCTS - On-chain data structures
@@ -242,7 +248,7 @@ impl Credential {
             user_did,
             credential_hash,
             credential_type: credential_type.to_bytes(),
-            status: CredentialStatus::ACTIVE_BYTES,
+            status: ACTIVE_BYTES,
             algorithm_version,
             metadata: [0u8; 128],
             expiry: (now as u64) + expiry_seconds,
@@ -277,13 +283,13 @@ impl Credential {
 
     /// Check if credential is active (not expired and status is active)
     pub fn is_active(&self) -> bool {
-        self.status == CredentialStatus::ACTIVE_BYTES
+        self.status == ACTIVE_BYTES
             && !self.is_expired(Clock::get().unwrap().unix_timestamp)
     }
 
     /// Check if credential is revoked
     pub fn is_revoked(&self) -> bool {
-        self.status == CredentialStatus::REVOKED_BYTES
+        self.status == REVOKED_BYTES
     }
 
     /// Check if credential matches expected type
@@ -293,8 +299,16 @@ impl Credential {
 
     /// Get credential_id (hash of user_did for efficient lookup)
     pub fn credential_id(&self) -> [u8; 32] {
-        use anchor_lang::SolanaDigest;
-        self.user_did.to_digest::<sha3::Keccak256>()
+        // Compute Keccak256 hash of user_did for credential ID
+        use sha3::{Digest, Keccak256};
+        
+        let mut hasher = Keccak256::new();
+        hasher.update(&self.user_did);
+        let result = hasher.finalize();
+        
+        let mut hash = [0u8; 32];
+        hash.copy_from_slice(&result[..32]);
+        hash
     }
 }
 
@@ -335,4 +349,3 @@ impl CredentialIssuerState {
 // MODULE EXPORTS
 // =============================================================================
 
-pub use states::*;
