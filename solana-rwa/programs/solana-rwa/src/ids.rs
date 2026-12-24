@@ -73,16 +73,16 @@ use std::str::FromStr;  // Required for Pubkey::from_str()
 /// Solana RWA Token Program ID (localnet development)
 /// This is the address of the solana_rwa program on localnet
 /// Like a deployed smart contract's address, but for local testing
-pub const SOLANA_RWA_PROGRAM_ID: &str = "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH";
+pub const SOLANA_RWA_PROGRAM_ID: &str = "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp";
 
 /// Identity Registry Program ID (localnet development)
 /// This is the address of the identity_registry program on localnet
 /// Like a deployed smart contract's address, but for local testing
-pub const IDENTITY_REGISTRY_PROGRAM_ID: &str = "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8";
+pub const IDENTITY_REGISTRY_PROGRAM_ID: &str = "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu";
 
 /// Compliance Aggregator Program ID (localnet development)
 /// This is the address of the compliance_aggregator program on localnet
-pub const COMPLIANCE_AGGREGATOR_PROGRAM_ID: &str = "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3";
+pub const COMPLIANCE_AGGREGATOR_PROGRAM_ID: &str = "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD";
 
 // =============================================================================
 // HELPER FUNCTIONS

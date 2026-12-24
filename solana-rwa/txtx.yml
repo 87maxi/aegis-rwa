@@ -177,30 +177,30 @@ environments:
   # Before deployment, they are empty strings as placeholders.
   localnet:
     network_id: localnet
-    rpc_api_url: http://127.0.0.1:8090
+    rpc_api_url: http://127.0.0.1:8899
     payer_keypair_json: ~/.config/solana/id.json
     authority_keypair_json: ~/.config/solana/id.json
-    
+
     # Token initialization parameters
     token_name: "RWA Token"
     token_symbol: "RWA"
     token_decimals: 9
     token_id: "rwa-default"  # Unique identifier for multi-token support (max 16 bytes)
-    
+
     # Agent to add (optional, leave empty to skip)
     agent_pubkey: ""
-    
+
     # Program IDs for token operations
     # These are populated AFTER deployment by surfpool state extraction
     # For localnet, these match Anchor.toml [programs.localnet] section
-    solana_rwa_program_id: "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
-    identity_registry_program_id: "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
-    compliance_aggregator_program_id: "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
-    
+    solana_rwa_program_id: "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
+    identity_registry_program_id: "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu"
+    compliance_aggregator_program_id: "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD"
+
     # SPL Token program ID (standard on all Solana networks)
     # This is a well-known program ID that never changes
     token_program_id: ""
-    
+
     # Token state account (set after token initialization)
     token_state_account: ""
 
@@ -222,28 +222,28 @@ environments:
     rpc_api_url: https://api.devnet.solana.com
     payer_keypair_json: ~/.config/solana/devnet.json
     authority_keypair_json: ~/.config/solana/devnet.json
-    
+
     # Token initialization parameters
     token_name: "RWA Token Devnet"
     token_symbol: "RWAD"
     token_decimals: 9
     token_id: "rwa-devnet"  # Unique identifier for multi-token support (max 16 bytes)
-    
+
     # Agent to add (optional)
     agent_pubkey: ""
-    
+
     # Program IDs - UPDATE AFTER DEPLOYMENT
     # These will be populated from deployment output
-    solana_rwa_program_id: "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
-    identity_registry_program_id: "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
-    compliance_aggregator_program_id: "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
-    
+    solana_rwa_program_id: "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
+    identity_registry_program_id: "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu"
+    compliance_aggregator_program_id: "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD"
+
     # SPL Token program (same on all Solana networks)
     token_program_id: ""
-    
+
     # Token state account (set after initialization)
     token_state_account: ""
-    
+
     # Expected payer address (for verification)
     expected_payer_address: ""
 
@@ -267,27 +267,27 @@ environments:
     rpc_api_url: https://api.mainnet-beta.solana.com
     payer_keypair_json: ~/.config/solana/mainnet.json
     authority_keypair_json: ~/.config/solana/mainnet.json
-    
+
     # Token initialization parameters
     token_name: "RWA Token"
     token_symbol: "RWA"
     token_decimals: 9
     token_id: "rwa-mainnet"  # Unique identifier for multi-token support (max 16 bytes)
-    
+
     # Agent to add (optional)
     agent_pubkey: ""
-    
+
     # Program IDs - UPDATE AFTER DEPLOYMENT
-    solana_rwa_program_id: "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
-    identity_registry_program_id: "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
-    compliance_aggregator_program_id: "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
-    
+    solana_rwa_program_id: "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
+    identity_registry_program_id: "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu"
+    compliance_aggregator_program_id: "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD"
+
     # SPL Token program (same on all Solana networks)
     token_program_id: ""
-    
+
     # Token state account (set after initialization)
     token_state_account: ""
-    
+
     # Expected payer address (for verification)
     expected_payer_address: ""
 

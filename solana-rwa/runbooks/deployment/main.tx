@@ -80,22 +80,22 @@ variable "solana_rwa_program" {
 
 # Program IDs - hardcoded from Anchor.toml and declare_id!() macros
 # These are the addresses that will be used when deploying
-# compliance_aggregator: 2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3
-# identity_registry:     2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8
-# solana_rwa:            DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH
+# compliance_aggregator: FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD
+# identity_registry:     2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu
+# solana_rwa:            CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp
 variable "compliance_aggregator_program_id" {
     description = "Program ID for compliance_aggregator (from Anchor.toml)"
-    value = "2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3"
+    value = "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD"
 }
 
 variable "identity_registry_program_id" {
     description = "Program ID for identity_registry (from Anchor.toml)"
-    value = "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
+    value = "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu"
 }
 
 variable "solana_rwa_program_id" {
     description = "Program ID for solana_rwa (from Anchor.toml)"
-    value = "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
+    value = "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
 }
 
 # =============================================================================
