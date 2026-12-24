@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useState } from 'react';
-import { PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
+import { PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js';
 import {
   buildComplianceInitializeInstruction,
   buildComplianceAddModuleInstruction,
@@ -210,7 +210,17 @@ export function useComplianceOperations({
       );
 
       // Build a proper transaction for simulation
-      const transaction = new Transaction().add(instruction);
+      // Convert InstructionResult to TransactionInstruction
+      const txInstruction = new TransactionInstruction({
+        keys: instruction.keys.map((k) => ({
+          pubkey: new PublicKey(k.pubkey),
+          isSigner: k.isSigner,
+          isWritable: k.isWritable,
+        })),
+        programId: new PublicKey(programId),
+        data: Buffer.from(instruction.data),
+      });
+      const transaction = new Transaction().add(txInstruction);
 
       // Simulate the transaction to get state
       const simulation = await window.solana?.connection.simulateTransaction(transaction, {
