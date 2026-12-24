@@ -35,7 +35,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use borsh::BorshSerialize;
 
-declare_id!("2XaA2vJvXcLZbL4AAd9z9DD7xCmPjd7ZuzPzMM4BsJoL");
+declare_id!("5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU");
 
 #[program]
 pub mod pyth_mock {
@@ -200,6 +200,7 @@ pub struct InitializeFeed<'info> {
 
     pub feed_id: Signer<'info>,
 
+    /// CHECK: Authority account info - validated through seeds in update operations
     pub authority: AccountInfo<'info>,
 
     pub system_program: Program<'info, System>,
@@ -219,6 +220,7 @@ pub struct UpdatePrice<'info> {
 
 #[derive(Accounts)]
 pub struct GetPrice<'info> {
+    /// CHECK: Feed account info - validated through seeds
     pub feed_id: AccountInfo<'info>,
 
     #[account(
@@ -258,7 +260,7 @@ pub struct PriceFeed {
 }
 
 /// PriceInfo - Information returned from get_price
-#[derive(Clone, Debug, BorshSerialize)]
+#[derive(Clone, Debug, anchor_lang::AnchorSerialize, anchor_lang::AnchorDeserialize)]
 pub struct PriceInfo {
     pub price: i64,
     pub confidence: u64,
@@ -293,7 +295,7 @@ pub struct PriceUpdated {
 // =============================================================================
 
 /// PriceValidationResult - Unified validation result for compliance integration
-#[derive(Clone, Debug, borsh::BorshSerialize)]
+#[derive(Clone, Debug, anchor_lang::AnchorSerialize, anchor_lang::AnchorDeserialize)]
 pub struct PriceValidationResult {
     pub is_valid: bool,
     pub status: String,

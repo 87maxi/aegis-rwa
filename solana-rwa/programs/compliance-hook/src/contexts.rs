@@ -135,15 +135,15 @@ pub struct TransferHook<'info> {
     #[account(seeds = [b"config"], bump)]
     pub config: Account<'info, crate::states::ConfigAccount>,
 
-    /// Sender token account
+    /// CHECK: Sender token account - validated by Token-2022 program
     #[account(mut)]
     pub sender: AccountInfo<'info>,
 
-    /// Receiver token account
+    /// CHECK: Receiver token account - validated by Token-2022 program
     #[account(mut)]
     pub receiver: AccountInfo<'info>,
 
-    /// Token mint
+    /// CHECK: Token mint - validated by Token-2022 program
     pub mint: AccountInfo<'info>,
 
     /// Token 2022 program

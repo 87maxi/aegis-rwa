@@ -61,7 +61,7 @@ pub use errors::ErrorCode;
 pub use pdas::{derive_registry_pda, derive_identity_pda};
 
 // declare_id!() = the program's on-chain address
-declare_id!("2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8");
+declare_id!("2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu");
 
 // #[program] marks this module as containing all instruction handlers
 #[program]

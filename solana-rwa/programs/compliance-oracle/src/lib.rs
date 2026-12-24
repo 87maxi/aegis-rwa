@@ -20,7 +20,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 
-declare_id!("9iHMPQSsB4xpLWFocB639U2RyEyJXgV9CguFB7WNsDD1");
+declare_id!("2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa");
 
 #[program]
 pub mod compliance_oracle {
@@ -148,15 +148,16 @@ pub struct Initialize<'info> {
         seeds = [b"oracle"],
         bump,
         payer = payer,
-        space = 8 + 32 + 8 + 8 + 1 + 1 + 8 + 1
+        space = 8 + 32 + 8 + 1 + 1 + 8 + 1
     )]
     pub oracle: Account<'info, ComplianceOracle>,
-    
+
     #[account(mut)]
     pub payer: Signer<'info>,
-    
+
+    /// CHECK: Authority account info - validated through seeds in other operations
     pub authority: AccountInfo<'info>,
-    
+
     pub system_program: Program<'info, System>,
 }
 
@@ -217,7 +218,7 @@ impl ComplianceOracle {
 // TYPES
 // =============================================================================
 
-#[derive(Clone, Debug, Copy, PartialEq, borsh::BorshSerialize)]
+#[derive(Clone, Debug, Copy, PartialEq, anchor_lang::AnchorSerialize, anchor_lang::AnchorDeserialize)]
 pub struct ComplianceStatus {
     pub address: Pubkey,
     pub is_sanctioned: bool,
@@ -255,7 +256,7 @@ pub struct PEPCheckToggled {
 // =============================================================================
 
 /// OfacCheckResult - Unified validation result for compliance integration
-#[derive(Clone, Debug, borsh::BorshSerialize)]
+#[derive(Clone, Debug, anchor_lang::AnchorSerialize, anchor_lang::AnchorDeserialize)]
 pub struct OfacCheckResult {
     pub is_sanctioned: bool,
     pub is_valid: bool,

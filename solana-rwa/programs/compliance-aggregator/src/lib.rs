@@ -26,7 +26,7 @@
 use anchor_lang::prelude::*;
 
 // declare_id!() = the program's on-chain address
-declare_id!("2EvfoTkUfvTvY4ckuDcXMbjzrYfG9kN35SycAm2HhBu3");
+declare_id!("FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD");
 
 // Module declarations
 pub mod constants;

@@ -51,7 +51,7 @@ use anchor_spl::token_2022::{self, Token2022};
 // PROGRAM DECLARATION
 // =============================================================================
 
-declare_id!("5QKg4fxv6Ngi5oJZSUo1dofhUFhvD9eYYvKQ287Gi9qD");
+declare_id!("6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS");
 
 // =============================================================================
 // PROGRAM DEFINITION

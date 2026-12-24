@@ -21,7 +21,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 
-declare_id!("ELVaWqVu7zgJJbQiZKZ8m9tuMi7MyuwWrpTBBt1oWH7y");
+declare_id!("66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc");
 
 #[program]
 pub mod reserve_oracle {
@@ -211,6 +211,7 @@ pub struct InitializeAttestation<'info> {
     )]
     pub attestation: Account<'info, Attestation>,
 
+    /// CHECK: Authority account info - validated through seeds in other operations
     pub authority: AccountInfo<'info>,
 
     pub system_program: Program<'info, System>,

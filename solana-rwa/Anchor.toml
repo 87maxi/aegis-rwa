@@ -6,24 +6,19 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-compliance_aggregator = "62NRsrfE1vct8qewSViLZbbwm9B5enGMkMMJaNw6JE1R"
-solana_rwa = "DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH"
-identity_registry = "2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8"
-compliance_hook = "4ZvFwuxNsKkTjzAQcxWUzJweTDAADHHwCNGkniJz4ewv"
-compliance_oracle = "5tL4LpTruBaX5s9W68FmU9Xp9tBDvV93U5kgjfPXUAJH"
-pyth_mock = "2niepzPm7yWkbysHQwLepGvW2Zn51yZGZYQo9AC55u4y"
-reserve_oracle = "6pGJPuUH2j5JtcZCumUGvvYJbPzHuceoVRkJCVr42aE9"
-
-[registry]
-url = "https://api.apr.dev"
+compliance_aggregator = "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD"
+compliance_hook = "6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS"
+compliance_oracle = "2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa"
+identity_registry = "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu"
+pyth_mock = "5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU"
+reserve_oracle = "66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc"
+solana_rwa = "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
 
 [provider]
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
-[[provider.cluster]]
-cluster_url = "http://127.0.0.1:8899"
-ws_url = "ws://127.0.0.1:8900"
-
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+
+[hooks]
