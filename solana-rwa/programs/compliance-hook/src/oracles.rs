@@ -105,7 +105,7 @@ pub fn validate_credential(
     let expires_at = i64::from_le_bytes(
         credential_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
-    offset += 8;
+    offset = offset.saturating_add(8); // Advance past timestamp
     
     let is_expired = now > expires_at;
     let is_valid = is_active && !is_expired;
@@ -220,15 +220,15 @@ pub fn check_ofac(
 
     let _pep_enabled = oracle_account.data.borrow()[offset] != 0;
     // PEP (Politically Exposed Person) flag - reserved for future use
-    offset += 1; // Skip PEP field
+    offset = offset.saturating_add(1); // Advance past PEP field
 
     let _max_staleness = u64::from_le_bytes(
         oracle_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
-    offset += 8;
+    offset = offset.saturating_add(8);
 
     let _bump = oracle_account.data.borrow()[offset];
-    offset += 1; // Advance past bump seed
+    offset = offset.saturating_add(1); // Advance past bump seed
 
     // OPTIMIZATION FIX #3: Optimized OFAC check
     // Instead of linear search through all 100 addresses, we now:
@@ -494,17 +494,17 @@ pub fn validate_attestation(
     offset += 2;
 
     let _quorum_stored = attestation_account.data.borrow()[offset] != 0;
-    offset += 1;
+    offset = offset.saturating_add(1); // Advance past quorum_stored
 
     let _max_staleness = u64::from_le_bytes(
         attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
-    offset += 8; // Advance past max_staleness
+    offset = offset.saturating_add(8); // Advance past max_staleness
 
     let timestamp = i64::from_le_bytes(
         attestation_account.data.borrow()[offset..offset+8].try_into().unwrap()
     );
-    offset += 8; // Advance past timestamp
+    offset = offset.saturating_add(8); // Advance past timestamp
 
     let staleness = now - timestamp;
     let quorum_reached = signature_count >= min_quorum;

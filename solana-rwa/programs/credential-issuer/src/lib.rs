@@ -160,7 +160,7 @@ pub mod credential_issuer {
         credential.status = ACTIVE_BYTES;
         credential.algorithm_version = algorithm_version;
         credential.expiry = (now as u64) + expiry;
-        credential.created_at = (now as u64);
+        credential.created_at = now as u64;
         credential.bump = ctx.bumps.credential;
 
         if let Some(meta) = metadata {
