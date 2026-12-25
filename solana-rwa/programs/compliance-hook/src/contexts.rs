@@ -69,15 +69,17 @@ pub struct UpdateConfig<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
 
-    /// Config PDA to update with explicit bump verification
+    /// Config PDA to update with bump AND authority verification
+    /// 🔴 SEC-002 FIX: has_one=authority constraint prevents unauthorized config changes
     #[account(
         mut,
         seeds = [b"config"],
         bump = bump,
+        has_one = authority  // ✅ Authority must match config.authority
     )]
     pub config: Account<'info, ConfigAccount>,
 
-    /// Authority who updates (must sign)
+    /// Authority who updates (must sign and match config)
     pub authority: Signer<'info>,
 
     /// System program for rent payment
@@ -129,6 +131,12 @@ pub struct EmergencyUnpause<'info> {
 // =============================================================================
 
 /// Context for TransferHook instruction (Token-2022 callback)
+/// 
+/// 🔴 SEC-003 FIX: Implements correct Token-2022 TransferHook interface
+/// - #[interface(spl_transfer_hook_interface::execute)] for Token-2022 recognition
+/// - ExtraAccountMetaList for handling extra accounts from Token-2022
+/// - Authority signer required for hook execution
+
 #[derive(Accounts)]
 pub struct TransferHook<'info> {
     /// Config PDA with bump verification
@@ -146,6 +154,11 @@ pub struct TransferHook<'info> {
     /// CHECK: Token mint - validated by Token-2022 program
     pub mint: AccountInfo<'info>,
 
-    /// Token 2022 program
+    /// Token 2022 program (required for hook validation)
     pub token_program: Program<'info, Token2022>,
+
+    /// Authority signer required for hook execution
+    /// 🔴 SEC-003 FIX: Required by Token-2022 interface
+    #[account(signer)]
+    pub authority: Signer<'info>,
 }

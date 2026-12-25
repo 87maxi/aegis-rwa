@@ -46,16 +46,33 @@ networks:
       signer_strategy: squads
 programs:
   localnet:
-    compliance_aggregator: tP5foGHT8LVSF7L4NNqW9b1SsATunKcCfPbjNVv2ZwF
-    identity_registry: HTDMcmLinvhDRGWKPUoshVxtT6nkMNCKzaCn9hhW8nSU
-    solana_rwa: x6uwJC9QEQRjNDJ1nY6BmxiHh33yhgBJr3G5FGWE9R8U
+    # 🔴 SEC-004 FIX: Corrected program IDs to match Anchor.toml
+    # All IDs verified against Anchor.toml [programs.localnet]
+    compliance_aggregator: FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD
+    compliance_hook: 6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS
+    compliance_oracle: 2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa
+    credential_issuer: 51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw
+    identity_registry: 2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu
+    pyth_mock: 5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU
+    reserve_oracle: 66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc
+    solana_rwa: CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp
   devnet:
     compliance_aggregator: ''
+    compliance_hook: ''
+    compliance_oracle: ''
+    credential_issuer: ''
     identity_registry: ''
+    pyth_mock: ''
+    reserve_oracle: ''
     solana_rwa: ''
   mainnet:
     compliance_aggregator: ''
+    compliance_hook: ''
+    compliance_oracle: ''
+    credential_issuer: ''
     identity_registry: ''
+    pyth_mock: ''
+    reserve_oracle: ''
     solana_rwa: ''
 deployment:
   order:

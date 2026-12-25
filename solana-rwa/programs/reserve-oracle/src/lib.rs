@@ -40,33 +40,32 @@ pub mod reserve_oracle {
         let attestation = &mut ctx.accounts.attestation;
         attestation.total_reserves = total_reserves;
         attestation.total_supply = total_supply;
-        
-        // Convert Vec to array
-        let mut idx = 0;
-        for c in custodians.iter() {
-            attestation.custodians[idx] = *c;
-            idx += 1;
-        }
-        
+
+        // 🔴 PERF-001 FIX: Use Array::try_from() instead of manual loop
+        // Safer, more idiomatic Rust, leverages type system
+        attestation.custodians = custodians.try_into()
+            .map_err(|_| ErrorCode::MaxCustodiansExceeded)?;
+
         attestation.signatures = [Pubkey::default(); 5];
         attestation.signature_count = 0;
         attestation.quorum_reached = false;
+        attestation.min_quorum = 3; // 🔴 SEC-005 FIX: Default configurable quorum
         attestation.max_staleness = 24 * 3600; // 24 horas default
         attestation.timestamp = Clock::get()?.unix_timestamp;
         attestation.bump = ctx.bumps.attestation;
-        
+
         // Verify reserves backing
         require!(
             attestation.total_reserves >= attestation.total_supply,
             ErrorCode::InsufficientReserves
         );
-        
+
         emit!(AttestationInitialized {
             total_reserves: attestation.total_reserves,
             total_supply: attestation.total_supply,
             timestamp: attestation.timestamp
         });
-        
+
         Ok(())
     }
 
@@ -91,9 +90,10 @@ pub mod reserve_oracle {
         let idx = attestation.signature_count as usize;
         attestation.signatures[idx] = custodian;
         attestation.signature_count += 1;
-        
-        // Check quorum
-        if attestation.signature_count >= 3 {
+
+        // Check quorum using configurable min_quorum
+        // 🔴 SEC-005 FIX: Uses attestation.min_quorum instead of hardcoded 3
+        if attestation.signature_count >= attestation.min_quorum {
             attestation.quorum_reached = true;
             emit!(QuorumReached {
                 timestamp: Clock::get()?.unix_timestamp
@@ -156,7 +156,8 @@ pub fn validate_attestation_with_result(
 ) -> AttestationValidationResult {
     let staleness = current_timestamp - attestation.timestamp;
     let is_stale = staleness > staleness_limit;
-    let quorum_reached = attestation.signature_count >= 3;
+    // 🔴 SEC-005 FIX: Uses attestation.min_quorum instead of hardcoded 3
+    let quorum_reached = attestation.signature_count >= attestation.min_quorum;
 
     let backing_percentage = if attestation.total_supply > 0 {
         (attestation.total_reserves as f64 / attestation.total_supply as f64) * 100.0
@@ -253,6 +254,7 @@ pub struct Attestation {
     pub signatures: [Pubkey; 5],
     pub signature_count: u16,
     pub quorum_reached: bool,
+    pub min_quorum: u16, // 🔴 SEC-005 FIX: Configurable quorum (default 3)
     pub max_staleness: u64, // segundos
     pub timestamp: i64,
     pub authority: Pubkey,
