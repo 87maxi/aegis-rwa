@@ -4,7 +4,6 @@ import { SolanaProvider } from "@/providers/SolanaProvider";
 import { NotificationContainer } from "@/components/NotificationContainer";
 import { NetworkStatus } from "@/components/NetworkStatus";
 import { ClientOnly } from "@/components/ClientOnly";
-import { WalletDebugPanel } from "@/components/WalletDebugPanel";
 import { ReactQueryProvider } from "@/providers/ReactQueryProvider";
 import "./globals.css";
 
@@ -46,9 +45,6 @@ export default function RootLayout({
             </ClientOnly>
             <ClientOnly fallback={<div className="fixed top-4 right-20 z-50 w-48 h-10" />}>
               <NetworkStatus />
-            </ClientOnly>
-            <ClientOnly fallback={<div className="fixed bottom-4 right-4 z-[9999]" />}>
-              <WalletDebugPanel />
             </ClientOnly>
           </SolanaProvider>
         </ReactQueryProvider>
