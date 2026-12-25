@@ -49,11 +49,17 @@
 anchor.json
 idl/
 IDL.json
+idl_*.json  # ❌ SEC-004: IDLs generadas NUNCA commit
+
 target/
 **/target/
 deploy/
 
 # Key stores (contienen claves privadas - ¡NUNCA versionar!)
+# 🔴 CRÍTICO: Key pairs en repo = COMPROMISIÓN TOTAL
+keypairs/
+**/keypairs/
+*.json  # Solo para config, NO keypairs
 .keystore/
 **/.keystore/
 *.key.json
