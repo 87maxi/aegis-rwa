@@ -17,9 +17,7 @@ pub fn copy_str_to_bytes<const N: usize>(src: &str, dst: &mut [u8; N]) {
     let bytes = src.as_bytes();
     let len = bytes.len().min(N);
     dst[..len].copy_from_slice(&bytes[..len]);
-    for i in len..N {
-        dst[i] = 0;
-    }
+    dst[len..].fill(0);
 }
 
 pub fn bytes_to_str(bytes: &[u8]) -> &str {

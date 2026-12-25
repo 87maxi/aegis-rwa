@@ -303,7 +303,7 @@ impl Credential {
         use sha3::{Digest, Keccak256};
         
         let mut hasher = Keccak256::new();
-        hasher.update(&self.user_did);
+        hasher.update(self.user_did);
         let result = hasher.finalize();
         
         let mut hash = [0u8; 32];
