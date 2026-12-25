@@ -1,28 +1,4 @@
-// =============================================================================
-// COMPLIANCE HOOK - TransferHook Program for Token-2022
-// =============================================================================
-//
-// Este programa implementa un TransferHook compatible con Token-2022 que
-// permite validar transferencias de tokens según reglas de compliance.
-//
-// Funcionalidades:
-// - Validación KYC (verificación de identidad)
-// - Validación OFAC/sanctions
-// - Límites de transferencia
-// - Validación de precios con oráculos
-// - Validación de attestation de reservas
-// - Emergency pause (pausa de emergencia)
-//
-// Architecture:
-// - ConfigAccount (PDA [b"config"]): Stores compliance rules
-// - Uses Token-2022 TransferHook for automatic validation on transfers
-// =============================================================================
-
 #![allow(clippy::arithmetic_side_effects)]
-
-// =============================================================================
-// MODULES
-// =============================================================================
 
 pub mod errors;
 pub mod states;
@@ -33,37 +9,20 @@ pub mod contexts;
 #[cfg(test)]
 mod tests;
 
-// Re-export for backward compatibility
 pub use errors::ErrorCode;
 pub use states::{ConfigAccount, ComplianceCheckResult, PriceValidationResult as StatesPriceValidationResult, AttestationValidationResult as StatesAttestationValidationResult};
 pub use events::{ConfigInitialized, ConfigUpdated, EmergencyPauseActivated, EmergencyUnpaused, TransferValidated, TransferComplianceCheck};
 pub use contexts::*;
 
-// =============================================================================
-// IMPORTS
-// =============================================================================
-
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use anchor_spl::token_2022::{self, Token2022};
 
-// =============================================================================
-// PROGRAM DECLARATION
-// =============================================================================
-
 declare_id!("6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS");
-
-// =============================================================================
-// PROGRAM DEFINITION
-// =============================================================================
 
 #[program]
 pub mod compliance_hook {
     use super::*;
-
-    // =========================================================================
-    // INSTRUCTION: initialize
-    // =========================================================================
 
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
         let config = &mut ctx.accounts.config;
@@ -76,7 +35,7 @@ pub mod compliance_hook {
         config.attestation_pda = None;
         config.price_staleness_limit = 60;
         config.price_confidence_limit = 5;
-        config.attestation_staleness_limit = 86400; // 24 horas
+        config.attestation_staleness_limit = 86400;
         config.min_quorum = 3;
         config.bump = ctx.bumps.config;
 
@@ -88,10 +47,6 @@ pub mod compliance_hook {
         msg!("Compliance hook initialized by {}", config.authority);
         Ok(())
     }
-
-    // =========================================================================
-    // INSTRUCTION: update_config
-    // =========================================================================
 
     pub fn update_config(ctx: Context<UpdateConfig>, kyc_required: bool, ofac_check: bool, max_transfer_amount: Option<u64>) -> Result<()> {
         let config = &mut ctx.accounts.config;
@@ -111,10 +66,6 @@ pub mod compliance_hook {
         Ok(())
     }
 
-    // =========================================================================
-    // INSTRUCTION: emergency_pause
-    // =========================================================================
-
     pub fn emergency_pause(ctx: Context<EmergencyPause>, reason: String) -> Result<()> {
         let config = &mut ctx.accounts.config;
         require!(reason.len() <= 64, ErrorCode::MetadataTooLong);
@@ -133,10 +84,6 @@ pub mod compliance_hook {
         Ok(())
     }
 
-    // =========================================================================
-    // INSTRUCTION: emergency_unpause
-    // =========================================================================
-
     pub fn emergency_unpause(ctx: Context<EmergencyUnpause>) -> Result<()> {
         let config = &mut ctx.accounts.config;
         config.paused = false;
@@ -153,11 +100,6 @@ pub mod compliance_hook {
     }
 }
 
-// =============================================================================
-// TRANSFER HOOK IMPLEMENTATION
-// =============================================================================
-
-/// TransferHook callback - Called by Token-2022 before each transfer
 pub fn transfer_hook<'a>(
     ctx: CpiContext<'a, 'a, 'a, 'a, contexts::TransferHook<'a>>,
     _transfer_hook_data: Vec<u8>,
@@ -168,7 +110,6 @@ pub fn transfer_hook<'a>(
 
     msg!("TransferHook validation started");
 
-    // 1. EMERGENCY PAUSE CHECK
     if config.paused {
         msg!("Transfer blocked: Emergency pause - {}", config.pause_reason);
         emit!(TransferComplianceCheck {
@@ -185,27 +126,22 @@ pub fn transfer_hook<'a>(
         return Err(ErrorCode::TransferPaused.into());
     }
 
-    // 2. KYC VERIFICATION (if required)
     if config.kyc_required {
         msg!("Performing KYC verification");
     }
 
-    // 3. OFAC/SANCTIONS CHECK (if required)
     if config.ofac_check {
         msg!("Performing OFAC/sanctions check");
     }
 
-    // 4. PRICE VALIDATION (if configured)
     if config.price_feed_id.is_some() {
         msg!("Performing price validation");
     }
 
-    // 5. RESERVE ATTESTATION CHECK (if configured)
     if config.attestation_pda.is_some() {
         msg!("Performing reserve attestation check");
     }
 
-    // ALL CHECKS PASSED - ALLOW TRANSFER
     emit!(TransferValidated {
         sender: sender.key(),
         receiver: receiver.key(),

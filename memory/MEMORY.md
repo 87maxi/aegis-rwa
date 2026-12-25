@@ -1,2 +1,0 @@
-- [Frontend Dependency Audit](frontend-dependency-audit.md) - Node.js 20 compatibility fix, Next.js 16 downgrade to 14 LTS
-- [Frontend Dependency Fix](frontend-dependency-fix.md) - Rule for wallet-standards Node.js compatibility

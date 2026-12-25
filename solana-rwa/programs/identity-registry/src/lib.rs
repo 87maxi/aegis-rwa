@@ -1,86 +1,29 @@
-// =============================================================================
-// IDENTITY REGISTRY PROGRAM (PDA Architecture)
-// =============================================================================
-//
-// This program manages identity registrations on Solana using PDAs.
-// It maps wallet addresses (Solana public keys) to identity credentials
-// using distributed PDA accounts instead of a monolithic storage account.
-//
-// ARCHITECTURE:
-// -------------
-// 1. IdentityRegistryState (PDA): Control account for the registry
-//    - Seeds: [b"registry"]
-//    - Stores: owner, registry_bump
-//
-// 2. IdentityAccount (PDA): Individual identity records
-//    - Seeds: [b"identity", registry_pubkey, wallet_pubkey]
-//    - Stores: wallet, identity, name, symbol, identity_data, metadata_uri, bump
-//
-// BENEFITS:
-// ---------
-// - O(1) lookup by wallet address (via PDA derivation)
-// - No account size limits (each identity is independent)
-// - Efficient updates/removals (no vector manipulation)
-// - Better parallelization (different PDAs don't conflict)
-//
-// MODULE STRUCTURE:
-// -----------------
-// - constants: Global constants (MAX_NAME_LENGTH, etc.)
-// - states: On-chain data structures (IdentityRegistryState, IdentityAccount)
-// - events: Event definitions (IdentityRegistered, IdentityUpdated, etc.)
-// - errors: Error codes (ErrorCode enum)
-// - pdas: PDA derivation helper functions
-// - tests: Comprehensive test suite
-// =============================================================================
-
 use anchor_lang::prelude::*;
 
-// Module for global constants
 pub mod constants;
-
-// Module for on-chain data structures
 pub mod states;
-
-// Module for event definitions
 pub mod events;
-
-// Module for error codes
 pub mod errors;
-
-// Module for PDA derivation helpers
 pub mod pdas;
-
-// Module for comprehensive tests
 pub mod tests;
 
-// Re-export all public items for easy access
 pub use constants::{MAX_NAME_LENGTH, MAX_SYMBOL_LENGTH, MAX_METADATA_URI_LENGTH, MAX_IDENTITY_DATA_LENGTH};
 pub use states::{IdentityRegistryState, IdentityAccount};
 pub use events::{IdentityRegisteredEvent, IdentityUpdatedEvent, IdentityRemovedEvent, IdentityRegisteredWithDataEvent};
 pub use errors::ErrorCode;
 pub use pdas::{derive_registry_pda, derive_identity_pda};
 
-// declare_id!() = the program's on-chain address
 declare_id!("2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu");
 
-// #[program] marks this module as containing all instruction handlers
 #[program]
 pub mod identity_registry {
     use super::*;
 
-    // =================================================================
-    // ACCOUNT VALIDATION STRUCTURES
-    // =================================================================
-
-    /// Initialize instruction - creates a new identity registry
     #[derive(Accounts)]
     pub struct Initialize<'info> {
-        /// Who pays for the registry account creation
         #[account(mut)]
         pub payer: Signer<'info>,
 
-        /// The new registry PDA account (stores owner info only)
-        /// Seeds: [b"registry"]
         #[account(
             init_if_needed,
             payer = payer,
@@ -90,18 +33,14 @@ pub mod identity_registry {
         )]
         pub registry: Account<'info, IdentityRegistryState>,
 
-        /// Solana's system program (required for account creation)
         pub system_program: Program<'info, System>,
     }
 
-    /// RegisterIdentity instruction - creates a new IdentityAccount PDA
     #[derive(Accounts)]
     pub struct RegisterIdentity<'info> {
-        /// Payer for rent (new identity PDA needs rent exemption)
         #[account(mut)]
         pub payer: Signer<'info>,
 
-        /// Registry PDA (must be signed via seeds for authorization)
         #[account(
             mut,
             seeds = [b"registry"],
@@ -109,11 +48,8 @@ pub mod identity_registry {
         )]
         pub registry: Account<'info, IdentityRegistryState>,
 
-        /// The wallet being registered (must sign to prove authority)
         pub owner: Signer<'info>,
 
-        /// New IdentityAccount PDA (will be created)
-        /// Seeds: [b"identity", registry.key(), owner.key()]
         #[account(
             init,
             payer = payer,
@@ -123,31 +59,25 @@ pub mod identity_registry {
         )]
         pub identity_account: AccountLoader<'info, IdentityAccount>,
 
-        /// System program for account creation
         pub system_program: Program<'info, System>,
     }
 
-    /// UpdateIdentity instruction - updates an existing IdentityAccount PDA
     #[derive(Accounts)]
     pub struct UpdateIdentity<'info> {
-        /// Registry PDA (for authorization)
         #[account(
             seeds = [b"registry"],
             bump = registry.registry_bump,
         )]
         pub registry: Account<'info, IdentityRegistryState>,
 
-        /// IdentityAccount PDA (will be updated)
         #[account(
             mut,
             seeds = [b"identity", registry.key().as_ref(), identity_account_owner.key().as_ref()],
             bump = identity_account.load()?.bump,
         )]
         pub identity_account: AccountLoader<'info, IdentityAccount>,
-        /// CHECK: used for PDA derivation
-        pub identity_account_owner: AccountInfo<'info>,
 
-        /// The person updating (must be identity owner or registry admin)
+        pub identity_account_owner: AccountInfo<'info>,
         pub owner: Signer<'info>,
     }
 

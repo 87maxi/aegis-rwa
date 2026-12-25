@@ -1,97 +1,31 @@
-// =============================================================================
-// SOLANA RWA TOKEN PROGRAM (PDA Architecture)
-// =============================================================================
-//
-// This program manages RWA tokens on Solana using PDAs for distributed storage.
-// It replaces monolithic Vec-based storage with individual PDA accounts.
-//
-// ARCHITECTURE:
-// -------------
-// 1. TokenState (PDA): Control account for the token
-//    - Seeds: [b"token", owner] - simplified for TXTX compatibility
-//    - Stores: owner, freeze_authority, name, symbol, decimals, total_supply, token_id
-//
-// 2. BalanceAccount (PDA): Individual balance records
-//    - Seeds: [b"balance", token_pubkey, wallet_pubkey]
-//    - Stores: wallet, balance, bump
-//
-// 3. FrozenAccount (PDA): Individual frozen status records
-//    - Seeds: [b"frozen", token_pubkey, wallet_pubkey]
-//    - Stores: wallet, frozen, bump
-//
-// 4. AgentAccount (PDA): Individual agent records
-//    - Seeds: [b"agent", token_pubkey, agent_pubkey]
-//    - Stores: agent, bump
-//
-// BENEFITS:
-// ---------
-// - O(1) lookup by wallet address (via PDA derivation)
-// - No account size limits (each balance is independent)
-// - Efficient updates/removals (no vector manipulation)
-// - Better parallelization (different balances don't conflict)
-//
-// MODULE STRUCTURE:
-// -----------------
-// - constants: Global constants (MAX_SUPPLY, etc.)
-// - states: On-chain data structures (TokenState, BalanceAccount, etc.)
-// - events: Event definitions (OwnerTransferred, TokensMinted, etc.)
-// - errors: Error codes (ErrorCode enum)
-// - pdas: PDA derivation helper functions
-// - tests: Comprehensive test suite
-// =============================================================================
-
 use anchor_lang::prelude::*;
 
-// Module for cross-program invocation (CPI) program IDs
 pub mod ids;
-
-// Module for global constants
 pub mod constants;
-
-// Module for on-chain data structures
 pub mod states;
-
-// Module for event definitions
 pub mod events;
-
-// Module for error codes
 pub mod errors;
-
-// Module for PDA derivation helpers
 pub mod pdas;
-
-// Module for comprehensive tests
 pub mod tests;
 
-// declare_id!() = the program's on-chain address
 declare_id!("CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp");
 
-// Re-export all public items for easy access
 pub use constants::MAX_SUPPLY;
 pub use states::{TokenState, BalanceAccount, FrozenAccount, AgentAccount, SupplyInfo, ACCOUNT_FROZEN, ACCOUNT_ACTIVE};
 pub use events::{OwnerTransferredEvent, TokensMintedEvent, AccountFrozenEvent, AccountUnfrozenEvent, FreezeAuthorityTransferredEvent, AgentAddedEvent, AgentRemovedEvent};
 pub use errors::ErrorCode;
 pub use pdas::{derive_balance_pda, derive_frozen_pda, derive_agent_pda};
 
-// #[program] marks this module as containing all instruction handlers
 #[program]
 pub mod solana_rwa {
     use super::*;
 
-    // =================================================================
-    // ACCOUNT VALIDATION STRUCTURES
-    // =================================================================
-
-    /// Initialize instruction - creates a new token state account
     #[derive(Accounts)]
     #[instruction(name: String, symbol: String, decimals: u8, token_id: String)]
     pub struct Initialize<'info> {
-        /// Who pays the rent for creating the account
         #[account(mut)]
         pub payer: Signer<'info>,
 
-        /// The new TokenState PDA account (stores token metadata only)
-        /// Seeds: [b"token", payer] - simplified for TXTX PDA derivation compatibility
         #[account(
             init,
             payer = payer,
@@ -101,15 +35,11 @@ pub mod solana_rwa {
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Solana's system program (required for account creation)
         pub system_program: Program<'info, System>,
     }
 
-    /// Mint instruction - creates new tokens
     #[derive(Accounts)]
     pub struct Mint<'info> {
-        /// Token state account (will be modified - total_supply updated)
-        /// Seeds: [b"token", owner]
         #[account(
             mut,
             seeds = [b"token", token.load()?.owner.as_ref()],
@@ -117,20 +47,15 @@ pub mod solana_rwa {
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Agent performing the mint (must be authorized by token owner)
         pub agent: Signer<'info>,
 
-        /// P1-6: Agent account PDA (verifies agent is registered)
-        /// Seeds: [b"agent", token.key(), agent.key()]
         #[account(
             seeds = [b"agent", token.key().as_ref(), agent.key().as_ref()],
             bump,
         )]
         pub agent_account: AccountLoader<'info, AgentAccount>,
 
-        /// CHECK: Recipient wallet (used for PDA derivation)
         pub recipient: AccountInfo<'info>,
-        /// Individual balance PDA for the recipient
         #[account(
             mut,
             seeds = [b"balance", token.key().as_ref(), recipient.key().as_ref()],
@@ -138,15 +63,11 @@ pub mod solana_rwa {
         )]
         pub balance_account: AccountLoader<'info, BalanceAccount>,
 
-        /// System program for account creation
         pub system_program: Program<'info, System>,
     }
 
-    /// Burn instruction - destroys tokens
     #[derive(Accounts)]
     pub struct Burn<'info> {
-        /// Token state account (will be modified)
-        /// Seeds: [b"token", owner]
         #[account(
             mut,
             seeds = [b"token", token.load()?.owner.as_ref()],
@@ -154,22 +75,17 @@ pub mod solana_rwa {
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Agent performing the burn (must be authorized)
         pub agent: Signer<'info>,
 
-        /// P1-6: Agent account PDA (verifies agent is registered)
-        /// Seeds: [b"agent", token.key(), agent.key()]
         #[account(
             seeds = [b"agent", token.key().as_ref(), agent.key().as_ref()],
             bump,
         )]
         pub agent_account: AccountLoader<'info, AgentAccount>,
 
-        /// Sender wallet (must sign and have balance)
         #[account(mut)]
         pub sender: Signer<'info>,
 
-        /// Individual balance PDA for the sender
         #[account(
             mut,
             seeds = [b"balance", token.key().as_ref(), sender.key().as_ref()],
@@ -177,25 +93,19 @@ pub mod solana_rwa {
         )]
         pub balance_account: AccountLoader<'info, BalanceAccount>,
 
-        /// System program for rent return
         pub system_program: Program<'info, System>,
     }
 
-    /// Transfer instruction - moves tokens between accounts
     #[derive(Accounts)]
     pub struct Transfer<'info> {
-        /// Token state account (metadata only, total_supply unchanged)
-        /// Seeds: [b"token", owner]
         #[account(
             seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Sender: must sign to prove ownership
         pub from: Signer<'info>,
 
-        /// Sender's individual balance PDA (will be debited)
         #[account(
             mut,
             seeds = [b"balance", token.key().as_ref(), from.key().as_ref()],
@@ -203,10 +113,7 @@ pub mod solana_rwa {
         )]
         pub from_balance: AccountLoader<'info, BalanceAccount>,
 
-        /// Receiver's wallet (used for PDA derivation)
-        /// CHECK: Receiver address
         pub receiver: AccountInfo<'info>,
-        /// Receiver's individual balance PDA (will be credited)
         #[account(
             mut,
             seeds = [b"balance", token.key().as_ref(), receiver.key().as_ref()],
@@ -214,25 +121,15 @@ pub mod solana_rwa {
         )]
         pub to_balance: AccountLoader<'info, BalanceAccount>,
 
-        /// Sender's frozen status PDA (optional - only checked if provided)
-        /// Seeds: [b"frozen", token.key(), from.key()]
-        /// If this account exists, we verify the sender is not frozen
         pub from_frozen: Option<AccountLoader<'info, FrozenAccount>>,
 
-        /// Receiver's frozen status PDA (optional - only checked if provided)
-        /// Seeds: [b"frozen", token.key(), receiver.key()]
-        /// If this account exists, we verify the receiver is not frozen
         pub to_frozen: Option<AccountLoader<'info, FrozenAccount>>,
 
-        /// System program for account creation
         pub system_program: Program<'info, System>,
     }
 
-    /// AddAgent instruction - adds a new authorized agent
     #[derive(Accounts)]
     pub struct AddAgent<'info> {
-        /// Token state account (will be modified)
-        /// Seeds: [b"token", owner]
         #[account(
             mut,
             seeds = [b"token", token.load()?.owner.as_ref()],
@@ -240,15 +137,11 @@ pub mod solana_rwa {
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Must be the token owner
         #[account(mut)]
         pub payer: Signer<'info>,
 
-        /// New agent wallet (used for PDA derivation)
-        /// CHECK: Safe because we only use the pubkey value for PDA derivation
         pub new_agent: AccountInfo<'info>,
 
-        /// New agent account PDA (will be created)
         #[account(
             init,
             payer = payer,
@@ -258,15 +151,11 @@ pub mod solana_rwa {
         )]
         pub agent_account: AccountLoader<'info, AgentAccount>,
 
-        /// System program for account creation
         pub system_program: Program<'info, System>,
     }
 
-    /// RemoveAgent instruction - removes an authorized agent
     #[derive(Accounts)]
     pub struct RemoveAgent<'info> {
-        /// Token state account
-        /// Seeds: [b"token", owner]
         #[account(
             mut,
             seeds = [b"token", token.load()?.owner.as_ref()],
@@ -274,13 +163,10 @@ pub mod solana_rwa {
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Must be the token owner (receives returned SOL)
         pub payer: Signer<'info>,
 
-        /// Agent wallet (used for PDA derivation)
-        /// CHECK: Agent address
         pub agent_to_remove: AccountInfo<'info>,
-        /// Agent account to close (SOL returned to payer)
+
         #[account(
             mut,
             seeds = [b"agent", token.key().as_ref(), agent_to_remove.key().as_ref()],
@@ -290,11 +176,8 @@ pub mod solana_rwa {
         pub agent_account: AccountLoader<'info, AgentAccount>,
     }
 
-    /// GetSupplyInfo instruction - query current supply information (read-only)
     #[derive(Accounts)]
     pub struct GetSupplyInfo<'info> {
-        /// Token state account (read-only)
-        /// Seeds: [b"token", owner]
         #[account(
             seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
@@ -302,11 +185,8 @@ pub mod solana_rwa {
         pub token: AccountLoader<'info, TokenState>,
     }
 
-    /// TransferOwner instruction - transfers the token ownership
     #[derive(Accounts)]
     pub struct TransferOwner<'info> {
-        /// Token state account (owner field will be modified)
-        /// Seeds: [b"token", owner]
         #[account(
             mut,
             seeds = [b"token", token.load()?.owner.as_ref()],
@@ -314,15 +194,11 @@ pub mod solana_rwa {
         )]
         pub token: AccountLoader<'info, TokenState>,
 
-        /// Current owner (must sign to authorize transfer)
         pub current_owner: Signer<'info>,
     }
 
-    /// FreezeAccount instruction - freezes a specific account
     #[derive(Accounts)]
     pub struct FreezeAccount<'info> {
-        /// Token state account
-        /// Seeds: [b"token", owner]
         #[account(
             seeds = [b"token", token.load()?.owner.as_ref()],
             bump = token.load()?.bump,
