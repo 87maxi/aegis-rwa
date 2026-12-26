@@ -18,6 +18,24 @@ solana_rwa = "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
+# =============================================================================
+# PERSISTENT PROGRAM IDs - DEVELOPMENT SAFETY
+# =============================================================================
+# Estas IDs SON EL CONTRACT DESEPLOYADO ACTUAL. 
+# Para mantener IDs constantes entre builds:
+# 
+# 1. SIEMPRE usa estas mismas IDs en todas tus configuraciones
+# 2. NO ejecutes 'anchor deploy' si no necesitas re-compilar programas
+# 3. Para re-deploy con MISMAS IDs: necesitarías usar --program-id fijo
+# 4. O simplemente no redeploy - usa el mismo address una vez configurado
+#
+# WARNING: El primer deploy genera nuevas IDs. Después, mantenlas fijas.
+# =============================================================================
+
+[[program.idl]]
+name = "solana_rwa"
+address = "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
+
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
 

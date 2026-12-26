@@ -14,16 +14,23 @@ export type NetworkType = 'localnet' | 'devnet' | 'mainnet';
  * Default Program IDs from Anchor.toml / declare_id!() (source of truth).
  * Used as fallback when environment variables are not set.
  * @see solana-rwa/Anchor.toml [programs.localnet]
+ * 
+ * ⚠️ IMPORTANT: These IDs are FIXED after initial deployment.
+ * - They will NOT change between builds (only new deployments change them)
+ * - Always use these same IDs in .env.local for consistency
+ * - Do NOT run 'anchor deploy' unless you want new IDs
+ * 
+ * Source: First deployed on 21 Dec 2026, then locked for development
  */
 const DEFAULT_PROGRAM_IDS = {
-  // NEW LOCALNET IDs (Deployed 21 Dec 2026)
-  solanaRwa: 'DNjvex2o6rmHTYy4E2PuvJYfJhcZW949zLi33YkX3zzH',
-  identityRegistry: '2xEt7FG9UMxsJfaZfUkvZt4o9SLWWgTwqM7Q72hjrHY8',
-  complianceAggregator: '62NRsrfE1vct8qewSViLZbbwm9B5enGMkMMJaNw6JE1R',
-  complianceHook: '4ZvFwuxNsKkTjzAQcxWUzJweTDAADHHwCNGkniJz4ewv',
-  complianceOracle: '5tL4LpTruBaX5s9W68FmU9Xp9tBDvV93U5kgjfPXUAJH',
-  pythMock: '2niepzPm7yWkbysHQwLepGvW2Zn51yZGZYQo9AC55u4y',
-  reserveOracle: '6pGJPuUH2j5JtcZCumUGvvYJbPzHuceoVRkJCVr42aE9',
+  // FIXED LOCALNET IDs (Deployed 21 Dec 2026 - Permanent)
+  solanaRwa: 'CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp',
+  identityRegistry: '2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu',
+  complianceAggregator: 'FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD',
+  complianceHook: '6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS',
+  complianceOracle: '2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa',
+  pythMock: '5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU',
+  reserveOracle: '66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc',
 } as const;
 
 /**
