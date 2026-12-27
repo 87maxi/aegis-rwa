@@ -108,7 +108,7 @@ sh -c "$(curl -sSfL https://release.solana.com/v1.18.18/install)"
 # Anchor CLI
 cargo install --git https://github.com/coral-xyz/anchor avm --locked
 avm install 0.30.1
-avv use 0.30.1
+avm use 0.30.1
 
 # Node.js 18+
 nvm install 18
@@ -155,6 +155,10 @@ Full documentation is available in the [docs/](docs/) directory:
 | 📊 **Audits** | Complete audit reports | [docs/07-audits/](docs/07-audits/) |
 | 📋 **Roadmaps** | Project roadmap | [docs/08-roadmaps/](docs/08-roadmaps/) |
 
+### Master Documentation Index
+
+For a complete overview of all documentation, see: [docs/00-INDEX.md](docs/00-INDEX.md)
+
 ---
 
 ## 🏗️ Project Structure
@@ -169,7 +173,8 @@ aegis-rwa/
 │   ├── 05-deployment/            # Deployment guide
 │   ├── 06-security/              # Security documentation
 │   ├── 07-audits/                # Audit reports
-│   └── 08-roadmaps/              # Project roadmap
+│   ├── 08-roadmaps/              # Project roadmap
+│   └── 09-audit-reports/         # Consolidated audit reports
 ├── solana-rwa/                    # Smart Contracts (Anchor)
 │   ├── programs/                  # 8 Anchor programs
 │   │   ├── solana-rwa/           # Core tokenization
@@ -201,14 +206,16 @@ aegis-rwa/
 
 | Program | Purpose | Status |
 |---------|---------|--------|
-| `token-manager` | SPL Token-2022 native token management | ✅ Active |
-| `identity-verifier` | Zero-PII Merkle proof verification | ✅ Active |
-| `compliance-hook-refactor` | Secure transfer hook validation | ✅ Active |
+| `token-manager` | SPL Token-2022 native token management | ⚠️ Pending |
+| `identity-verifier` | Zero-PII Merkle proof verification | ⚠️ Pending |
+| `compliance-hook-refactor` | Secure transfer hook validation | ⚠️ Pending |
 | `compliance-aggregator` | Modular compliance rules engine | ✅ Active |
 | `compliance-oracle` | OFAC/sanctions validation | ✅ Active |
-| `credential-issuer` | KYC/AML credential management | ✅ Active |
+| `credential-issuer` | KYC/AML credential management | ⚠️ Pending |
 | `pyth-mock` | Mock price feed for testing | ✅ Active |
 | `reserve-oracle` | Proof of reserves attestation | ✅ Active |
+
+**Note:** 4/8 programs are currently compiling (50%). See [DEPENDENCY_ANALYSIS.md](docs/development/DEPENDENCY_ANALYSIS.md) for details.
 
 ---
 
