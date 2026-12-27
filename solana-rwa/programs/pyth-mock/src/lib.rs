@@ -30,6 +30,8 @@
 //    - Similar a validaciones en Pydantic models
 
 #![allow(clippy::arithmetic_side_effects)]
+#![allow(unexpected_cfgs)]
+#![allow(unused_imports)]
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
