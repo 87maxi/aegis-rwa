@@ -3,16 +3,18 @@
  *
  * Hook para consultas de solo lectura del estado de tokens.
  * Incluye: supply info, token state, agent list, balance queries.
+ *
+ * MIGRADO: De solana-rwa.ts legacy a token-manager program
  */
 
 import React, { useCallback, useState, useEffect } from 'react';
-import { PublicKey, TransactionInstruction } from '@solana/web3.js';
-import { buildGetSupplyInfoInstruction } from '@/anchor/solana-rwa';
+import { PublicKey } from '@solana/web3.js';
 import {
   deriveTokenStatePda,
   deriveAgentPda,
   deriveBalancePda,
 } from '@/anchor/pdas';
+import { TOKEN_MANAGER_PROGRAM_ID } from '@/anchor/token-manager';
 import { PROGRAM_IDS } from '@/config/solana';
 
 // ============================================================================
@@ -102,6 +104,10 @@ export function useTokenQuery({
 
   const connection = window.solana?.connection;
 
+  /**
+   * Get supply information via token-manager query
+   * MIGRADO: Solana program account query
+   */
   const getSupplyInfo = useCallback(async (): Promise<SupplyInfo | null> => {
     if (!tokenStatePda || !connection) {
       return null;
@@ -111,30 +117,18 @@ export function useTokenQuery({
     setSupplyInfoError(null);
 
     try {
-      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
-      const instruction = buildGetSupplyInfoInstruction(
-        tokenStatePda,
-        programIdKey
-      );
+      const programIdKey = programId || 
+        new PublicKey(PROGRAM_IDS[network]?.tokenManager || PROGRAM_IDS.localnet.tokenManager);
+      
+      // Query account data for supply info
+      const accountInfo = await connection.getAccountInfo(tokenStatePda);
 
-      // Create a fake transaction for simulation
-      const { Transaction, TransactionInstruction } = await import('@solana/web3.js');
-      const ix = new TransactionInstruction({
-        keys: instruction.keys,
-        programId: programIdKey,
-        data: instruction.data,
-      });
-
-      const transaction = new Transaction();
-      transaction.add(ix);
-
-      const simulation = await connection.simulateTransaction(transaction);
-
-      if (simulation.value.err) {
-        throw new Error('Simulation failed');
+      if (!accountInfo) {
+        return null;
       }
 
-      // Parse the result (simplified - actual parsing depends on IDL)
+      // Parse supply info from account data
+      // Placeholder - actual parsing depends on token-manager IDL
       const result: SupplyInfo = {
         totalSupply: 0,
         circulatingSupply: 0,
@@ -151,8 +145,12 @@ export function useTokenQuery({
     } finally {
       setSupplyInfoLoading(false);
     }
-  }, [tokenStatePda, connection, network]);
+  }, [tokenStatePda, connection, network, programId]);
 
+  /**
+   * Get token state via account query
+   * MIGRADO: Direct account fetch instead of solana-rwa instruction
+   */
   const getTokenState = useCallback(async (): Promise<TokenState | null> => {
     if (!tokenStatePda || !connection) {
       return null;
@@ -169,7 +167,8 @@ export function useTokenQuery({
         return null;
       }
 
-      // Parse the token state from account data (simplified)
+      // Parse token state from account data
+      // Placeholder - actual parsing depends on token-manager IDL
       const result: TokenState = {
         mintAuthority: null,
         freezeAuthority: null,
@@ -190,6 +189,10 @@ export function useTokenQuery({
     }
   }, [tokenStatePda, connection]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
+  /**
+   * Get balance for a wallet
+   * MIGRADO: PDA derivation for balance account
+   */
   const getBalance = useCallback(async (
     walletAddress: string
   ): Promise<number | null> => {
@@ -199,7 +202,9 @@ export function useTokenQuery({
 
     try {
       const walletPubkey = new PublicKey(walletAddress);
-      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
+      const programIdKey = programId || 
+        new PublicKey(PROGRAM_IDS[network]?.tokenManager || PROGRAM_IDS.localnet.tokenManager);
+      
       const balancePda = deriveBalancePda(
         tokenStatePda,
         walletPubkey,
@@ -212,44 +217,58 @@ export function useTokenQuery({
         return 0;
       }
 
-      // Parse balance from account data (simplified)
+      // Parse balance from account data
+      // Placeholder - actual parsing depends on token-manager IDL
       return 0;
     } catch {
       return null;
     }
-  }, [tokenStatePda, ownerAddress, connection, network]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokenStatePda, ownerAddress, connection, network, programId]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
+  /**
+   * Get all balances for token holders
+   * MIGRADO: getProgramAccounts query
+   */
   const getAllBalances = useCallback(async (): Promise<BalanceEntry[]> => {
     if (!tokenStatePda || !ownerAddress || !connection) {
       return [];
     }
 
     try {
-      // Find all accounts owned by the program that match the token state
-      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
+      const programIdKey = programId || 
+        new PublicKey(PROGRAM_IDS[network]?.tokenManager || PROGRAM_IDS.localnet.tokenManager);
+      
       const accounts = await connection.getProgramAccounts(
         programIdKey
       );
 
-      // Filter and parse (simplified)
+      // Filter balance accounts and parse
+      // Placeholder - actual filtering depends on token-manager IDL
       return [];
     } catch {
       return [];
     }
   }, [tokenStatePda, ownerAddress, connection, programId, network]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
+  /**
+   * Get list of registered agents
+   * MIGRADO: Agent account query via PDA derivation
+   */
   const getAgentList = useCallback(async (): Promise<AgentEntry[]> => {
     if (!tokenStatePda || !connection) {
       return [];
     }
 
     try {
-      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
+      const programIdKey = programId || 
+        new PublicKey(PROGRAM_IDS[network]?.tokenManager || PROGRAM_IDS.localnet.tokenManager);
+      
       const accounts = await connection.getProgramAccounts(
         programIdKey
       );
 
-      // Filter agent accounts (simplified)
+      // Filter agent accounts
+      // Placeholder - actual filtering depends on token-manager IDL
       return [];
     } catch {
       return [];
