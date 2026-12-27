@@ -1,62 +1,22 @@
 'use client';
 
 /**
- * Anchor SDK Client for Solana RWA Program
+ * Anchor SDK Client - Transaction Execution Helpers
  *
- * This module provides a lightweight Anchor client for interacting with the
- * Solana RWA token program without requiring the full Anchor framework.
- * It uses manual instruction building based on the program's IDL.
+ * Fase 5 — Refactorización Frontend
+ * Eliminados re-exports de clients legacy (solana-rwa, identity, compliance)
+ * Mantenidas funciones de ejecución de transacciones (program-agnostic)
  *
- * Fase 4 — Refactorización Frontend
- * Este archivo ahora re-exporta desde módulos especializados para mejor organización.
+ * Las instrucciones específicas de programa se gestionan en:
+ * - @solana/spl-token (SPL Token-2022 native)
+ * - token-manager program (via Anchor SDK)
+ * - identity-verifier program (via Anchor SDK)
  */
 
 // ============================================================================
-// Re-exports from specialized modules
+// PDA derivation helpers (re-exported from pdas.ts)
 // ============================================================================
 
-// Solana RWA Token Program instructions
-export {
-  buildInitializeInstruction,
-  buildMintInstruction,
-  buildBurnInstruction,
-  buildTransferInstruction,
-  buildFreezeInstruction,
-  buildUnfreezeInstruction,
-  buildAddAgentInstruction,
-  buildRemoveAgentInstruction,
-  buildTransferOwnerInstruction,
-  buildTransferFreezeAuthorityInstruction,
-  buildGetSupplyInfoInstruction,
-  createInstruction,
-  type InstructionResult,
-  type BalanceEntry,
-  type FrozenEntry,
-} from './solana-rwa';
-
-// Compliance Aggregator instructions
-export {
-  buildComplianceInitializeInstruction,
-  buildComplianceAddModuleInstruction,
-  buildComplianceRemoveModuleInstruction,
-  buildComplianceRebalanceInstruction,
-  buildComplianceGetStateInstruction,
-  buildComplianceAddModuleToExistingInstruction,
-  buildComplianceGetModulesInstruction,
-  buildComplianceGetModuleCountInstruction,
-  buildComplianceCanTransferInstruction,
-} from './compliance';
-
-// Identity Registry instructions
-export {
-  buildIdentityInitializeInstruction,
-  buildIdentityRegisterInstruction,
-  buildIdentityRegisterWithDataInstruction,
-  buildIdentityUpdateInstruction,
-  buildIdentityRemoveInstruction,
-} from './identity';
-
-// PDA derivation helpers
 export {
   deriveBalancePda,
   deriveFrozenPda,
@@ -68,30 +28,79 @@ export {
   getIdentityPda,
 } from './pdas';
 
-// Account data parsers
-export {
-  parseSupplyInfo,
-  parseTokenState,
-  parseBalanceAccount,
-  parseFrozenAccount,
-  parseAgentAccount,
-  parseAggregatorState,
-  parseTokenCompliance,
-  parseIdentityInfo,
-  readAnchorString,
-} from './parsers';
-
+// ============================================================================
 // Discriminators (single source of truth)
+// ============================================================================
+
 export {
   SOLANA_RWA_DISCRIMINATORS,
-  COMPLIANCE_AGGREGATOR_DISCRIMINATORS,
-  IDENTITY_REGISTRY_DISCRIMINATORS,
   ACCOUNT_DISCRIMINATORS,
   DISCRIMINATOR_MAP,
 } from './discriminators';
 
 // ============================================================================
-// Transaction execution helpers (kept in client.ts as they are program-agnostic)
+// Legacy Hooks - DEPRECATED STUBS
+// 
+// The following hooks are deprecated and have been replaced by specialized hooks:
+// - useAuthorityOperations → Use @solana/spl-token native transfer
+// - useTransferOperations → useTokenTransfer, useTokenMint, useTokenBurn
+// - useIdentityActions → Use identity-verifier with MerkleProofForm
+//
+// These stubs provide clear error messages for developers.
+// ============================================================================
+
+/**
+ * @deprecated Use @solana/spl-token native instructions or useTokenTransfer hook
+ */
+export const buildTransferInstruction = (() => {
+  throw new Error(
+    'buildTransferInstruction is deprecated. ' +
+    'Use useTokenTransfer hook or @solana/spl-token native transfer instruction.'
+  );
+})();
+
+/**
+ * @deprecated Use useTokenMint hook
+ */
+export const buildMintInstruction = (() => {
+  throw new Error(
+    'buildMintInstruction is deprecated. ' +
+    'Use useTokenMint hook.'
+  );
+})();
+
+/**
+ * @deprecated Use useTokenBurn hook
+ */
+export const buildBurnInstruction = (() => {
+  throw new Error(
+    'buildBurnInstruction is deprecated. ' +
+    'Use useTokenBurn hook.'
+  );
+})();
+
+/**
+ * @deprecated Use @solana/spl-token native transfer
+ */
+export const buildTransferOwnerInstruction = (() => {
+  throw new Error(
+    'buildTransferOwnerInstruction is deprecated. ' +
+    'Use @solana/spl-token native instructions.'
+  );
+})();
+
+/**
+ * @deprecated Use @solana/spl-token native freeze authority transfer
+ */
+export const buildTransferFreezeAuthorityInstruction = (() => {
+  throw new Error(
+    'buildTransferFreezeAuthorityInstruction is deprecated. ' +
+    'Use @solana/spl-token native instructions.'
+  );
+})();
+
+// ============================================================================
+// Transaction execution helpers (program-agnostic)
 // ============================================================================
 
 import {
@@ -110,7 +119,7 @@ import type { NetworkType } from '@/config/solana';
  */
 export function getProgramId(
   network: NetworkType = 'localnet',
-  program: 'solanaRwa' | 'identityRegistry' | 'complianceAggregator' = 'solanaRwa'
+  program: 'tokenManager' | 'identityVerifier' | 'complianceHookRefactor' = 'tokenManager'
 ): PublicKey {
   const programIdStr = PROGRAM_IDS[network]?.[program];
   if (!programIdStr) {
@@ -121,6 +130,8 @@ export function getProgramId(
 
 /**
  * Execute a legacy transaction with the Solana RWA program using wallet signing.
+ * 
+ * @deprecated Use @solana/spl-token native instructions or Anchor SDK directly
  */
 export async function executeTransaction(
   connection: Connection,
@@ -160,6 +171,8 @@ export async function executeTransaction(
 
 /**
  * Execute a versioned transaction with wallet signing.
+ * 
+ * @deprecated Use wallet adapter sendTransaction instead
  */
 export async function executeVersionedTransaction(
   connection: Connection,
@@ -201,6 +214,8 @@ export async function executeVersionedTransaction(
 
 /**
  * Build a versioned transaction for the RWA program
+ * 
+ * @deprecated Use wallet adapter sendTransaction with Transaction builder
  */
 export async function buildVersionedTransaction(
   connection: Connection,

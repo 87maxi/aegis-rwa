@@ -22,5 +22,4 @@ export { useTokenList, type UseTokenListReturn, type UseTokenListProps, type Tok
 // Re-export Anchor client utilities
 export {
   getIdentityPda,
-  type InstructionResult,
 } from '@/anchor/client';

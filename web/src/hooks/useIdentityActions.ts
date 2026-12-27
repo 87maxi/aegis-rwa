@@ -1,12 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { PublicKey } from '@solana/web3.js';
-import { 
-  Connection, 
-  AnchorProvider, 
-  WalletAdapterNetwork 
-} from '@coral-xyz/anchor';
+import { PublicKey, Connection } from '@solana/web3.js';
+import { AnchorProvider, WalletAdapterNetwork } from '@coral-xyz/anchor';
 import { getCurrentNetwork, PROGRAM_IDS } from '@/config/solana';
 import { isValidSolanaAddress } from '@/utils/solana';
 

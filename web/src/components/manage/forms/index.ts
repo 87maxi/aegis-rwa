@@ -14,7 +14,6 @@ export { ComplianceForm } from './ComplianceForm';
 export type { ComplianceFormProps } from './ComplianceForm';
 
 export { MerkleProofForm } from './MerkleProofForm';
-export type { MerkleProofFormProps } from './MerkleProofForm';
 
 export { TokenCreationForm } from './TokenCreationForm';
 export type { TokenCreationFormProps } from './TokenCreationForm';

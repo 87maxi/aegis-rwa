@@ -281,8 +281,9 @@ export async function generateMerkleProof(walletAddress: string): Promise<{
       // Return empty proof indicating unregistered identity
       if (response.status === 404) {
         console.log('Identity not registered in Merkle tree');
+        const leaf = await hashWalletAddress(walletAddress);
         return {
-          leaf: hashWalletAddress(walletAddress),
+          leaf,
           proof: [],
           index: BigInt(0),
         };
@@ -308,7 +309,8 @@ export async function generateMerkleProof(walletAddress: string): Promise<{
     // Fallback: return mock proof for local development
     // In production, this should fail gracefully
     if (process.env.NODE_ENV === 'development') {
-      return generateMockProof(walletAddress);
+      const leaf = await hashWalletAddress(walletAddress);
+      return generateMockProof(leaf);
     }
     
     // Re-throw in production for proper error handling
@@ -319,16 +321,14 @@ export async function generateMerkleProof(walletAddress: string): Promise<{
 /**
  * Hash a wallet address to create a Merkle leaf
  */
-function hashWalletAddress(address: string): string {
+async function hashWalletAddress(address: string): Promise<string> {
   const encoder = new TextEncoder();
   const data = encoder.encode(address);
   
   // Use Web Crypto API for SHA-256
-  return crypto.subtle.digest('SHA-256', data)
-    .then(hash => {
-      const hashArray = Array.from(new Uint8Array(hash));
-      return '0x' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    });
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hash));
+  return '0x' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
@@ -337,13 +337,11 @@ function hashWalletAddress(address: string): string {
  * ⚠️ WARNING: This is NOT secure and should never be used in production.
  * Only use for UI/UX testing when relayer is unavailable.
  */
-function generateMockProof(walletAddress: string): {
+function generateMockProof(leaf: string): {
   leaf: string;
   proof: string[];
   index: bigint;
 } {
-  const leaf = hashWalletAddress(walletAddress);
-  
   // Generate fake proof path (not a real Merkle proof)
   const fakeProof = [
     '0x' + 'ab'.repeat(32),
