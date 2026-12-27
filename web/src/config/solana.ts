@@ -41,10 +41,11 @@ const DEFAULT_PROGRAM_IDS = {
   complianceOracle: '2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa',
   pythMock: '5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU',
   reserveOracle: '66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc',
+  credentialIssuer: '51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw',
   // NEW REFACTORED PROGRAMS (Use these instead of legacy)
-  tokenManager: 'TOKEN_MANAGER_PROGRAM_ID_GEN',      // Will be set from Anchor.toml
-  identityVerifier: 'IDENTITY_VERIFIER_PROGRAM_ID_GEN', // Will be set from Anchor.toml
-  complianceHookRefactor: 'COMPLIANCE_HOOK_REFACTOR_PROGRAM_ID_GEN', // Will be set from Anchor.toml,
+  tokenManager: 'CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike',
+  identityVerifier: '95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc',
+  complianceHookRefactor: 'Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1',
 } as const;
 
 /**

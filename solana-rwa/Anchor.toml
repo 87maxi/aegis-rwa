@@ -8,11 +8,13 @@ skip-lint = false
 [programs.localnet]
 compliance_aggregator = "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD"
 compliance_hook = "6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS"
+compliance_hook_refactor = "Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1"
 compliance_oracle = "2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa"
-identity_registry = "2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu"
+credential_issuer = "51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw"
+identity_verifier = "95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc"
 pyth_mock = "5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU"
 reserve_oracle = "66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc"
-solana_rwa = "CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp"
+token_manager = "CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike"
 
 [provider]
 cluster = "localnet"

@@ -30,7 +30,7 @@ pub mod utils;
 mod tests;
 
 use anchor_lang::prelude::*;
-declare_id!("3kN6Vd7cQxKZvLqKqKqKqKqKqKqKqKqKqKqKqKqKqKqK");
+declare_id!("95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc");
 
 // =============================================================================
 // CONSTANTS

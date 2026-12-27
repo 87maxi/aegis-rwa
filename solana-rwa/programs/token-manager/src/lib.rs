@@ -24,7 +24,7 @@ use anchor_spl::token_2022::{
 };
 use spl_token_2022::extension::TransferHook;
 
-declare_id!("TOKEN_MANAGER_PROGRAM_ID_GEN");
+declare_id!("CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike");
 
 /// Default decimals for RWA tokens (6 decimals = 1,000,000 tokens per unit)
 pub const DEFAULT_DECIMALS: u8 = 6;

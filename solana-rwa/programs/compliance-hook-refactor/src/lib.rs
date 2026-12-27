@@ -39,7 +39,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use spl_transfer_hook_interface::receivehook;
 
-declare_id!("COMPILATION_BLOCKED_DUE_TO_E0283"); // Actual ID will be set after compilation fix
+declare_id!("Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1");
 
 // =============================================================================
 // PROGRAM STRUCTURE
