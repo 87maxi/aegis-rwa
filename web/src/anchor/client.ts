@@ -40,7 +40,7 @@ export {
 
 // ============================================================================
 // Legacy Hooks - DEPRECATED STUBS
-// 
+//
 // The following hooks are deprecated and have been replaced by specialized hooks:
 // - useAuthorityOperations → Use @solana/spl-token native transfer
 // - useTransferOperations → useTokenTransfer, useTokenMint, useTokenBurn
@@ -57,7 +57,7 @@ export const buildTransferInstruction = (() => {
     'buildTransferInstruction is deprecated. ' +
     'Use useTokenTransfer hook or @solana/spl-token native transfer instruction.'
   );
-})();
+}) as never;
 
 /**
  * @deprecated Use useTokenMint hook
@@ -67,7 +67,7 @@ export const buildMintInstruction = (() => {
     'buildMintInstruction is deprecated. ' +
     'Use useTokenMint hook.'
   );
-})();
+}) as never;
 
 /**
  * @deprecated Use useTokenBurn hook
@@ -77,7 +77,7 @@ export const buildBurnInstruction = (() => {
     'buildBurnInstruction is deprecated. ' +
     'Use useTokenBurn hook.'
   );
-})();
+}) as never;
 
 /**
  * @deprecated Use @solana/spl-token native transfer
@@ -87,7 +87,7 @@ export const buildTransferOwnerInstruction = (() => {
     'buildTransferOwnerInstruction is deprecated. ' +
     'Use @solana/spl-token native instructions.'
   );
-})();
+}) as never;
 
 /**
  * @deprecated Use @solana/spl-token native freeze authority transfer
@@ -97,7 +97,7 @@ export const buildTransferFreezeAuthorityInstruction = (() => {
     'buildTransferFreezeAuthorityInstruction is deprecated. ' +
     'Use @solana/spl-token native instructions.'
   );
-})();
+}) as never;
 
 // ============================================================================
 // Transaction execution helpers (program-agnostic)

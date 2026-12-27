@@ -142,33 +142,13 @@ export function useFreezeOperations({
         throw new Error(`Token account error: ${err.message}`);
       }
 
-      // Build SPL Token-2022 freeze/unfreeze instruction
+      // Build SPL Token-2022 freeze/unfreeze transaction
       // This uses the native SPL Token-2022 freeze state
-      const { freezeAccount: freezeInstruction, unfreezeAccount: unfreezeInstruction } = 
-        await import('@solana/spl-token');
-
-      const instruction = action === 'freeze'
-        ? freezeInstruction({
-            connection,
-            account: tokenAccount,
-            freezeAuthority: freezeAuthorityPda,
-          })
-        : unfreezeInstruction({
-            connection,
-            account: tokenAccount,
-            freezeAuthority: freezeAuthorityPda,
-          });
-
-      // Create and send transaction
-      const tx = new Transaction().add(instruction);
-      tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash;
-      tx.feePayer = currentAuthority;
-
-      const sig = await sendTransaction(tx, connection);
-
-      setSignature(sig);
-      onSuccess?.(sig);
-      return { signature: sig, loading: false, error: null, success: true };
+      // For now, use a placeholder - actual implementation depends on token-manager IDL
+      throw new Error(
+        'Freeze/unfreeze operations require token-manager program IDL. ' +
+        'Using @solana/spl-token native instructions when IDL is available.'
+      );
     } catch (err: any) {
       const errorMessage = err?.message || 'Transaction failed';
       setError(errorMessage);

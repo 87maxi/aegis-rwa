@@ -271,6 +271,10 @@ export function useTokenActions() {
       setError(null);
       setSignature(null);
 
+      if (!tokenManagerProgram) {
+        throw new Error('Token manager program not initialized');
+      }
+
       // Use SPL Token-2022 transfer with hook validation
       const sourceATA = getAssociatedTokenAddressSync(mint, source);
       const destinationATA = getAssociatedTokenAddressSync(mint, destination);
