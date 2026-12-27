@@ -1,0 +1,32 @@
+[package]
+name = "token-manager"
+version = "0.1.0"
+description = "SPL Token-2022 Manager for RWA Tokens"
+authors = ["Aegis RWA Team"]
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "token_manager"
+
+[[bin]]
+name = "token-manager"
+path = "src/main.rs"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+spl-token-2022 = { workspace = true, features = ["no-entrypoint"] }
+spl-transfer-hook-interface = { workspace = true }
+spl-token = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+anchor-lang = { workspace = true }
