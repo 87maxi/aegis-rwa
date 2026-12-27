@@ -2751,6 +2751,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
+name = "token-manager"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "solana-program",
+ "spl-token-2022 1.0.0",
+ "spl-transfer-hook-interface 0.3.0",
+ "thiserror",
+]
+
+[[package]]
 name = "tokio"
 version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

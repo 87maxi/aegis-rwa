@@ -1,0 +1,29 @@
+[package]
+name = "token-manager"
+version = "0.1.0"
+description = "SPL Token-2022 Manager program for RWA compliance"
+authors = ["Maximiliano"]
+repository = "https://github.com/rwa-protocol/rwa"
+license = "MIT OR Apache-2.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "token_manager"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true, features = ["init-if-needed"] }
+anchor-spl = { workspace = true, features = ["token_2022"] }
+spl-token-2022 = { workspace = true }
+spl-transfer-hook-interface = { workspace = true }
+solana-program = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+anchor-lang = { workspace = true }
