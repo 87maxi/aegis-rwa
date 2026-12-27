@@ -20,6 +20,7 @@
 
 #![allow(clippy::arithmetic_side_effects)]
 #![allow(unexpected_cfgs)]
+#![allow(unused_imports)]
 
 pub mod contexts;
 pub mod errors;

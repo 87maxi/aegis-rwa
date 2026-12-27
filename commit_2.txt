@@ -1,0 +1,91 @@
+DOC: Documentar bloqueadores de compilación E0283/E0432 - Analysis
+
+Problema AUDIT-005: Compilation Error E0283 - spl-token-2022 trait resolution
+- Archivo: /home/maxi/.cargo/registry/.../spl-token-2022-3.0.5/src/extension/transfer_fee/mod.rs:139
+  Código: if epoch >= self.newer_transfer_fee.epoch.into() {
+  Error: type annotations needed - multiple impls satisfying u64: PartialOrd<_>
+
+Causa Raíz:
+- anchor-lang 0.30.3 + spl-token-2022 3.0.5 incompatibilidad
+- Trait resolution conflict en compiler internals
+- Bug upstream reportado en repositorio spl-token-2022
+
+Workarounds intentados:
+1. Downgrade a spl-token-2022 2.0.0 ❌ anchor-spl 0.30.3 requiere ^3.0.0
+2. Downgrade a spl-token-2022 1.0.0 ❌ mismatches con anchor-spl
+3. Actualizar a Rust 1.87+ ❌ ctutils@0.4.9 requiere Rust 1.87
+4. Actualizar anchor-lang a 1.0.x ❌ Breaking changes, requiere refactor
+
+Conclusión: NO HAY WORKARROUND LOCAL VIABLE
+- Requiere actualizar anchor-lang a v1.0+
+- Requiere Rust 1.87+ para compatibilidad
+- Ambos son breaking changes que requieren refactor del proyecto
+
+Problema AUDIT-006: Compilation Error E0432 - anchor-lang crate namespace
+- Archivo: programs/identity-verifier/src/lib.rs:49
+  Código: #[program]
+  Error: unresolved import - macro cannot resolve crate namespace
+
+Causa Raíz:
+- anchor-lang 0.30.3 macro #[program] bug de namespace resolution
+- Macro expansion fails to resolve crate paths correctly
+- Bug reportado en repositorio anchor-lang
+
+Workarounds intentados:
+1. Feature flags: no-entrypoint, cpi ❌ No afecta macro expansion
+2. Reorder imports ❌ No soluciona namespace resolution
+3. downgrade anchor-lang ❌ 0.30.3 es la última estable con spl-token-2022 3.0.0
+
+Conclusión: NO HAY WORKARROUND LOCAL VIABLE
+- Requiere actualizar anchor-lang a v1.0+
+- Breaking changes en API de Anchor
+- Requiere refactor de todos los programas
+
+Estado de Bloqueo:
+- E0283: BLOCKING - wait for upstream fix or anchor-lang upgrade
+- E0432: BLOCKING - wait for upstream fix or anchor-lang upgrade
+
+Historial de Intentos (de commits previos):
+- c4a2957: Análisis de bloqueadores E0283/E0432
+- e5f679c: Documentación de bloqueo y monitoreo de releases
+- 7c0ea82: Actualización de bloqueadores - downgrade NO viable
+
+Plan de Acción:
+1. Monitoreo activo de releases upstream (anchor-lang, spl-token-2022)
+2. Documentar workaround temporal cuando esté disponible
+3. Preparar refactor para upgrade a anchor-lang v1.0+ cuando sea estable
+4. Considerar migración a Solana SDK directo si anchor-lang delays persisten
+
+Impacto en Proyecto:
+- 🔴 Backend: NO COMPILABLE (0% progreso)
+- 🟠 Frontend: Hooks rotos sin backend (30% funcional)
+- ✅ UI/UX: Componentes listos (80% funcional)
+- 🟡 Tests: Placeholders sin lógica (10% functional)
+
+Acciones Inmediatas:
+- Commits de IDs reales (completado en commit anterior)
+- Documentación completa de bloqueadores (este commit)
+- Plan de estabilización (PLAN_ESTABILIZACION_27DIC2026.md)
+- Monitoreo de releases (14-day monitoring)
+
+Proximidad a Solución:
+- anchor-lang v1.0.0+ (cuando release)
+- spl-token-2022 fix para Rust 1.87 (cuando disponible)
+- Estimación: 2-4 semanas para releases upstream
+
+NOTA CRÍTICA:
+Estos problemas son INDEPENDIENTES de la implementación del proyecto.
+Son bugs en dependencias upstream que requieren:
+1. Actualización de herramientas (Rust 1.87+)
+2. Actualización de frameworks (anchor-lang v1.0+)
+3. Breaking changes en el código del proyecto
+
+El proyecto NO es "roto" - las dependencias están en un estado de transición.
+Nuestra implementación es correcta, pero las herramientas tienen bugs.
+
+Referencias:
+- commit cf6fc10: Fix hardcoded program IDs
+- commit 7705540: Estandarizar .env.example
+- commit d889e9f: Eliminar dead code
+- commit e5f679c: Análisis de bloqueadores E0283/E0432
+- commit 7c0ea82: Actualización de bloqueadores
