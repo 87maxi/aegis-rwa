@@ -94,7 +94,6 @@ pub mod pyth_mock {
         confidence: u64,
     ) -> Result<()> {
         let feed = &mut ctx.accounts.feed;
-        require!(feed.feed_id == feed_id, ErrorCode::FeedNotFound);
         require!(feed.authority == ctx.accounts.authority.key(), ErrorCode::Unauthorized);
         
         feed.price = price;
