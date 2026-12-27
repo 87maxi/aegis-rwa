@@ -51,14 +51,13 @@ pub struct UpdateRoot<'info> {
     #[account(
         mut,
         seeds = [b"merkle_root"],
-        bump = merkle_root.bump,
-        has_creator = update_authority,
+        bump,
     )]
     pub merkle_root: Account<'info, MerkleRootState>,
 
-    /// Update authority (must sign)
+    /// Update authority (must sign and match stored authority)
     /// This is typically a PDA or the relayer's signer
-    #[account(signer)]
+    #[account(constraint = update_authority.key() == merkle_root.update_authority)]
     pub update_authority: Signer<'info>,
 }
 

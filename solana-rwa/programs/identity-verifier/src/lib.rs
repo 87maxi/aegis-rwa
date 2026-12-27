@@ -25,6 +25,7 @@
 //! - Proof verification constrained to <20,000 CU
 
 #![allow(clippy::arithmetic_side_effects)]
+#![allow(unexpected_cfgs)]
 
 pub mod contexts;
 pub mod errors;
@@ -34,13 +35,17 @@ pub mod utils;
 #[cfg(test)]
 mod tests;
 
+use anchor_lang::prelude::*;
+
+declare_id!("3kN6Vd7cQxKZvLqKqKqKqKqKqKqKqKqKqKqKqKqKqKqK");
+
+// =============================================================================
+// EXTERNAL EXPORTS
+// =============================================================================
+
 pub use contexts::{GetRoot, IsRegistered, UpdateRoot, VerifyProof};
 pub use errors::ErrorCode;
 pub use events::{MerkleRootUpdated, ProofRejected, ProofVerified};
-
-use anchor_lang::prelude::*;
-
-declare_id!("IDENTITY_VERIFIER_PROGRAM_ID"); // To be replaced with actual ID
 
 // =============================================================================
 // CONSTANTS
@@ -206,33 +211,3 @@ pub mod identity_verifier {
     }
 }
 
-// =============================================================================
-// HELPER MODULES
-// =============================================================================
-
-/// Utility functions for Merkle tree operations
-pub mod merkle_utils {
-    use super::*;
-    use sha2::{Digest, Sha256};
-
-    /// Compute a SHA-256 hash of two 32-byte values
-    pub fn hash_pair(left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
-        let mut hasher = Sha256::new();
-        hasher.update(left);
-        hasher.update(right);
-        hasher.finalize().into()
-    }
-
-    /// Compute a SHA-256 hash of a single 32-byte value
-    pub fn hash_single(data: &[u8; 32]) -> [u8; 32] {
-        let mut hasher = Sha256::new();
-        hasher.update(data);
-        hasher.finalize().into()
-    }
-}
-
-// =============================================================================
-// EXTERNAL EXPORTS
-// =============================================================================
-
-pub use merkle_utils::{hash_pair, hash_single};

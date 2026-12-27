@@ -6,6 +6,7 @@
 mod tests {
     use super::*;
     use crate::utils::{compute_merkle_root, verify_merkle_proof, test_utils};
+    use crate::contexts::MerkleRootState;
     use anchor_lang::prelude::*;
 
     #[test]

@@ -4,6 +4,7 @@
 
 use anchor_lang::prelude::*;
 use sha2::{Digest, Sha256};
+use crate::errors::ErrorCode;
 
 /// Compute a SHA-256 hash
 pub fn sha256(data: &[u8]) -> [u8; 32] {
@@ -44,7 +45,7 @@ pub fn compute_merkle_root(
     proof: &[[u8; 32]],
     index: u64,
 ) -> Result<[u8; 32]> {
-    require!(!proof.is_empty(), crate::errors::ErrorCode::EmptyProof);
+    require!(!proof.is_empty(), ErrorCode::EmptyProof);
 
     let mut current = *leaf;
 
@@ -80,7 +81,7 @@ pub fn verify_merkle_proof(
 /// Generate a simple test Merkle tree (for testing only)
 #[cfg(test)]
 pub mod test_utils {
-    use super::*;
+    use super::{hash_pair, sha256};
 
     /// Create a 2-leaf Merkle tree and return the proof for the first leaf
     pub fn create_two_leaf_proof() -> ([u8; 32], Vec<[u8; 32]>) {
