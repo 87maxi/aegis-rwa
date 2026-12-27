@@ -1,4 +1,4 @@
 [toolchain]
-channel = "1.89.0"
-components = ["rustfmt","clippy"]
+channel = "nightly-2025-02-20"  # Rust 1.87.0 - edition2024 stable + ctutils 0.4.9 compatible
+components = ["rustfmt","clippy","rust-src"]
 profile = "minimal"

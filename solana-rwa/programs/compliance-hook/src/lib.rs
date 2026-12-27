@@ -1,4 +1,5 @@
 #![allow(clippy::arithmetic_side_effects)]
+#![allow(unexpected_cfgs)]
 
 pub mod errors;
 pub mod states;
