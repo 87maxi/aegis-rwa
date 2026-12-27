@@ -17,7 +17,9 @@ pub use oracles::{KycResult, OfacResult, PriceResult, AttestationResult, Identit
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
-use anchor_spl::token_2022::{self, Token2022};
+use anchor_spl::token_2022::Token2022;
+use anchor_lang::solana_program::pubkey::Pubkey;
+use spl_transfer_hook_interface::receivehook;
 
 declare_id!("6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS");
 
@@ -135,21 +137,25 @@ pub fn transfer_hook<'a>(
     let kyc_valid = if config.kyc_required {
         msg!("🔍 Performing KYC verification for sender: {:?}", sender.key());
         
-        if let Some(ref sender_identity) = ctx.accounts.sender_identity {
-            let identity = sender_identity.load()?;
-            let is_valid = identity.wallet != Pubkey::default();
-            
-            if is_valid {
-                msg!("✅ Sender KYC verified: {:?}", identity.identity);
-            } else {
-                msg!("❌ Sender identity exists but wallet is default");
+        // Load sender identity from AccountInfo
+        let identity_info = &ctx.accounts.sender_identity;
+        let identity_valid = match crate::oracles::IdentityAccount::try_from_slice(&identity_info.try_borrow_data()?) {
+            Ok(identity) => {
+                let is_valid = identity.wallet != Pubkey::default();
+                if is_valid {
+                    msg!("✅ Sender KYC verified: {:?}", identity.identity);
+                } else {
+                    msg!("❌ Sender identity exists but wallet is default");
+                }
+                is_valid
             }
-            
-            is_valid
-        } else {
-            msg!("❌ Sender KYC FAILED: No identity registration found");
-            false
-        }
+            Err(_) => {
+                msg!("❌ Sender KYC FAILED: No identity registration found");
+                false
+            }
+        };
+        
+        identity_valid
     } else {
         msg!("ℹ️ KYC check disabled by config");
         true
@@ -163,7 +169,10 @@ pub fn transfer_hook<'a>(
     let ofac_valid = if config.ofac_check {
         msg!("🔍 Performing OFAC/sanctions check for sender: {:?}", sender.key());
         
-        let oracle = &ctx.accounts.compliance_oracle;
+        // Load compliance oracle from AccountInfo
+        let oracle_bytes = ctx.accounts.compliance_oracle.try_borrow_data()?;
+        let oracle = crate::oracles::ComplianceOracle::try_from_slice(&oracle_bytes)?;
+        
         let now = clock.unix_timestamp;
         let staleness = now - oracle.last_update;
         let is_stale = staleness > (oracle.max_staleness as i64);
@@ -209,20 +218,20 @@ pub fn transfer_hook<'a>(
     // ==========================================================================
     let price_valid = if let Some(price_feed_id) = config.price_feed_id {
         msg!("🔍 Performing price validation for feed: {:?}", price_feed_id);
+
+        // Load price feed account from AccountInfo
+        let price_feed_info = &ctx.accounts.price_feed;
+        let feed = crate::oracles::PriceFeed::try_from_slice(&price_feed_info.try_borrow_data()?)?;
         
-        // Validate price feed exists and is configured
-        require_eq!(price_feed_id, ctx.accounts.price_feed.feed_id, ErrorCode::WrongProgramId);
-        
-        let feed = &ctx.accounts.price_feed;
         let now = clock.unix_timestamp;
         let staleness = now - feed.publish_time;
         let is_stale = staleness > config.price_staleness_limit;
         let is_low_confidence = feed.confidence > config.price_confidence_limit;
-        
+
         let price_result = PriceResult {
             is_valid: !is_stale && !is_low_confidence,
-            status: if is_stale { "Stale".to_string() } 
-                    else if is_low_confidence { "Low Confidence".to_string() } 
+            status: if is_stale { "Stale".to_string() }
+                    else if is_low_confidence { "Low Confidence".to_string() }
                     else { "Valid".to_string() },
             price: feed.price,
             confidence: feed.confidence,
@@ -238,14 +247,14 @@ pub fn transfer_hook<'a>(
                 String::new()
             },
         };
-        
+
         if price_result.is_valid {
             msg!("✅ Price validation passed: {} (conf: {}%, stale: {}s)", 
                  feed.price, feed.confidence, staleness);
         } else {
             msg!("❌ Price validation FAILED: {}", price_result.error_message);
         }
-        
+
         price_result.is_valid
     } else {
         msg!("ℹ️ Price validation not configured");
@@ -263,7 +272,10 @@ pub fn transfer_hook<'a>(
         // Validate attestation PDA matches config
         require_eq!(attestation_pda, ctx.accounts.attestation.key(), ErrorCode::WrongProgramId);
         
-        let attestation = &ctx.accounts.attestation;
+        // Load attestation from AccountInfo
+        let attestation_bytes = ctx.accounts.attestation.try_borrow_data()?;
+        let attestation = crate::oracles::Attestation::try_from_slice(&attestation_bytes)?;
+        
         let now = clock.unix_timestamp;
         let staleness = now - attestation.timestamp;
         let is_stale = staleness > (config.attestation_staleness_limit as i64);

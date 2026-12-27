@@ -28,8 +28,7 @@ solana-program = { workspace = true }
 thiserror = { workspace = true }
 borsh = { workspace = true }
 # Required for Token-2022 TransferHook interface
-spl-transfer-hook-interface = "0.3"
-extra-accounts = "0.2"
+spl-transfer-hook-interface = { workspace = true }
 
 [dev-dependencies]
 anchor-lang = { workspace = true }

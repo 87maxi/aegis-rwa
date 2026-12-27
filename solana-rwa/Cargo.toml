@@ -21,15 +21,14 @@ anchor-spl = "0.30.1"
 
 # Solana dependencies
 solana-program = "1.18.18"
-solana-sdk = "1.18.18"
 
 # Token-2022 dependencies
 spl-token = "4.0.0"
 spl-token-2022 = "1.0.0"
+spl-transfer-hook-interface = "0.3"
 
 # Utility dependencies
 thiserror = "1.0"
 bytemuck = "1.16.1"
 sha3 = "0.10"
 borsh = "1.4"
-getrandom = { version = "0.2", features = ["js"] }

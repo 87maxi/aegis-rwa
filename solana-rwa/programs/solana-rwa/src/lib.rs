@@ -55,6 +55,7 @@ pub mod solana_rwa {
         )]
         pub agent_account: AccountLoader<'info, AgentAccount>,
 
+        /// CHECK: Recipient wallet account validated via balance account seeds
         pub recipient: AccountInfo<'info>,
         #[account(
             mut,
@@ -113,6 +114,7 @@ pub mod solana_rwa {
         )]
         pub from_balance: AccountLoader<'info, BalanceAccount>,
 
+        /// CHECK: Receiver wallet account validated via to_balance account seeds
         pub receiver: AccountInfo<'info>,
         #[account(
             mut,
@@ -140,6 +142,7 @@ pub mod solana_rwa {
         #[account(mut)]
         pub payer: Signer<'info>,
 
+        /// CHECK: New agent wallet account validated via agent account seeds
         pub new_agent: AccountInfo<'info>,
 
         #[account(
@@ -165,6 +168,7 @@ pub mod solana_rwa {
 
         pub payer: Signer<'info>,
 
+        /// CHECK: Agent wallet account validated via agent account seeds
         pub agent_to_remove: AccountInfo<'info>,
 
         #[account(

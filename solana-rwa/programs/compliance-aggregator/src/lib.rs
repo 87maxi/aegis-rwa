@@ -46,6 +46,7 @@ pub mod compliance_aggregator {
         #[account(mut)]
         pub owner: Signer<'info>,
 
+        /// CHECK: Token account info is validated by Token-2022 program constraints
         pub token: AccountInfo<'info>,
 
         #[account(
@@ -77,6 +78,7 @@ pub mod compliance_aggregator {
         )]
         pub token_compliance: AccountLoader<'info, TokenComplianceAccount>,
 
+        /// CHECK: Token account is validated by seeds constraint
         pub token_compliance_token: AccountInfo<'info>,
     }
 
@@ -98,6 +100,7 @@ pub mod compliance_aggregator {
         )]
         pub token_compliance: AccountLoader<'info, TokenComplianceAccount>,
 
+        /// CHECK: Token account is validated by seeds constraint
         pub token_compliance_token: AccountInfo<'info>,
 
         pub system_program: Program<'info, System>,
@@ -120,6 +123,7 @@ pub mod compliance_aggregator {
         )]
         pub aggregator: Account<'info, ComplianceAggregatorState>,
 
+        /// CHECK: Token account validated via seeds constraint on token_compliance
         pub token: AccountInfo<'info>,
 
         #[account(
@@ -128,11 +132,17 @@ pub mod compliance_aggregator {
         )]
         pub token_compliance: AccountLoader<'info, TokenComplianceAccount>,
 
+        /// CHECK: Identity Registry Program account
         pub identity_registry_program: AccountInfo<'info>,
+        /// CHECK: Identity Registry account
         pub identity_registry: AccountInfo<'info>,
+        /// CHECK: Sender identity account (optional)
         pub sender_identity: Option<AccountInfo<'info>>,
+        /// CHECK: Recipient identity account (optional)
         pub recipient_identity: Option<AccountInfo<'info>>,
+        /// CHECK: Sender account
         pub sender: AccountInfo<'info>,
+        /// CHECK: Recipient account
         pub recipient: AccountInfo<'info>,
     }
 

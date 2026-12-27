@@ -22,6 +22,7 @@ use anchor_lang::prelude::*;
 /// PDA: [b"registry"]
 #[account]
 #[derive(Debug)]
+#[repr(C)]
 pub struct IdentityRegistryState {
     pub owner: Pubkey,
     pub registry_bump: u8,
@@ -31,6 +32,7 @@ pub struct IdentityRegistryState {
 /// PDA: [b"identity", registry, wallet]
 #[account]
 #[derive(Debug)]
+#[repr(C)]
 pub struct IdentityAccount {
     pub wallet: Pubkey,
     pub identity: Pubkey,
@@ -50,6 +52,7 @@ pub struct IdentityAccount {
 /// PDA: [b"oracle"]
 #[account]
 #[derive(Debug)]
+#[repr(C)]
 pub struct ComplianceOracle {
     pub authority: Pubkey,
     pub ofac_list_version: u64,
@@ -73,6 +76,7 @@ impl ComplianceOracle {
 /// PDA: [b"feed", feed_id]
 #[account]
 #[derive(Debug)]
+#[repr(C)]
 pub struct PriceFeed {
     pub feed_id: Pubkey,
     pub price: i64,
@@ -91,6 +95,7 @@ pub struct PriceFeed {
 /// PDA: [b"attestation"]
 #[account]
 #[derive(Debug)]
+#[repr(C)]
 pub struct Attestation {
     pub total_reserves: u64,
     pub total_supply: u64,

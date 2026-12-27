@@ -77,6 +77,7 @@ pub mod identity_registry {
         )]
         pub identity_account: AccountLoader<'info, IdentityAccount>,
 
+        /// CHECK: Used for PDA derivation in seeds
         pub identity_account_owner: AccountInfo<'info>,
         pub owner: Signer<'info>,
     }
