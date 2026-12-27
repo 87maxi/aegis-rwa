@@ -89,7 +89,7 @@ pub mod pyth_mock {
     
     pub fn update_price(
         ctx: Context<UpdatePrice>,
-        feed_id: Pubkey,
+        _feed_id: Pubkey,
         price: i64,
         confidence: u64,
     ) -> Result<()> {
@@ -139,7 +139,7 @@ pub mod pyth_mock {
 
     pub fn validate_price_feed_with_limits(
         _ctx: Context<GetPrice>,
-        feed_id: Pubkey,
+        _feed_id: Pubkey,
         price: i64,
         confidence: u64,
         publish_time: i64,
