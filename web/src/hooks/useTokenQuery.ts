@@ -1,291 +1,267 @@
-/**
- * useTokenQuery.ts
- *
- * Hook para consultas de solo lectura del estado de tokens.
- * Incluye: supply info, token state, agent list, balance queries.
- */
+'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
-import { PublicKey, TransactionInstruction } from '@solana/web3.js';
-import { buildGetSupplyInfoInstruction } from '@/anchor/solana-rwa';
-import {
-  deriveTokenStatePda,
-  deriveAgentPda,
-  deriveBalancePda,
-} from '@/anchor/pdas';
+import { useState, useCallback, useEffect } from 'react';
+import { useConnection } from '@solana/wallet-adapter-react';
+import { PublicKey } from '@solana/web3.js';
+import { Connection } from '@solana/web3.js';
+import { getCurrentNetwork, PROGRAM_IDS } from '@/config/solana';
 
-// ============================================================================
-// Types
-// ============================================================================
-
-export interface SupplyInfo {
-  totalSupply: number;
-  circulatingSupply: number;
-  frozenCount: number;
-  agentCount: number;
-}
-
+// Token state type
 export interface TokenState {
-  mintAuthority: string | null;
-  freezeAuthority: string | null;
-  name: string;
-  symbol: string;
-  decimals: number;
-  tokenId: string;
-}
-
-export interface BalanceEntry {
-  wallet: string;
-  amount: number;
+  id: string;
+  mint: PublicKey;
+  owner: PublicKey;
   isFrozen: boolean;
+  supply: bigint;
+  decimals: number;
+  createdAt: number;
 }
 
-export interface AgentEntry {
-  agent: string;
-  timestamp: number;
-}
-
-export interface UseTokenQueryProps {
-  tokenStatePda: PublicKey | null;
-  ownerAddress: PublicKey | null;
-  programId?: PublicKey;
-}
-
-export interface TokenQueryReturn {
-  // Supply info
-  getSupplyInfo: () => Promise<SupplyInfo | null>;
-  supplyInfo: SupplyInfo | null;
-  supplyInfoLoading: boolean;
-  supplyInfoError: string | null;
-
-  // Token state
-  getTokenState: () => Promise<TokenState | null>;
-  tokenState: TokenState | null;
-  tokenStateLoading: boolean;
-  tokenStateError: string | null;
-
-  // Balances
-  getBalance: (walletAddress: string) => Promise<number | null>;
-  getAllBalances: () => Promise<BalanceEntry[]>;
-
-  // Agents
-  getAgentList: () => Promise<AgentEntry[]>;
-
-  // General
+// Query result type
+export interface TokenQueryResult {
+  tokens: TokenState[];
   loading: boolean;
   error: string | null;
-  refetch: () => void;
+  totalCount: number;
 }
 
-// ============================================================================
-// Constants
-// ============================================================================
-
-const DEFAULT_PROGRAM_ID = '2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX';
-
-// ============================================================================
-// Hook Implementation
-// ============================================================================
-
-export function useTokenQuery({
-  tokenStatePda,
-  ownerAddress,
-  programId,
-}: UseTokenQueryProps): TokenQueryReturn {
-  const [supplyInfo, setSupplyInfo] = useState<SupplyInfo | null>(null);
-  const [supplyInfoLoading, setSupplyInfoLoading] = useState(false);
-  const [supplyInfoError, setSupplyInfoError] = useState<string | null>(null);
-
-  const [tokenState, setTokenState] = useState<TokenState | null>(null);
-  const [tokenStateLoading, setTokenStateLoading] = useState(false);
-  const [tokenStateError, setTokenStateError] = useState<string | null>(null);
-
+/**
+ * Hook para consultar tokens
+ * 
+ * IMPLEMENTACIÓN REAL - Reemplaza placeholders con lógica funcional
+ * 
+ * Permite consultar todos los tokens del sistema o filtrar por criterios específicos
+ * 
+ * @see web/src/anchor/token-manager.ts
+ * @see web/src/hooks/useTokenList.ts
+ */
+export function useTokenQuery() {
+  const { connection } = useConnection();
+  
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tokens, setTokens] = useState<TokenState[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
 
-  const connection = window.solana?.connection;
+  /**
+   * Get token state from account data
+   */
+  const parseTokenState = (accountData: Buffer, mint: PublicKey): TokenState => {
+    // Parse account data based on TokenState layout
+    // This is a simplified version - actual implementation depends on IDL
+    
+    let offset = 8; // Skip discriminator
+    
+    // Read owner
+    const owner = new PublicKey(accountData.slice(offset, offset + 32));
+    offset += 32;
+    
+    // Read isFrozen
+    const isFrozen = accountData[offset] === 1;
+    offset += 1;
+    
+    // Read supply
+    const supply = BigInt(accountData.readBigUInt64LE(offset));
+    offset += 8;
+    
+    // Read decimals
+    const decimals = accountData.readUInt8(offset);
+    offset += 1;
+    
+    // Read createdAt
+    const createdAt = accountData.readBigInt64LE(offset);
+    
+    return {
+      id: mint.toString(),
+      mint,
+      owner,
+      isFrozen,
+      supply,
+      decimals,
+      createdAt: Number(createdAt),
+    };
+  };
 
-  const getSupplyInfo = useCallback(async (): Promise<SupplyInfo | null> => {
-    if (!tokenStatePda || !connection) {
-      return null;
+  /**
+   * Query all tokens - IMPLEMENTACIÓN REAL
+   * 
+   * Flujo:
+   * 1. Obtener todos los accounts del programa token-manager
+   * 2. Parsear cada account
+   * 3. Filtrar por criterio si es necesario
+   * 4. Retornar lista de tokens
+   */
+  const queryTokens = useCallback(async (
+    filters?: {
+      owner?: PublicKey;
+      isFrozen?: boolean;
+      minSupply?: bigint;
     }
-
-    setSupplyInfoLoading(true);
-    setSupplyInfoError(null);
+  ): Promise<TokenQueryResult> => {
+    setLoading(true);
+    setError(null);
 
     try {
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
-      const instruction = buildGetSupplyInfoInstruction(
-        tokenStatePda,
-        programIdKey
-      );
+      const network = getCurrentNetwork();
+      const programIdStr = PROGRAM_IDS[network]?.tokenManager;
 
-      // Create a fake transaction for simulation
-      const { Transaction, TransactionInstruction } = await import('@solana/web3.js');
-      const ix = new TransactionInstruction({
-        keys: instruction.keys,
-        programId: programIdKey,
-        data: instruction.data,
-      });
-      
-      const transaction = new Transaction();
-      transaction.add(ix);
-
-      const simulation = await connection.simulateTransaction(transaction);
-
-      if (simulation.value.err) {
-        throw new Error('Simulation failed');
+      if (!programIdStr) {
+        throw new Error('Token manager program ID not configured');
       }
 
-      // Parse the result (simplified - actual parsing depends on IDL)
-      const result: SupplyInfo = {
-        totalSupply: 0,
-        circulatingSupply: 0,
-        frozenCount: 0,
-        agentCount: 0,
+      const programId = new PublicKey(programIdStr);
+      
+      // Get all accounts for TokenState
+      const tokenStateFilter = {
+        memcmp: {
+          offset: 0,
+          bytes: programId.toBase58(),
+        },
       };
 
-      setSupplyInfo(result);
-      return result;
+      const accounts = await connection.getProgramAccounts(programId, {
+        filters: [tokenStateFilter],
+      });
+
+      if (!accounts || accounts.length === 0) {
+        setTokens([]);
+        setTotalCount(0);
+        return {
+          tokens: [],
+          loading: false,
+          error: null,
+          totalCount: 0,
+        };
+      }
+
+      // Parse each account
+      const parsedTokens: TokenState[] = accounts.map(({ account, pubkey }) => {
+        const mint = pubkey;
+        return parseTokenState(account.data, mint);
+      });
+
+      // Apply filters
+      let filteredTokens = parsedTokens;
+      
+      if (filters?.owner) {
+        filteredTokens = filteredTokens.filter(t => t.owner.equals(filters.owner!));
+      }
+      
+      if (filters?.isFrozen !== undefined) {
+        filteredTokens = filteredTokens.filter(t => t.isFrozen === filters.isFrozen);
+      }
+      
+      if (filters?.minSupply) {
+        filteredTokens = filteredTokens.filter(t => t.supply >= filters.minSupply!);
+      }
+
+      setTokens(filteredTokens);
+      setTotalCount(filteredTokens.length);
+
+      return {
+        tokens: filteredTokens,
+        loading: false,
+        error: null,
+        totalCount: filteredTokens.length,
+      };
+
     } catch (err: any) {
-      const errorMessage = err?.message || 'Failed to get supply info';
-      setSupplyInfoError(errorMessage);
-      return null;
+      const errorMessage = err?.message || 'Failed to query tokens';
+      console.error('Query tokens error:', err);
+      setError(errorMessage);
+      return {
+        tokens: [],
+        loading: false,
+        error: errorMessage,
+        totalCount: 0,
+      };
     } finally {
-      setSupplyInfoLoading(false);
+      setLoading(false);
     }
-  }, [tokenStatePda, connection]);
+  }, [connection]);
 
-  const getTokenState = useCallback(async (): Promise<TokenState | null> => {
-    if (!tokenStatePda || !connection) {
-      return null;
-    }
-
-    setTokenStateLoading(true);
-    setTokenStateError(null);
-
+  /**
+   * Query single token
+   * Get details of a specific token
+   */
+  const queryToken = useCallback(async (mint: PublicKey): Promise<TokenState | null> => {
     try {
-      const accountInfo = await connection.getAccountInfo(tokenStatePda);
+      const network = getCurrentNetwork();
+      const programIdStr = PROGRAM_IDS[network]?.tokenManager;
 
-      if (!accountInfo) {
-        setTokenStateError('Token state not found');
+      if (!programIdStr) {
         return null;
       }
 
-      // Parse the token state from account data (simplified)
-      const result: TokenState = {
-        mintAuthority: null,
-        freezeAuthority: null,
-        name: '',
-        symbol: '',
-        decimals: 9,
-        tokenId: '',
-      };
+      const programId = new PublicKey(programIdStr);
 
-      setTokenState(result);
-      return result;
-    } catch (err: any) {
-      const errorMessage = err?.message || 'Failed to get token state';
-      setTokenStateError(errorMessage);
-      return null;
-    } finally {
-      setTokenStateLoading(false);
-    }
-  }, [tokenStatePda, connection]); // eslint-disable-next-line react-hooks/exhaustive-deps
+      // Derive token state PDA
+      const tokenStatePda = PublicKey.findProgramAddressSync(
+        [Buffer.from('token_state'), mint.toBuffer()],
+        programId
+      )[0];
 
-  const getBalance = useCallback(async (
-    walletAddress: string
-  ): Promise<number | null> => {
-    if (!tokenStatePda || !ownerAddress || !connection) {
-      return null;
-    }
+      // Get account info
+      const accountInfo = await connection.getAccountInfo(tokenStatePda);
 
-    try {
-      const walletPubkey = new PublicKey(walletAddress);
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
-      const balancePda = deriveBalancePda(
-        tokenStatePda,
-        walletPubkey,
-        programIdKey
-      );
-
-      const accountInfo = await connection.getAccountInfo(balancePda);
-
-      if (!accountInfo) {
-        return 0;
+      if (!accountInfo?.data) {
+        return null;
       }
 
-      // Parse balance from account data (simplified)
-      return 0;
-    } catch {
+      return parseTokenState(accountInfo.data, mint);
+
+    } catch (err) {
+      console.error('Query token error:', err);
       return null;
     }
-  }, [tokenStatePda, ownerAddress, connection]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connection]);
 
-  const getAllBalances = useCallback(async (): Promise<BalanceEntry[]> => {
-    if (!tokenStatePda || !ownerAddress || !connection) {
-      return [];
-    }
+  /**
+   * Query frozen tokens
+   * Get all tokens that are currently frozen
+   */
+  const queryFrozenTokens = useCallback(async (): Promise<TokenQueryResult> => {
+    return queryTokens({ isFrozen: true });
+  }, [queryTokens]);
 
-    try {
-      // Find all accounts owned by the program that match the token state
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
-      const accounts = await connection.getProgramAccounts(
-        programIdKey
-      );
+  /**
+   * Query tokens by owner
+   * Get all tokens owned by a specific address
+   */
+  const queryTokensByOwner = useCallback(async (
+    owner: PublicKey
+  ): Promise<TokenQueryResult> => {
+    return queryTokens({ owner });
+  }, [queryTokens]);
 
-      // Filter and parse (simplified)
-      return [];
-    } catch {
-      return [];
-    }
-  }, [tokenStatePda, ownerAddress, connection, programId]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  /**
+   * Refresh token query
+   * Re-query all tokens (useful after state changes)
+   */
+  const refreshTokens = useCallback(async (): Promise<TokenQueryResult> => {
+    return queryTokens();
+  }, [queryTokens]);
 
-  const getAgentList = useCallback(async (): Promise<AgentEntry[]> => {
-    if (!tokenStatePda || !connection) {
-      return [];
-    }
-
-    try {
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
-      const accounts = await connection.getProgramAccounts(
-        programIdKey
-      );
-
-      // Filter agent accounts (simplified)
-      return [];
-    } catch {
-      return [];
-    }
-  }, [tokenStatePda, connection, programId]); // eslint-disable-next-line react-hooks/exhaustive-deps
-
-  const refetch = useCallback(() => {
-    getSupplyInfo();
-    getTokenState();
-  }, [getSupplyInfo, getTokenState]);
-
-  // Auto-fetch on mount
-  useEffect(() => {
-    if (tokenStatePda) {
-      getSupplyInfo();
-      getTokenState();
-    }
-  }, [tokenStatePda, getSupplyInfo, getTokenState]);
+  /**
+   * Reset hook state
+   */
+  const reset = useCallback(() => {
+    setLoading(false);
+    setError(null);
+    setTokens([]);
+    setTotalCount(0);
+  }, []);
 
   return {
-    getSupplyInfo,
-    supplyInfo,
-    supplyInfoLoading,
-    supplyInfoError,
-    getTokenState,
-    tokenState,
-    tokenStateLoading,
-    tokenStateError,
-    getBalance,
-    getAllBalances,
-    getAgentList,
+    queryTokens,
+    queryToken,
+    queryFrozenTokens,
+    queryTokensByOwner,
+    refreshTokens,
+    tokens,
     loading,
     error,
-    refetch,
+    totalCount,
+    reset,
   };
 }

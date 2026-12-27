@@ -3,13 +3,20 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
-import {
-  buildTransferOwnerInstruction,
-  buildTransferFreezeAuthorityInstruction,
-  executeTransaction,
-} from '@/anchor/client';
 import { isValidSolanaAddress } from '@/utils/solana';
 import { getCurrentNetwork, PROGRAM_IDS } from '@/config/solana';
+
+/**
+ * useAuthorityOperations.ts - DEPRECATED
+ *
+ * ⚠️ DEPRECATED: This hook uses legacy instruction builders that have been removed.
+ * 
+ * MIGRATION GUIDE:
+ * - transferOwner: Use @solana/spl-token native transfer with authority checks
+ * - transferFreezeAuthority: Use @solana/spl-token native instructions
+ * 
+ * @deprecated Use specialized hooks: useTokenTransfer, useTokenMint, useTokenBurn
+ */
 
 export interface TransactionResult {
   signature: string | null;
@@ -25,7 +32,10 @@ export interface UseAuthorityOperationsProps {
 }
 
 /**
- * Hook para operaciones de autoridad (transfer owner, transfer freeze authority).
+ * Hook para operaciones de autoridad - DEPRECATED
+ * 
+ * ⚠️ This hook is deprecated and will throw errors when used.
+ * Migrate to: @solana/spl-token native instructions
  */
 export function useAuthorityOperations({
   tokenStatePda,
@@ -34,7 +44,7 @@ export function useAuthorityOperations({
 }: UseAuthorityOperationsProps) {
   const { connection } = useConnection();
   const { publicKey, signTransaction } = useWallet();
-  
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
@@ -63,7 +73,7 @@ export function useAuthorityOperations({
     newOwner: string
   ): Promise<TransactionResult> => {
     const currentPublicKey = publicKeyRef.current;
-    
+
     if (!currentPublicKey || !tokenStatePda) {
       const errorMsg = 'Wallet not connected or token not selected';
       setError(errorMsg);
@@ -90,36 +100,13 @@ export function useAuthorityOperations({
     setSignature(null);
 
     try {
-      const programId = getProgramId();
-      const tokenStatePubkey = new PublicKey(tokenStatePda);
-      const newOwnerPubkey = new PublicKey(newOwner);
-
-      const instruction = buildTransferOwnerInstruction(
-        tokenStatePubkey,
-        currentPublicKey,
-        newOwnerPubkey,
-        programId
+      // DEPRECATED: Instruction builders have been removed
+      // Migrate to @solana/spl-token native transfer instructions
+      throw new Error(
+        'useAuthorityOperations is deprecated. ' +
+        'Migrate to @solana/spl-token native instructions or use specialized hooks.'
       );
 
-      if (!signTransactionRef.current) {
-        const errorMsg = 'Wallet does not support transaction signing';
-        setError(errorMsg);
-        onError?.(errorMsg);
-        return { signature: null, loading: false, error: errorMsg, success: false };
-      }
-
-      const sig = await executeTransaction(
-        connection,
-        instruction,
-        currentPublicKey,
-        programId,
-        signTransactionRef.current
-      );
-      
-      setSignature(sig);
-      onSuccess?.(sig);
-      
-      return { signature: sig, loading: false, error: null, success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Transaction failed';
       setError(errorMessage);
@@ -128,13 +115,13 @@ export function useAuthorityOperations({
     } finally {
       setLoading(false);
     }
-  }, [tokenStatePda, getProgramId, connection, onSuccess, onError]);
+  }, [tokenStatePda, getProgramId, onSuccess, onError]);
 
   const transferFreezeAuthority = useCallback(async (
     newFreezeAuthority: string
   ): Promise<TransactionResult> => {
     const currentPublicKey = publicKeyRef.current;
-    
+
     if (!currentPublicKey || !tokenStatePda) {
       const errorMsg = 'Wallet not connected or token not selected';
       setError(errorMsg);
@@ -161,36 +148,13 @@ export function useAuthorityOperations({
     setSignature(null);
 
     try {
-      const programId = getProgramId();
-      const tokenStatePubkey = new PublicKey(tokenStatePda);
-      const newFreezePubkey = new PublicKey(newFreezeAuthority);
-
-      const instruction = buildTransferFreezeAuthorityInstruction(
-        tokenStatePubkey,
-        currentPublicKey,
-        newFreezePubkey,
-        programId
+      // DEPRECATED: Instruction builders have been removed
+      // Migrate to @solana/spl-token native freeze authority transfer
+      throw new Error(
+        'useAuthorityOperations is deprecated. ' +
+        'Migrate to @solana/spl-token native instructions or use specialized hooks.'
       );
 
-      if (!signTransactionRef.current) {
-        const errorMsg = 'Wallet does not support transaction signing';
-        setError(errorMsg);
-        onError?.(errorMsg);
-        return { signature: null, loading: false, error: errorMsg, success: false };
-      }
-
-      const sig = await executeTransaction(
-        connection,
-        instruction,
-        currentPublicKey,
-        programId,
-        signTransactionRef.current
-      );
-      
-      setSignature(sig);
-      onSuccess?.(sig);
-      
-      return { signature: sig, loading: false, error: null, success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Transaction failed';
       setError(errorMessage);
@@ -199,7 +163,7 @@ export function useAuthorityOperations({
     } finally {
       setLoading(false);
     }
-  }, [tokenStatePda, getProgramId, connection, onSuccess, onError]);
+  }, [tokenStatePda, getProgramId, onSuccess, onError]);
 
   return {
     transferOwner,

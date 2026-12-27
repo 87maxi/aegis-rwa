@@ -13,6 +13,9 @@ export type { ActionCardProps, ActionCardVariant } from './ActionCard';
 export { ResultDisplay } from './ResultDisplay';
 export type { ResultDisplayProps, ResultField } from './ResultDisplay';
 
+export { MessageDisplay } from './MessageDisplay';
+export type { MessageDisplayProps } from './MessageDisplay';
+
 // Future UI components will be exported here:
 // export { TokenList } from './TokenList';
 // export { AgentList } from './AgentList';

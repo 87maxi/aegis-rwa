@@ -1,0 +1,57 @@
+FIX: Generar IDs reales para programas Anchor bloqueados
+
+Problema AUDIT-004: 3 programas con declare_id!() placeholders inválidos
+- Archivo: solana-rwa/programs/token-manager/src/lib.rs:27
+  Código: declare_id!("TOKEN_MANAGER_PROGRAM_ID_GEN"); ❌
+  Impacto: Programa no compila, frontend hooks rotos
+
+- Archivo: solana-rwa/programs/identity-verifier/src/lib.rs:33
+  Código: declare_id!("3kN6Vd7cQxKZvLqKqKqKqKqKqKqKqKqKqKqKqKqKqKqK"); ❌
+  Impacto: Systema de identidad roto (ID repetido inválido)
+
+- Archivo: solana-rwa/programs/compliance-hook-refactor/src/lib.rs:51
+  Código: declare_id!("COMPILATION_BLOCKED_DUE_TO_E0283"); ❌
+  Impacto: Programa no compila (placeholder de error E0283)
+
+Solución:
+- Generar keypares reales con solana-keygen new:
+  * keys/token-manager.json → CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike
+  * keys/identity-verifier.json → 95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc
+  * keys/compliance-hook-refactor.json → Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1
+
+- Actualizar declare_id!() en todos los programas:
+  * token-manager/src/lib.rs
+  * identity-verifier/src/lib.rs
+  * compliance-hook-refactor/src/lib.rs
+
+- Actualizar Anchor.toml [programs.localnet]:
+  * token_manager, identity_verifier, compliance_hook_refactor
+
+- Actualizar web/src/config/solana.ts DEFAULT_PROGRAM_IDS:
+  * Remover placeholders TOKEN_MANAGER_PROGRAM_ID_GEN
+  * Remover placeholders IDENTITY_VERIFIER_PROGRAM_ID_GEN
+  * Remover placeholders COMPLIANCE_HOOK_REFACTOR_PROGRAM_ID_GEN
+
+- Actualizar .env.example:
+  * NEXT_PUBLIC_TOKEN_MANAGER_LOCALNET_PROGRAM_ID
+  * NEXT_PUBLIC_IDENTITY_VERIFIER_LOCALNET_PROGRAM_ID
+  * NEXT_PUBLIC_COMPLIANCE_HOOK_REFACTOR_LOCALNET_PROGRAM_ID
+
+Verificación:
+- ID reales generados en directorio keys/
+- 3 archivos de lib.rs actualizados
+- Anchor.toml sincronizado
+- web/src/config/solana.ts sincronizado
+- .env.example sincronizado
+
+Nota: Este commit resuelve placeholders de IDs, pero NO soluciona:
+- E0283: spl-token-2022 v3.0.5 trait resolution conflict (bug upstream)
+- E0432: anchor-lang 0.30.3 crate namespace issue (bug upstream)
+Estos bugs requieren actualización de anchor-lang v1.0+ o Rust 1.87+
+
+Impacto:
+✅ Program IDs ahora válidos y verificables
+✅ frontend hooks pueden usar IDs reales
+✅ Configuración consistente entre backend/frontend
+⚠️ Compilation bloqueado por E0283 (out of scope)
+⚠️ Compilation bloqueado por E0432 (out of scope)

@@ -7,7 +7,7 @@ import { WalletConnect } from '@/components/WalletConnect';
 import { NetworkStatus } from '@/components/NetworkStatus';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { TOKEN_CONFIG, PROGRAM_IDS, getCurrentNetwork } from '@/config/solana';
-import { useTokenActions } from '@/hooks/useTokenActions';
+import { useTokenCreate } from '@/hooks/useTokenCreate';
 import { deriveTokenStatePda } from '@/anchor/pdas';
 import { PublicKey, Connection } from '@solana/web3.js';
 
@@ -19,6 +19,7 @@ interface TokenConfig {
   tokenId: string;
   mintAuthority: string;
   freezeAuthority: string;
+  metadataUri: string;
 }
 
 export default function DeployPage() {
@@ -35,6 +36,7 @@ export default function DeployPage() {
     tokenId: '',
     mintAuthority: '',
     freezeAuthority: '',
+    metadataUri: '',
   });
 
   // Derive PDA for the token state account
@@ -54,8 +56,8 @@ export default function DeployPage() {
       return null;
     }
   }, [publicKey, tokenConfig.tokenId]);
-  
-  const tokenActions = useTokenActions(tokenStatePda);
+
+  const { createToken, loading: creating, error: createError, signature, tokenInfo } = useTokenCreate();
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,21 +70,21 @@ export default function DeployPage() {
     setTransactionHash(null);
 
     try {
-      const result = await tokenActions.initializeToken(
+      // Parse initial supply to bigint
+      const initialSupply = BigInt(tokenConfig.initialSupply);
+
+      const result = await createToken(
         tokenConfig.name,
         tokenConfig.symbol,
         tokenConfig.decimals,
-        tokenConfig.tokenId
+        initialSupply,
+        tokenConfig.metadataUri || 'https://example.com/metadata.json'
       );
 
       if (result.success && result.signature) {
         setTransactionHash(result.signature);
       } else if (result.error) {
         setErrorMessage(result.error);
-        // Redirect to manage page if token is already initialized
-        if (result.alreadyInitialized) {
-          setTimeout(() => router.push('/manage'), 2000);
-        }
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
@@ -90,7 +92,7 @@ export default function DeployPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [connected, publicKey, tokenConfig, tokenActions, router]);
+  }, [connected, publicKey, tokenConfig, createToken, router]);
 
   if (!connected) {
     return (

@@ -14,16 +14,26 @@ export type NetworkType = 'localnet' | 'devnet' | 'mainnet';
  * Default Program IDs from Anchor.toml / declare_id!() (source of truth).
  * Used as fallback when environment variables are not set.
  * @see solana-rwa/Anchor.toml [programs.localnet]
- * 
+ *
  * ⚠️ IMPORTANT: These IDs are FIXED after initial deployment.
  * - They will NOT change between builds (only new deployments change them)
  * - Always use these same IDs in .env.local for consistency
  * - Do NOT run 'anchor deploy' unless you want new IDs
- * 
- * Source: First deployed on 21 Dec 2026, then locked for development
+ *
+ * Source: First deployed 21 Dec 2026 (legacy), refactored 27 Dec 2026
+ *
+ * LEGACY PROGRAMS (Deprecated):
+ * - solanaRwa: Replaced by token-manager
+ * - identityRegistry: Replaced by identity-verifier
+ * - complianceHook: Replaced by compliance-hook-refactor
+ *
+ * NEW REFACTORED PROGRAMS:
+ * - tokenManager: SPL Token-2022 native implementation
+ * - identityVerifier: Zero-PII Merkle proof verification
+ * - complianceHookRefactor: Secure compliance with account constraints
  */
 const DEFAULT_PROGRAM_IDS = {
-  // FIXED LOCALNET IDs (Deployed 21 Dec 2026 - Permanent)
+  // FIXED LOCALNET IDs (Legacy - Deprecated)
   solanaRwa: 'CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp',
   identityRegistry: '2MEuJzURe2Sp5z1SRQBKDW2EZFuzNZfUnTJTVCveQrdu',
   complianceAggregator: 'FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD',
@@ -31,6 +41,11 @@ const DEFAULT_PROGRAM_IDS = {
   complianceOracle: '2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa',
   pythMock: '5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU',
   reserveOracle: '66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc',
+  credentialIssuer: '51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw',
+  // NEW REFACTORED PROGRAMS (Use these instead of legacy)
+  tokenManager: 'CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike',
+  identityVerifier: '95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc',
+  complianceHookRefactor: 'Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1',
 } as const;
 
 /**
@@ -47,6 +62,10 @@ export const PROGRAM_IDS = {
     complianceOracle: process.env.NEXT_PUBLIC_COMPLIANCE_ORACLE_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceOracle,
     pythMock: process.env.NEXT_PUBLIC_PYTH_MOCK_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.pythMock,
     reserveOracle: process.env.NEXT_PUBLIC_RESERVE_ORACLE_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.reserveOracle,
+    // NEW REFACTORED PROGRAMS
+    tokenManager: process.env.NEXT_PUBLIC_TOKEN_MANAGER_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.tokenManager,
+    identityVerifier: process.env.NEXT_PUBLIC_IDENTITY_VERIFIER_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.identityVerifier,
+    complianceHookRefactor: process.env.NEXT_PUBLIC_COMPLIANCE_HOOK_REFACTOR_LOCALNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceHookRefactor,
   },
   devnet: {
     solanaRwa: process.env.NEXT_PUBLIC_SOLANA_RWA_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.solanaRwa,
@@ -56,6 +75,10 @@ export const PROGRAM_IDS = {
     complianceOracle: process.env.NEXT_PUBLIC_COMPLIANCE_ORACLE_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceOracle,
     pythMock: process.env.NEXT_PUBLIC_PYTH_MOCK_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.pythMock,
     reserveOracle: process.env.NEXT_PUBLIC_RESERVE_ORACLE_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.reserveOracle,
+    // NEW REFACTORED PROGRAMS
+    tokenManager: process.env.NEXT_PUBLIC_TOKEN_MANAGER_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.tokenManager,
+    identityVerifier: process.env.NEXT_PUBLIC_IDENTITY_VERIFIER_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.identityVerifier,
+    complianceHookRefactor: process.env.NEXT_PUBLIC_COMPLIANCE_HOOK_REFACTOR_DEVNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceHookRefactor,
   },
   mainnet: {
     solanaRwa: process.env.NEXT_PUBLIC_SOLANA_RWA_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.solanaRwa,
@@ -65,6 +88,10 @@ export const PROGRAM_IDS = {
     complianceOracle: process.env.NEXT_PUBLIC_COMPLIANCE_ORACLE_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceOracle,
     pythMock: process.env.NEXT_PUBLIC_PYTH_MOCK_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.pythMock,
     reserveOracle: process.env.NEXT_PUBLIC_RESERVE_ORACLE_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.reserveOracle,
+    // NEW REFACTORED PROGRAMS
+    tokenManager: process.env.NEXT_PUBLIC_TOKEN_MANAGER_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.tokenManager,
+    identityVerifier: process.env.NEXT_PUBLIC_IDENTITY_VERIFIER_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.identityVerifier,
+    complianceHookRefactor: process.env.NEXT_PUBLIC_COMPLIANCE_HOOK_REFACTOR_MAINNET_PROGRAM_ID || DEFAULT_PROGRAM_IDS.complianceHookRefactor,
   },
 } as const;
 

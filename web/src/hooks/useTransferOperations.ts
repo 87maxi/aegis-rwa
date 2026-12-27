@@ -3,16 +3,21 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
-import {
-  buildTransferInstruction,
-  buildMintInstruction,
-  buildBurnInstruction,
-  executeTransaction,
-  deriveBalancePda,
-  deriveAgentPda,
-} from '@/anchor/client';
 import { isValidSolanaAddress } from '@/utils/solana';
 import { getCurrentNetwork, PROGRAM_IDS } from '@/config/solana';
+
+/**
+ * useTransferOperations.ts - DEPRECATED
+ *
+ * ⚠️ DEPRECATED: This hook uses legacy instruction builders that have been removed.
+ * 
+ * MIGRATION GUIDE:
+ * - transferTokens: Use @solana/spl-token native transfer or useTokenTransfer hook
+ * - mintTokens: Use useTokenMint hook
+ * - burnTokens: Use useTokenBurn hook
+ * 
+ * @deprecated Use specialized hooks: useTokenTransfer, useTokenMint, useTokenBurn
+ */
 
 export interface TransactionResult {
   signature: string | null;
@@ -28,14 +33,10 @@ export interface UseTransferOperationsProps {
 }
 
 /**
- * Hook para operaciones de transferencia de tokens.
+ * Hook para operaciones de transferencia - DEPRECATED
  * 
- * Encapsula la lógica de:
- * - transferTokens
- * - mintTokens
- * - burnTokens
- * 
- * Con manejo unificado de loading, error y success.
+ * ⚠️ This hook is deprecated and will throw errors when used.
+ * Migrate to: useTokenTransfer, useTokenMint, useTokenBurn hooks
  */
 export function useTransferOperations({
   tokenStatePda,
@@ -44,7 +45,7 @@ export function useTransferOperations({
 }: UseTransferOperationsProps) {
   const { connection } = useConnection();
   const { publicKey, signTransaction } = useWallet();
-  
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export function useTransferOperations({
     amount: number
   ): Promise<TransactionResult> => {
     const currentPublicKey = publicKeyRef.current;
-    
+
     if (!currentPublicKey || !tokenStatePda) {
       const errorMsg = 'Wallet not connected or token not selected';
       setError(errorMsg);
@@ -102,39 +103,13 @@ export function useTransferOperations({
     setSignature(null);
 
     try {
-      const programId = getProgramId();
-      const tokenStatePubkey = new PublicKey(tokenStatePda);
-      const recipientPubkey = new PublicKey(recipient);
-
-      const instruction = buildTransferInstruction(
-        tokenStatePubkey,
-        currentPublicKey,
-        currentPublicKey,
-        recipientPubkey,
-        recipientPubkey,
-        BigInt(amount),
-        programId
+      // DEPRECATED: Instruction builders have been removed
+      // Migrate to @solana/spl-token native transfer or useTokenTransfer hook
+      throw new Error(
+        'useTransferOperations is deprecated. ' +
+        'Migrate to @solana/spl-token native instructions or use specialized hooks.'
       );
 
-      if (!signTransactionRef.current) {
-        const errorMsg = 'Wallet does not support transaction signing';
-        setError(errorMsg);
-        onError?.(errorMsg);
-        return { signature: null, loading: false, error: errorMsg, success: false };
-      }
-
-      const sig = await executeTransaction(
-        connection,
-        instruction,
-        currentPublicKey,
-        programId,
-        signTransactionRef.current
-      );
-      
-      setSignature(sig);
-      onSuccess?.(sig);
-      
-      return { signature: sig, loading: false, error: null, success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Transaction failed';
       setError(errorMessage);
@@ -143,14 +118,14 @@ export function useTransferOperations({
     } finally {
       setLoading(false);
     }
-  }, [tokenStatePda, getProgramId, connection, onSuccess, onError]);
+  }, [tokenStatePda, getProgramId, onSuccess, onError]);
 
   const mintTokens = useCallback(async (
     recipient: string,
     amount: number
   ): Promise<TransactionResult> => {
     const currentPublicKey = publicKeyRef.current;
-    
+
     if (!currentPublicKey || !tokenStatePda) {
       const errorMsg = 'Wallet not connected or token not selected';
       setError(errorMsg);
@@ -177,45 +152,13 @@ export function useTransferOperations({
     setSignature(null);
 
     try {
-      const programId = getProgramId();
-      const tokenStatePubkey = new PublicKey(tokenStatePda);
-      const recipientPubkey = new PublicKey(recipient);
-
-      // Derive agent account PDA
-      const agentPda = deriveAgentPda(tokenStatePubkey, currentPublicKey, programId);
-      
-      // Derive balance account PDA for recipient
-      const balancePda = deriveBalancePda(tokenStatePubkey, recipientPubkey, programId);
-
-      const instruction = buildMintInstruction(
-        tokenStatePubkey,
-        currentPublicKey,
-        agentPda,
-        recipientPubkey,
-        balancePda,
-        BigInt(amount),
-        programId
+      // DEPRECATED: Instruction builders have been removed
+      // Migrate to useTokenMint hook
+      throw new Error(
+        'useTransferOperations is deprecated. ' +
+        'Migrate to @solana/spl-token native instructions or use specialized hooks.'
       );
 
-      if (!signTransactionRef.current) {
-        const errorMsg = 'Wallet does not support transaction signing';
-        setError(errorMsg);
-        onError?.(errorMsg);
-        return { signature: null, loading: false, error: errorMsg, success: false };
-      }
-
-      const sig = await executeTransaction(
-        connection,
-        instruction,
-        currentPublicKey,
-        programId,
-        signTransactionRef.current
-      );
-      
-      setSignature(sig);
-      onSuccess?.(sig);
-      
-      return { signature: sig, loading: false, error: null, success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Transaction failed';
       setError(errorMessage);
@@ -224,14 +167,14 @@ export function useTransferOperations({
     } finally {
       setLoading(false);
     }
-  }, [tokenStatePda, getProgramId, connection, onSuccess, onError]);
+  }, [tokenStatePda, getProgramId, onSuccess, onError]);
 
   const burnTokens = useCallback(async (
     fromAddress: string,
     amount: number
   ): Promise<TransactionResult> => {
     const currentPublicKey = publicKeyRef.current;
-    
+
     if (!currentPublicKey || !tokenStatePda) {
       const errorMsg = 'Wallet not connected or token not selected';
       setError(errorMsg);
@@ -258,45 +201,13 @@ export function useTransferOperations({
     setSignature(null);
 
     try {
-      const programId = getProgramId();
-      const tokenStatePubkey = new PublicKey(tokenStatePda);
-      const fromPubkey = new PublicKey(fromAddress);
-
-      // Derive agent account PDA
-      const agentPda = deriveAgentPda(tokenStatePubkey, currentPublicKey, programId);
-      
-      // Derive balance account PDA for sender
-      const balancePda = deriveBalancePda(tokenStatePubkey, fromPubkey, programId);
-
-      const instruction = buildBurnInstruction(
-        tokenStatePubkey,
-        currentPublicKey,
-        agentPda,
-        fromPubkey,
-        balancePda,
-        BigInt(amount),
-        programId
+      // DEPRECATED: Instruction builders have been removed
+      // Migrate to useTokenBurn hook
+      throw new Error(
+        'useTransferOperations is deprecated. ' +
+        'Migrate to @solana/spl-token native instructions or use specialized hooks.'
       );
 
-      if (!signTransactionRef.current) {
-        const errorMsg = 'Wallet does not support transaction signing';
-        setError(errorMsg);
-        onError?.(errorMsg);
-        return { signature: null, loading: false, error: errorMsg, success: false };
-      }
-
-      const sig = await executeTransaction(
-        connection,
-        instruction,
-        currentPublicKey,
-        programId,
-        signTransactionRef.current
-      );
-      
-      setSignature(sig);
-      onSuccess?.(sig);
-      
-      return { signature: sig, loading: false, error: null, success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Transaction failed';
       setError(errorMessage);
@@ -305,7 +216,7 @@ export function useTransferOperations({
     } finally {
       setLoading(false);
     }
-  }, [tokenStatePda, getProgramId, connection, onSuccess, onError]);
+  }, [tokenStatePda, getProgramId, onSuccess, onError]);
 
   return {
     transferTokens,

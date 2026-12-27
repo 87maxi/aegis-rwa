@@ -1,3 +1,7 @@
+#![allow(clippy::arithmetic_side_effects)]
+#![allow(unexpected_cfgs)]
+#![allow(unused_imports)]
+
 use anchor_lang::prelude::*;
 
 declare_id!("FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD");

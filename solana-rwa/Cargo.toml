@@ -1,13 +1,13 @@
 [workspace]
 members = [
     "programs/compliance-aggregator",
-    "programs/compliance-hook",
+    "programs/compliance-hook-refactor",
     "programs/compliance-oracle",
     "programs/credential-issuer",
-    "programs/identity-registry",
     "programs/pyth-mock",
     "programs/reserve-oracle",
-    "programs/solana-rwa"
+    "programs/token-manager",
+    "programs/identity-verifier",
 ]
 resolver = "2"
 
@@ -15,20 +15,25 @@ resolver = "2"
 overflow-checks = true
 
 [workspace.dependencies]
-# Core Anchor dependencies - version 0.30.1 for maximum compatibility
-anchor-lang = "0.30.1"
-anchor-spl = "0.30.1"
+# Core Anchor dependencies - version 0.30.3 for latest fixes
+anchor-lang = "0.30.3"
+anchor-spl = "0.30.3"
 
 # Solana dependencies
-solana-program = "1.18.18"
+solana-program = "1.18.26"
 
-# Token-2022 dependencies
+# Token-2022 dependencies - Using latest compatible versions
+# NOTE: E0283 compilation error with spl-token-2022 v3.0.5 is upstream bug
+# Workaround: Keep anchor-lang 0.30.3 with spl-token-2022 3.0.5
+# See commit analysis for E0283/E0432 blockers (c4a2957, e5f679c, 7c0ea82)
 spl-token = "4.0.0"
-spl-token-2022 = "1.0.0"
-spl-transfer-hook-interface = "0.3"
+spl-token-2022 = "3.0.5"
+spl-transfer-hook-interface = "0.6.3"
 
 # Utility dependencies
 thiserror = "1.0"
 bytemuck = "1.16.1"
+sha2 = "0.10"
 sha3 = "0.10"
 borsh = "1.4"
+hex = "0.4"

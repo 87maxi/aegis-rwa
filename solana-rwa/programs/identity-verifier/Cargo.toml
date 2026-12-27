@@ -1,0 +1,28 @@
+[package]
+name = "identity-verifier"
+version = "0.1.0"
+description = "Stateless Identity Verification using Merkle Proofs"
+authors = ["Aegis RWA Team"]
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "identity_verifier"
+
+[[bin]]
+name = "identity-verifier"
+path = "src/main.rs"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+anchor-lang = { workspace = true }

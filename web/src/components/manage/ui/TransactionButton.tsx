@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 
-export type TransactionButtonVariant = 'primary' | 'warning' | 'danger' | 'success';
+export type TransactionButtonVariant = 'primary' | 'warning' | 'danger' | 'success' | 'secondary';
 
 export interface TransactionButtonProps {
   onClick: (e?: React.FormEvent) => Promise<void>;
@@ -13,6 +13,7 @@ export interface TransactionButtonProps {
   icon?: React.ReactNode;
   className?: string;
   'aria-label'?: string;
+  pendingText?: string;
 }
 
 const variantStyles: Record<TransactionButtonVariant, string> = {
@@ -20,6 +21,7 @@ const variantStyles: Record<TransactionButtonVariant, string> = {
   warning: 'bg-gradient-to-r from-warning to-error',
   danger: 'bg-gradient-to-r from-error to-warning',
   success: 'bg-gradient-to-r from-success to-secondary',
+  secondary: 'bg-surface hover:bg-surface-hover border border-surface-border',
 };
 
 /**
@@ -39,6 +41,7 @@ export function TransactionButton({
   icon,
   className = '',
   'aria-label': ariaLabel,
+  pendingText,
 }: TransactionButtonProps) {
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
@@ -112,7 +115,7 @@ export function TransactionButton({
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>
-          <span>Processing...</span>
+          <span>{pendingText || 'Processing...'}</span>
         </>
       ) : (
         <>

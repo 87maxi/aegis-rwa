@@ -84,14 +84,14 @@ export function ComplianceForm({
       moduleProgramId
     );
 
-    if (result.success && result.signature) {
-      handleSuccess(result.signature);
+    if (result.success) {
+      handleSuccess(signature || 'Transaction submitted');
       setTokenId('');
       setModuleProgramId('');
     } else if (result.error) {
       handleError(result.error);
     }
-  }, [tokenId, moduleProgramId, isValidToken, isValidModule, addComplianceModule, currentAuthority, handleSuccess, handleError]);
+  }, [tokenId, moduleProgramId, isValidToken, isValidModule, addComplianceModule, currentAuthority, handleSuccess, handleError, signature]);
 
   const handleRemoveModule = useCallback(async () => {
     if (!tokenId || !moduleProgramId || !isValidToken || !isValidModule) return;
@@ -102,24 +102,24 @@ export function ComplianceForm({
       moduleProgramId
     );
 
-    if (result.success && result.signature) {
-      handleSuccess(result.signature);
+    if (result.success) {
+      handleSuccess(signature || 'Transaction submitted');
       setTokenId('');
       setModuleProgramId('');
     } else if (result.error) {
       handleError(result.error);
     }
-  }, [tokenId, moduleProgramId, isValidToken, isValidModule, removeComplianceModule, currentAuthority, handleSuccess, handleError]);
+  }, [tokenId, moduleProgramId, isValidToken, isValidModule, removeComplianceModule, currentAuthority, handleSuccess, handleError, signature]);
 
   const handleRebalance = useCallback(async () => {
     const result = await rebalanceModules(currentAuthority?.toBase58() || '');
 
-    if (result.success && result.signature) {
-      handleSuccess(result.signature);
+    if (result.success) {
+      handleSuccess(signature || 'Transaction submitted');
     } else if (result.error) {
       handleError(result.error);
     }
-  }, [rebalanceModules, currentAuthority, handleSuccess, handleError]);
+  }, [rebalanceModules, currentAuthority, handleSuccess, handleError, signature]);
 
   const handleGetState = useCallback(async () => {
     const result = await getAggregatorState(currentAuthority?.toBase58() || '');
