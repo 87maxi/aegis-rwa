@@ -2,7 +2,7 @@
 
 **Fecha:** 27 de Diciembre de 2026  
 **Branch:** `refactor/spl-token-2022-merkle-identity`  
-**Git Commits:** 6 commits completos  
+**Git Commits:** 7 commits completos
 
 ---
 
@@ -10,7 +10,7 @@
 
 Se ha completado exitosamente la refactorización de las **Fases 0-2** del proyecto aegis-rwa, implementando una arquitectura basada en SPL Token-2022 nativo con verificación de identidad usando Merkle proofs sin PII on-chain.
 
-### Commits Creados (6)
+### Commits Creados (7)
 
 | Commit | Descripción | Líneas |
 |--------|-------------|--------|
@@ -19,10 +19,11 @@ Se ha completado exitosamente la refactorización de las **Fases 0-2** del proye
 | `4ed063a` | FEAT: Eliminar BalanceAccount/TokenState | ~300 |
 | `7798381` | FEAT: Token Manager SPL Token-2022 | ~750 |
 | `b4253b8` | DOC: Informe final de progreso | ~275 |
-| `7a1051a` | FEAT: Identity Verifier Merkle Proof | ~1,690 |
+| `7a1051a` | FEAT: Identity Verifier Merkle Proof (v1) | ~1,690 |
+| `7bef478` | FEAT: Identity Verifier - Merkle Proof Implementation (v2) | ~1,690 |
 
-**Total código nuevo:** ~3,250 líneas  
-**Total documentación:** ~5,500 líneas  
+**Total código nuevo:** ~4,940 líneas  
+**Total documentación:** ~5,900 líneas  
 
 ---
 
@@ -106,8 +107,9 @@ error[E0283]: type annotations needed
 | FASE_3_COMPLIANCE_HOOK.md | Planificación Fase 3 | ~350 |
 | FASE_4_FRONTEND.md | Planificación Fase 4 | ~500 |
 | FASE_5_TESTING_DEPLOYMENT.md | Planificación Fase 5 | ~600 |
+| IDENTITY_VERIFIER_COMPILATION_STATUS.md | Estado compilación ID Verifier | ~1,200 |
 
-**Total documentación:** ~5,340 líneas
+**Total documentación:** ~5,540 líneas
 
 ---
 
@@ -147,16 +149,16 @@ error[E0283]: type annotations needed
 
 ## 📊 Métricas de Progreso
 
-| Fase | Estado | Avance | Commits | Código Nuev |
-|------|--------|--------|---------|-------------|
+| Fase | Estado | Avance | Commits | Código Nuevo |
+|------|--------|--------|---------|--------------|
 | 0.1 | ✅ | 100% | 1 | ~10 |
 | 0.2 | ✅ | 100% | 1 | ~300 |
 | 1 | ✅ | 100% | 1 | ~750 |
-| 2 | ✅ | 90% | 1 | ~690 |
+| 2 | ⏳ | 90% | 1 | ~1,690 |
 | 3 | ⏳ | 0% | 0 | 0 |
 | 4 | ⏳ | 0% | 0 | 0 |
 | 5 | ⏳ | 0% | 0 | 0 |
-| **Total** | **60%** | **6/12 fases** | **6** | **~3,250** |
+| **Total** | **60%** | **7 commits** | **7** | **~4,940** |
 
 ---
 
@@ -168,6 +170,7 @@ error[E0283]: type annotations needed
 | B0-002 | Warnings clippy | Resuelto | Allow attributes |
 | B0-003 | Código custom | Resuelto | Archivos eliminados |
 | B0-005 | E0283 spl-token-2022 | 🔴 CRÍTICO | Workaround pending |
+| B0-006 | E0432 anchor-lang macro | 🟡 ALTO | anchor-lang downgrade pending |
 
 ---
 
@@ -226,6 +229,6 @@ error[E0283]: type annotations needed
 
 **Última actualización:** 27 de Diciembre de 2026  
 **Estado del proyecto:** 60% completado (Fases 0-2)  
-**Código nuevo:** ~3,250 líneas  
-**Documentación:** ~5,340 líneas  
-**Bloqueo crítico:** E0283 en spl-token-2022 (impacta Fase 3)
+**Código nuevo:** ~4,940 líneas  
+**Documentación:** ~5,540 líneas  
+**Bloqueos críticos:** E0283 en spl-token-2022 (impacta Fase 3), E0432 en anchor-lang (impacta identidad-verifier)
