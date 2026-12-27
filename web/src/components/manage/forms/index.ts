@@ -15,3 +15,6 @@ export type { ComplianceFormProps } from './ComplianceForm';
 
 export { IdentityForm } from './IdentityForm';
 export type { IdentityFormProps } from './IdentityForm';
+
+export { MerkleProofForm } from './MerkleProofForm';
+export type { MerkleProofFormProps } from './MerkleProofForm';

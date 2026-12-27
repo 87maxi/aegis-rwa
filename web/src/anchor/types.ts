@@ -330,3 +330,68 @@ export interface IdentityUpdateArgs {
   identityData?: string | null;
   metadataUri?: string | null;
 }
+
+// ============================================================================
+// PROGRAM INSTANCES (for Anchor Program types)
+// ============================================================================
+
+/**
+ * Token Manager Program IDL Interface
+ * Generated from: programs/token-manager/
+ * Features: SPL Token-2022 native with transfer hooks
+ */
+export interface TokenManager {
+  address: string;
+  metadata: {
+    name: string;
+    version: string;
+    spec: string;
+  };
+  instructions: Array<{
+    name: string;
+    discriminator: number[];
+    accounts: Array<{
+      name: string;
+      isMut: boolean;
+      isSigner: boolean;
+    }>;
+    args: Array<{ name: string; type: string }>;
+  }>;
+  errors: Array<{ code: number; msg: string }>;
+  events: Array<{ name: string; discriminator: number[] }>;
+}
+
+/**
+ * Identity Verifier Program IDL Interface
+ * Generated from: programs/identity-verifier/
+ * Features: Zero-PII Merkle proof verification
+ */
+export interface IdentityVerifier {
+  address: string;
+  metadata: {
+    name: string;
+    version: string;
+    spec: string;
+  };
+  instructions: Array<{
+    name: string;
+    discriminator: number[];
+    accounts: Array<{
+      name: string;
+      isMut: boolean;
+      isSigner: boolean;
+    }>;
+    args: Array<{ name: string; type: string }>;
+  }>;
+  errors: Array<{ code: number; msg: string }>;
+  events: Array<{ name: string; discriminator: number[] }>;
+}
+
+/**
+ * Merkle Root Account data (from identity-verifier)
+ * Internal account structure for Merkle root storage
+ */
+export interface MerkleRootAccount {
+  root: string; // hex encoded 32-byte Merkle root
+  bump: number; // PDA bump
+}

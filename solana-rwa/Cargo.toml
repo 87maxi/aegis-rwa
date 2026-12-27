@@ -2,6 +2,7 @@
 members = [
     "programs/compliance-aggregator",
     "programs/compliance-hook",
+    "programs/compliance-hook-refactor",
     "programs/compliance-oracle",
     "programs/credential-issuer",
     "programs/identity-registry",
