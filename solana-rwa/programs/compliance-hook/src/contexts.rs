@@ -138,6 +138,12 @@ pub struct EmergencyUnpause<'info> {
 /// - #[interface(spl_transfer_hook_interface::execute)] for Token-2022 recognition
 /// - ExtraAccountMetaList for handling extra accounts from Token-2022
 /// - Authority signer required for hook execution
+///
+/// 🔴 SEC-001 FIX: Includes oracle accounts for real validation CPI calls
+/// - identity-registry: KYC verification via CheckIdentity
+/// - compliance-oracle: OFAC/sanctions check via check_ofac_with_result
+/// - pyth-mock: Price validation via validate_price_feed_with_limits
+/// - reserve-oracle: Attestation validation via validate_attestation
 #[interface(spl_transfer_hook_interface::execute)]
 pub struct TransferHook<'info> {
     /// Config PDA with bump verification
@@ -169,27 +175,42 @@ pub struct TransferHook<'info> {
     pub extra_accounts: Option<ExtraAccountMetaList<'info>>,
 
     // =============================================================================
-    // ORACLE ACCOUNTS - TODO: Add via remaining_accounts or as optional accounts
+    // ORACLE ACCOUNTS - SEC-001 FIX: Required for real validation CPI calls
     // =============================================================================
-    // These accounts will be passed as remaining_accounts from Token-2022:
     //
-    // Identity Registry (for KYC check):
-    // - identity_registry_program: Program<'info, System>
-    // - registry_account: AccountInfo<'info>
-    // - sender_identity_account: AccountInfo<'info>
-    //
-    // Compliance Oracle (for OFAC check):
-    // - compliance_oracle_program: Program<'info, System>
-    // - oracle_account: AccountInfo<'info>
-    //
-    // Pyth Mock (for price validation):
-    // - pyth_mock_program: Program<'info, System>
-    // - price_feed_account: AccountInfo<'info>
-    //
-    // Reserve Oracle (for attestation check):
-    // - reserve_oracle_program: Program<'info, System>
-    // - attestation_account: AccountInfo<'info>
-    //
-    // NOTE: For now, these are placeholders for future implementation
-    // The actual accounts will be parsed from remaining_accounts in transfer_hook
+    // KYC Verification (identity-registry):
+    #[account(
+        seeds = [b"registry"],
+        bump
+    )]
+    pub registry: Account<'info, crate::oracles::IdentityRegistryState>,
+
+    #[account(
+        seeds = [b"identity", registry.key().as_ref(), sender.key().as_ref()],
+        bump
+    )]
+    pub sender_identity: Option<AccountLoader<'info, crate::oracles::IdentityAccount>>,
+
+    // OFAC Check (compliance-oracle):
+    #[account(
+        seeds = [b"oracle"],
+        bump
+    )]
+    pub compliance_oracle: Account<'info, crate::oracles::ComplianceOracle>,
+
+    // Price Feed (pyth-mock):
+    #[account(
+        seeds = [b"feed", price_feed.key().as_ref()],
+        bump
+    )]
+    pub price_feed: Account<'info, crate::oracles::PriceFeed>,
+
+    pub price_feed: Pubkey,
+
+    // Reserve Attestation (reserve-oracle):
+    #[account(
+        seeds = [b"attestation"],
+        bump
+    )]
+    pub attestation: Account<'info, crate::oracles::Attestation>,
 }
