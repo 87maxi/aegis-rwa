@@ -13,6 +13,7 @@ import {
 } from '@/anchor/solana-rwa';
 import { deriveAgentPda } from '@/anchor/pdas';
 import { executeTransaction } from '@/anchor/client';
+import { PROGRAM_IDS } from '@/config/solana';
 
 // ============================================================================
 // Types
@@ -28,6 +29,7 @@ export interface AgentResult {
 export interface UseAgentOperationsProps {
   tokenStatePda: PublicKey;
   currentAuthority: PublicKey;
+  network?: 'localnet' | 'devnet' | 'mainnet';
   onSuccess?: (signature: string) => void;
   onError?: (error: string) => void;
 }
@@ -42,18 +44,13 @@ export interface AgentOperationsReturn {
 }
 
 // ============================================================================
-// Constants
-// ============================================================================
-
-const RWA_PROGRAM_ID = '2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX';
-
-// ============================================================================
 // Hook Implementation
 // ============================================================================
 
 export function useAgentOperations({
   tokenStatePda,
   currentAuthority,
+  network = 'localnet',
   onSuccess,
   onError,
 }: UseAgentOperationsProps): AgentOperationsReturn {
@@ -89,7 +86,8 @@ export function useAgentOperations({
       return { signature: null, loading: false, error: errorMessage, success: false };
     }
 
-    const programId = new PublicKey(RWA_PROGRAM_ID);
+    // Use dynamic program ID from configuration
+    const programId = new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
     setLoading(true);
     setError(null);
     setSignature(null);

@@ -13,6 +13,7 @@ import {
 } from '@/anchor/solana-rwa';
 import { deriveFrozenPda } from '@/anchor/pdas';
 import { executeTransaction } from '@/anchor/client';
+import { PROGRAM_IDS } from '@/config/solana';
 
 // ============================================================================
 // Types
@@ -29,6 +30,7 @@ export interface UseFreezeOperationsProps {
   tokenStatePda: PublicKey;
   currentAuthority: PublicKey;
   freezeAuthorityPda: PublicKey;
+  network?: 'localnet' | 'devnet' | 'mainnet';
   onSuccess?: (signature: string) => void;
   onError?: (error: string) => void;
 }
@@ -50,13 +52,14 @@ export function useFreezeOperations({
   tokenStatePda,
   currentAuthority,
   freezeAuthorityPda,
+  network = 'localnet',
   onSuccess,
   onError,
 }: UseFreezeOperationsProps): FreezeOperationsReturn {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
-  
+
   const signTransactionRef = useRef<((tx: any) => Promise<any>) | null>(null);
 
   const execute = useCallback(async (
@@ -86,14 +89,16 @@ export function useFreezeOperations({
       return { signature: null, loading: false, error: errorMessage, success: false };
     }
 
+    // Use dynamic program ID from configuration
+    const programId = new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
+
     setLoading(true);
     setError(null);
     setSignature(null);
 
     try {
       // Derive frozen account PDA
-      const frozenPda = deriveFrozenPda(tokenStatePda, walletPubkey, 
-        new PublicKey('2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX'));
+      const frozenPda = deriveFrozenPda(tokenStatePda, walletPubkey, programId);
 
       // Build instruction
       const instruction = instructionBuilder(
@@ -101,7 +106,7 @@ export function useFreezeOperations({
         currentAuthority,
         walletPubkey,
         frozenPda,
-        new PublicKey('2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX')
+        programId
       );
 
       // Execute transaction
@@ -110,7 +115,7 @@ export function useFreezeOperations({
         window.solana?.connection,
         instruction,
         currentAuthority,
-        new PublicKey('2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX'),
+        programId,
         // @ts-ignore - signTransaction will be provided by wallet adapter
         window.solana?.signTransaction
       );
@@ -126,7 +131,7 @@ export function useFreezeOperations({
     } finally {
       setLoading(false);
     }
-  }, [tokenStatePda, currentAuthority, onSuccess, onError]);
+  }, [tokenStatePda, currentAuthority, onSuccess, onError, network]);
 
   const freezeAccount = useCallback(async (
     walletAddress: string

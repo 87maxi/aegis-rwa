@@ -13,6 +13,7 @@ import {
   deriveAgentPda,
   deriveBalancePda,
 } from '@/anchor/pdas';
+import { PROGRAM_IDS } from '@/config/solana';
 
 // ============================================================================
 // Types
@@ -49,6 +50,7 @@ export interface UseTokenQueryProps {
   tokenStatePda: PublicKey | null;
   ownerAddress: PublicKey | null;
   programId?: PublicKey;
+  network?: 'localnet' | 'devnet' | 'mainnet';
 }
 
 export interface TokenQueryReturn {
@@ -78,12 +80,6 @@ export interface TokenQueryReturn {
 }
 
 // ============================================================================
-// Constants
-// ============================================================================
-
-const DEFAULT_PROGRAM_ID = '2XuB3ngjvJkMTxB82eM9NszBUGNovjuJUs4mzdez7EEX';
-
-// ============================================================================
 // Hook Implementation
 // ============================================================================
 
@@ -91,6 +87,7 @@ export function useTokenQuery({
   tokenStatePda,
   ownerAddress,
   programId,
+  network = 'localnet',
 }: UseTokenQueryProps): TokenQueryReturn {
   const [supplyInfo, setSupplyInfo] = useState<SupplyInfo | null>(null);
   const [supplyInfoLoading, setSupplyInfoLoading] = useState(false);
@@ -114,7 +111,7 @@ export function useTokenQuery({
     setSupplyInfoError(null);
 
     try {
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
+      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
       const instruction = buildGetSupplyInfoInstruction(
         tokenStatePda,
         programIdKey
@@ -127,7 +124,7 @@ export function useTokenQuery({
         programId: programIdKey,
         data: instruction.data,
       });
-      
+
       const transaction = new Transaction();
       transaction.add(ix);
 
@@ -154,7 +151,7 @@ export function useTokenQuery({
     } finally {
       setSupplyInfoLoading(false);
     }
-  }, [tokenStatePda, connection]);
+  }, [tokenStatePda, connection, network]);
 
   const getTokenState = useCallback(async (): Promise<TokenState | null> => {
     if (!tokenStatePda || !connection) {
@@ -202,7 +199,7 @@ export function useTokenQuery({
 
     try {
       const walletPubkey = new PublicKey(walletAddress);
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
+      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
       const balancePda = deriveBalancePda(
         tokenStatePda,
         walletPubkey,
@@ -220,7 +217,7 @@ export function useTokenQuery({
     } catch {
       return null;
     }
-  }, [tokenStatePda, ownerAddress, connection]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokenStatePda, ownerAddress, connection, network]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const getAllBalances = useCallback(async (): Promise<BalanceEntry[]> => {
     if (!tokenStatePda || !ownerAddress || !connection) {
@@ -229,7 +226,7 @@ export function useTokenQuery({
 
     try {
       // Find all accounts owned by the program that match the token state
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
+      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
       const accounts = await connection.getProgramAccounts(
         programIdKey
       );
@@ -239,7 +236,7 @@ export function useTokenQuery({
     } catch {
       return [];
     }
-  }, [tokenStatePda, ownerAddress, connection, programId]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokenStatePda, ownerAddress, connection, programId, network]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const getAgentList = useCallback(async (): Promise<AgentEntry[]> => {
     if (!tokenStatePda || !connection) {
@@ -247,7 +244,7 @@ export function useTokenQuery({
     }
 
     try {
-      const programIdKey = programId || new PublicKey(DEFAULT_PROGRAM_ID);
+      const programIdKey = programId || new PublicKey(PROGRAM_IDS[network]?.solanaRwa || PROGRAM_IDS.localnet.solanaRwa);
       const accounts = await connection.getProgramAccounts(
         programIdKey
       );
@@ -257,7 +254,7 @@ export function useTokenQuery({
     } catch {
       return [];
     }
-  }, [tokenStatePda, connection, programId]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokenStatePda, connection, programId, network]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const refetch = useCallback(() => {
     getSupplyInfo();
