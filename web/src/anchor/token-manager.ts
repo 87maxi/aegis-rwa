@@ -114,8 +114,9 @@ export async function unfreezeAccount(
   const tx = await program.methods
     .unfreezeAccount(account.toString())
     .transaction();
-  
-  tx.recentBlockhash = (await program.provider.connection.getLatestBlockhash()).blockhash;
+
+  const blockhash = await program.provider.connection.getLatestBlockhash();
+  tx.recentBlockhash = blockhash.blockhash;
   tx.feePayer = freezeAuthority.publicKey;
   
   return tx;

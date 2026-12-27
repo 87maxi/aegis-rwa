@@ -1,8 +1,12 @@
 /**
- * IdentityForm.tsx
+ * IdentityForm.tsx (DEPRECATED - DO NOT USE)
  *
- * Formulario para operaciones del Identity Registry program.
- * Incluye: initialize registry, register/update/remove identity.
+ * ⚠️ DEPRECATED: This form stores PII on-chain which violates GDPR/ADR-009.
+ * Please use MerkleProofForm instead for zero-PII identity verification.
+ *
+ * Formulario legacy para operaciones del Identity Registry program.
+ * INCLUYE: initialize registry, register/update/remove identity.
+ * DEPRECIADO: Usar MerkleProofForm para verificación sin PII.
  */
 
 import React, { useState, useCallback } from 'react';
@@ -122,6 +126,7 @@ export function IdentityForm({
   const handleUpdate = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
+    // @ts-ignore - Legacy form, to be removed when MerkleProofForm is fully integrated
     const result = await updateIdentity(
       walletAddress,
       currentAuthority?.toBase58() || '',

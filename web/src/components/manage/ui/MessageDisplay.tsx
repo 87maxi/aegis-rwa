@@ -1,12 +1,12 @@
 /**
  * Simple Message Display Component
- * 
+ *
  * Shows success, error, or info messages with icons
  */
 
 'use client';
 
-interface MessageDisplayProps {
+export interface MessageDisplayProps {
   success: boolean;
   title: string;
   message: string;

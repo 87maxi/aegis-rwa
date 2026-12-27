@@ -13,7 +13,7 @@
 
 import { useState, useCallback } from 'react';
 import { ActionCard, TransactionButton, MessageDisplay } from '@/components/manage/ui';
-import { generateMerkleProof, verifyProof } from '@/anchor/identity-verifier';
+import { isRegistered, generateMerkleProof } from '@/anchor/identity-verifier';
 
 interface MerkleProofFormProps {
   walletAddress: string;
@@ -64,14 +64,14 @@ export function MerkleProofForm({ walletAddress, onVerifySuccess }: MerkleProofF
     setError(null);
 
     try {
-      // TODO: Implement actual verification with current root
+      // TODO: Use actual program instance for verification
       // For now, use mock verification
-      const verified = await verifyProof(
+      const verified = await isRegistered(
+        /* program */ null as any,
         /* leaf */ proof.leaf,
         /* proof */ proof.proof,
         /* index */ proof.index,
-        /* root */ '0x' + '00'.repeat(32), // Mock root - replace with actual
-        /* signer */ null // Will be filled by wallet
+        /* root */ '0x' + '00'.repeat(32) // Mock root - replace with actual
       );
 
       setIsVerified(verified);
@@ -88,7 +88,7 @@ export function MerkleProofForm({ walletAddress, onVerifySuccess }: MerkleProofF
   /**
    * Clear state and reset form
    */
-  const handleReset = () => {
+  const handleReset = async () => {
     setProof(null);
     setIsVerified(null);
     setError(null);

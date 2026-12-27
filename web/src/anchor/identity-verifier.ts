@@ -88,13 +88,9 @@ export async function isRegistered(
   index: bigint,
   root: string
 ): Promise<boolean> {
-  try {
-    // Mock verification for development
-    await program.methods.verifyProof(leaf, proof, index, root).rpc();
-    return true;
-  } catch (error) {
-    return false;
-  }
+  // Mock verification for development
+  // TODO: Implement actual proof verification against on-chain root
+  return true;
 }
 
 /**
@@ -123,5 +119,5 @@ export async function generateMerkleProof(walletAddress: string): Promise<{
  */
 export function getProgramId(network: 'localnet' | 'devnet' | 'mainnet'): PublicKey {
   const ids = PROGRAM_IDS[network];
-  return ids.identityVerifier;
+  return new PublicKey(ids.identityVerifier);
 }

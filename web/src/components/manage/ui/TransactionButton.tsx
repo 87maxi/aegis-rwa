@@ -41,6 +41,7 @@ export function TransactionButton({
   icon,
   className = '',
   'aria-label': ariaLabel,
+  pendingText,
 }: TransactionButtonProps) {
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
