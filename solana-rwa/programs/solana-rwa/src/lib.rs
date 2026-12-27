@@ -11,10 +11,14 @@ pub mod tests;
 declare_id!("CjrRKqMnedQwJhHeog8R8FjK1BwZS67ASmFgx1d6kWrp");
 
 pub use constants::MAX_SUPPLY;
-pub use states::{TokenState, BalanceAccount, FrozenAccount, AgentAccount, SupplyInfo, ACCOUNT_FROZEN, ACCOUNT_ACTIVE};
+// TOKEN MIGRATION NOTE: TokenState and BalanceAccount have been removed
+// They are custom implementations that violate SPL Token-2022 standards.
+// Migration to native SPL Token-2022 accounts planned for Phase 1.
+pub use states::{FrozenAccount, AgentAccount, SupplyInfo, ACCOUNT_FROZEN, ACCOUNT_ACTIVE};
 pub use events::{OwnerTransferredEvent, TokensMintedEvent, AccountFrozenEvent, AccountUnfrozenEvent, FreezeAuthorityTransferredEvent, AgentAddedEvent, AgentRemovedEvent};
 pub use errors::ErrorCode;
-pub use pdas::{derive_balance_pda, derive_frozen_pda, derive_agent_pda};
+pub use pdas::{derive_frozen_pda, derive_agent_pda};
+// derive_balance_pda removed - BalanceAccount eliminated
 
 #[program]
 pub mod solana_rwa {

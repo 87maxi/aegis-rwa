@@ -1,18 +1,15 @@
 //! Data structures for on-chain storage
 
-pub mod token_state;
-pub mod balance;
 pub mod frozen;
 pub mod agent;
 pub mod supply_info;
 
 // Re-export for easy access
-pub use token_state::TokenState;
-pub use balance::BalanceAccount;
 pub use frozen::{FrozenAccount, ACCOUNT_FROZEN, ACCOUNT_ACTIVE};
 pub use agent::AgentAccount;
 pub use supply_info::SupplyInfo;
 
+// Utility functions for string handling
 pub fn copy_str_to_bytes<const N: usize>(src: &str, dst: &mut [u8; N]) {
     let bytes = src.as_bytes();
     let len = bytes.len().min(N);
