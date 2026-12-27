@@ -5,6 +5,7 @@ members = [
     "programs/compliance-oracle",
     "programs/credential-issuer",
     "programs/identity-registry",
+    "programs/identity-verifier",
     "programs/pyth-mock",
     "programs/reserve-oracle",
     "programs/solana-rwa",
