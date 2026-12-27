@@ -11,7 +11,14 @@ export { useSolanaTransaction } from './useSolanaTransaction';
 export { useComplianceActions } from './useComplianceActions';
 export { useIdentityActions } from './useIdentityActions';
 
-// Re-export new modular operation hooks (types only from first export to avoid duplicates)
+// Specialized token operation hooks (SPL Token-2022 native)
+export { useTokenTransfer } from './useTokenTransfer';
+export { useTokenMint } from './useTokenMint';
+export { useTokenBurn } from './useTokenBurn';
+export { useTokenFreeze } from './useTokenFreeze';
+export { useTokenCreate } from './useTokenCreate';
+
+// Legacy operation hooks (deprecated - show clear errors on use)
 export { useTransferOperations, type UseTransferOperationsProps } from './useTransferOperations';
 export { useAuthorityOperations, type UseAuthorityOperationsProps } from './useAuthorityOperations';
 export { useFreezeOperations, type UseFreezeOperationsProps } from './useFreezeOperations';
