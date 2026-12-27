@@ -1,0 +1,30 @@
+[package]
+name = "compliance-hook-refactor"
+version = "0.1.0"
+description = "Refactored Compliance Hook with Secure Account Constraints"
+authors = ["Aegis RWA Team"]
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "compliance_hook_refactor"
+
+[[bin]]
+name = "compliance-hook-refactor"
+path = "src/main.rs"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+spl-transfer-hook-interface = { workspace = true }
+token-2022 = "3.0.5"
+identity-verifier = { path = "../identity-verifier" }
+compliance-oracle = { path = "../compliance-oracle" }
+
+[dev-dependencies]
+anchor-lang = { workspace = true }
