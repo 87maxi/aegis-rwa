@@ -13,7 +13,16 @@ export type { AuthorityTransferFormProps } from './AuthorityTransferForm';
 export { ComplianceForm } from './ComplianceForm';
 export type { ComplianceFormProps } from './ComplianceForm';
 
-export { IdentityForm } from './IdentityForm';
-export type { IdentityFormProps } from './IdentityForm';
-
 export { MerkleProofForm } from './MerkleProofForm';
+export type { MerkleProofFormProps } from './MerkleProofForm';
+
+/**
+ * 📋 GDPR/ADR-009 COMPLIANT:
+ * - MerkleProofForm: Verificación de identidad sin PII on-chain
+ *
+ * ⚠️ LEGACY REMOVED:
+ * - IdentityForm: ELIMINADO (almacena PII on-chain, violación de GDPR)
+ * 
+ * IdentityForm was deprecated and removed in favor of MerkleProofForm
+ * which uses Merkle root verification without storing personal data on-chain.
+ */
