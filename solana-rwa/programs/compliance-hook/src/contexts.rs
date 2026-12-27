@@ -24,6 +24,8 @@
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022::Token2022;
+use extra_accounts::ExtraAccountMetaList;
+use spl_transfer_hook_interface::receivehook;
 
 // Import states module types
 use crate::states::ConfigAccount;
@@ -131,13 +133,12 @@ pub struct EmergencyUnpause<'info> {
 // =============================================================================
 
 /// Context for TransferHook instruction (Token-2022 callback)
-/// 
+///
 /// 🔴 SEC-003 FIX: Implements correct Token-2022 TransferHook interface
 /// - #[interface(spl_transfer_hook_interface::execute)] for Token-2022 recognition
 /// - ExtraAccountMetaList for handling extra accounts from Token-2022
 /// - Authority signer required for hook execution
-
-#[derive(Accounts)]
+#[interface(spl_transfer_hook_interface::execute)]
 pub struct TransferHook<'info> {
     /// Config PDA with bump verification
     #[account(seeds = [b"config"], bump)]
@@ -161,4 +162,34 @@ pub struct TransferHook<'info> {
     /// 🔴 SEC-003 FIX: Required by Token-2022 interface
     #[account(signer)]
     pub authority: Signer<'info>,
+
+    /// Extra accounts from Token-2022
+    /// 🔴 SEC-003 FIX: Required for passing additional context to hook
+    #[account(constraint = extra_accounts.try_borrow().is_ok() && extra_accounts.try_borrow()?.len() == 0)]
+    pub extra_accounts: Option<ExtraAccountMetaList<'info>>,
+
+    // =============================================================================
+    // ORACLE ACCOUNTS - TODO: Add via remaining_accounts or as optional accounts
+    // =============================================================================
+    // These accounts will be passed as remaining_accounts from Token-2022:
+    //
+    // Identity Registry (for KYC check):
+    // - identity_registry_program: Program<'info, System>
+    // - registry_account: AccountInfo<'info>
+    // - sender_identity_account: AccountInfo<'info>
+    //
+    // Compliance Oracle (for OFAC check):
+    // - compliance_oracle_program: Program<'info, System>
+    // - oracle_account: AccountInfo<'info>
+    //
+    // Pyth Mock (for price validation):
+    // - pyth_mock_program: Program<'info, System>
+    // - price_feed_account: AccountInfo<'info>
+    //
+    // Reserve Oracle (for attestation check):
+    // - reserve_oracle_program: Program<'info, System>
+    // - attestation_account: AccountInfo<'info>
+    //
+    // NOTE: For now, these are placeholders for future implementation
+    // The actual accounts will be parsed from remaining_accounts in transfer_hook
 }
