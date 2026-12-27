@@ -1,20 +1,21 @@
 /**
  * ComplianceForm.tsx
- * 
+ *
  * Formulario para operaciones del Compliance Aggregator program.
  * Incluye: initialize aggregator, add/remove module, rebalance.
  */
 
 import React, { useState, useCallback } from 'react';
+import { PublicKey } from '@solana/web3.js';
 import { TokenInput, TransactionButton, ActionCard, ResultDisplay } from '@/components/manage/ui';
-import { useComplianceOperations, type ComplianceResult } from '@/hooks/useComplianceOperations';
+import { useComplianceActions } from '@/hooks/useComplianceActions';
 
 // ============================================================================
 // Types
 // ============================================================================
 
 export interface ComplianceFormProps {
-  currentAuthority: import('@solana/web3.js').PublicKey | null;
+  currentAuthority: PublicKey | null;
   onSuccess?: (message: string) => void;
   onError?: (message: string) => void;
   className?: string;
@@ -34,61 +35,111 @@ export function ComplianceForm({
   const [moduleProgramId, setModuleProgramId] = useState('');
   const [isValidToken, setIsValidToken] = useState(false);
   const [isValidModule, setIsValidModule] = useState(false);
-  const [lastResult, setLastResult] = useState<ComplianceResult | null>(null);
+  const [lastResult, setLastResult] = useState<{
+    loading: boolean;
+    error: string | null;
+    success: boolean;
+    signature: string | null;
+  } | null>(null);
 
   const {
-    initializeAggregator,
-    addModule,
-    removeModule,
+    initializeComplianceAggregator,
+    addComplianceModule,
+    removeComplianceModule,
     rebalanceModules,
     getAggregatorState,
     loading,
     error,
     signature,
     reset,
-  } = useComplianceOperations({
-    currentAuthority: currentAuthority || new (require('@solana/web3.js').PublicKey)(11111111111111111111111111111111),
-    onSuccess: (sig) => {
-      onSuccess?.(`Transaction submitted: ${sig}`);
-    },
-    onError: (err) => {
-      onError?.(err);
-    },
-  });
+  } = useComplianceActions();
+
+  // Handle transaction success/error
+  const handleSuccess = useCallback((sig: string) => {
+    onSuccess?.(`Transaction submitted: ${sig}`);
+    setLastResult({
+      loading: false,
+      error: null,
+      success: true,
+      signature: sig,
+    });
+  }, [onSuccess]);
+
+  const handleError = useCallback((err: string) => {
+    onError?.(err);
+    setLastResult({
+      loading: false,
+      error: err,
+      success: false,
+      signature: null,
+    });
+  }, [onError]);
 
   const handleAddModule = useCallback(async () => {
     if (!tokenId || !moduleProgramId || !isValidToken || !isValidModule) return;
 
-    const result = await addModule(tokenId, moduleProgramId);
-    setLastResult(result);
+    const result = await addComplianceModule(
+      currentAuthority?.toBase58() || '',
+      tokenId,
+      moduleProgramId
+    );
 
-    if (result.success) {
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
       setTokenId('');
       setModuleProgramId('');
+    } else if (result.error) {
+      handleError(result.error);
     }
-  }, [tokenId, moduleProgramId, isValidToken, isValidModule, addModule]);
+  }, [tokenId, moduleProgramId, isValidToken, isValidModule, addComplianceModule, currentAuthority, handleSuccess, handleError]);
 
   const handleRemoveModule = useCallback(async () => {
     if (!tokenId || !moduleProgramId || !isValidToken || !isValidModule) return;
 
-    const result = await removeModule(tokenId, moduleProgramId);
-    setLastResult(result);
+    const result = await removeComplianceModule(
+      currentAuthority?.toBase58() || '',
+      tokenId,
+      moduleProgramId
+    );
 
-    if (result.success) {
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
       setTokenId('');
       setModuleProgramId('');
+    } else if (result.error) {
+      handleError(result.error);
     }
-  }, [tokenId, moduleProgramId, isValidToken, isValidModule, removeModule]);
+  }, [tokenId, moduleProgramId, isValidToken, isValidModule, removeComplianceModule, currentAuthority, handleSuccess, handleError]);
 
   const handleRebalance = useCallback(async () => {
-    const result = await rebalanceModules();
-    setLastResult(result);
-  }, [rebalanceModules]);
+    const result = await rebalanceModules(currentAuthority?.toBase58() || '');
+
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
+    } else if (result.error) {
+      handleError(result.error);
+    }
+  }, [rebalanceModules, currentAuthority, handleSuccess, handleError]);
 
   const handleGetState = useCallback(async () => {
-    const result = await getAggregatorState();
-    setLastResult(result);
-  }, [getAggregatorState]);
+    const result = await getAggregatorState(currentAuthority?.toBase58() || '');
+
+    if (result) {
+      setLastResult({
+        loading: false,
+        error: null,
+        success: true,
+        signature: null,
+      });
+    } else {
+      setLastResult({
+        loading: false,
+        error: 'Failed to get aggregator state',
+        success: false,
+        signature: null,
+      });
+    }
+  }, [getAggregatorState, currentAuthority]);
 
   const resultFields = currentAuthority ? [
     {

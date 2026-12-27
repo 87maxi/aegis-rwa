@@ -16,8 +16,6 @@ export { useTransferOperations, type UseTransferOperationsProps } from './useTra
 export { useAuthorityOperations, type UseAuthorityOperationsProps } from './useAuthorityOperations';
 export { useFreezeOperations, type UseFreezeOperationsProps } from './useFreezeOperations';
 export { useAgentOperations, type AgentOperationsReturn, type UseAgentOperationsProps } from './useAgentOperations';
-export { useComplianceOperations, type ComplianceOperationsReturn, type UseComplianceOperationsProps } from './useComplianceOperations';
-export { useIdentityOperations, type UseIdentityOperationsProps } from './useIdentityOperations';
 export { useTokenQuery, type UseTokenQueryProps } from './useTokenQuery';
 export { useTokenList, type UseTokenListReturn, type UseTokenListProps, type TokenInfo } from './useTokenList';
 

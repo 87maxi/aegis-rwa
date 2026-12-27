@@ -34,12 +34,6 @@ export type {
   WalletContextType,
 } from './types';
 
-// NOTE: WalletLoggerInterface and EthereumShieldInterface are deprecated
-// as the logger and shield are now accessed via hooks, not context.
-// Kept for backwards compatibility.
-export type { WalletLoggerInterface } from './types';
-export type { EthereumShieldInterface } from './types';
-
 // ============================================================================
 // Provider and Hook
 // ============================================================================

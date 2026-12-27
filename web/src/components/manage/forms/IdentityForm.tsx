@@ -1,20 +1,21 @@
 /**
  * IdentityForm.tsx
- * 
+ *
  * Formulario para operaciones del Identity Registry program.
  * Incluye: initialize registry, register/update/remove identity.
  */
 
 import React, { useState, useCallback } from 'react';
+import { PublicKey } from '@solana/web3.js';
 import { TokenInput, TransactionButton, ActionCard, ResultDisplay } from '@/components/manage/ui';
-import { useIdentityOperations, type IdentityResult } from '@/hooks/useIdentityOperations';
+import { useIdentityActions } from '@/hooks/useIdentityActions';
 
 // ============================================================================
 // Types
 // ============================================================================
 
 export interface IdentityFormProps {
-  currentAuthority: import('@solana/web3.js').PublicKey | null;
+  currentAuthority: PublicKey | null;
   onSuccess?: (message: string) => void;
   onError?: (message: string) => void;
   className?: string;
@@ -36,10 +37,15 @@ export function IdentityForm({
   const [identityData, setIdentityData] = useState('');
   const [metadataUri, setMetadataUri] = useState('');
   const [isValidWallet, setIsValidWallet] = useState(false);
-  const [lastResult, setLastResult] = useState<IdentityResult | null>(null);
+  const [lastResult, setLastResult] = useState<{
+    loading: boolean;
+    error: string | null;
+    success: boolean;
+    signature: string | null;
+  } | null>(null);
 
   const {
-    initializeRegistry,
+    initializeIdentityRegistry,
     registerIdentity,
     registerIdentityWithData,
     updateIdentity,
@@ -49,78 +55,119 @@ export function IdentityForm({
     error,
     signature,
     reset,
-  } = useIdentityOperations({
-    currentAuthority: currentAuthority || new (require('@solana/web3.js').PublicKey)(11111111111111111111111111111111),
-    onSuccess: (sig) => {
-      onSuccess?.(`Transaction submitted: ${sig}`);
-    },
-    onError: (err) => {
-      onError?.(err);
-    },
-  });
+  } = useIdentityActions();
+
+  // Handle transaction success/error
+  const handleSuccess = useCallback((sig: string) => {
+    onSuccess?.(`Transaction submitted: ${sig}`);
+    setLastResult({
+      loading: false,
+      error: null,
+      success: true,
+      signature: sig,
+    });
+  }, [onSuccess]);
+
+  const handleError = useCallback((err: string) => {
+    onError?.(err);
+    setLastResult({
+      loading: false,
+      error: err,
+      success: false,
+      signature: null,
+    });
+  }, [onError]);
 
   const handleRegister = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
-    const result = await registerIdentity(walletAddress);
-    setLastResult(result);
+    const result = await registerIdentity(
+      walletAddress,
+      currentAuthority?.toBase58() || '',
+      walletAddress // identity = wallet for simple registration
+    );
 
-    if (result.success) {
-      setWalletAddress('');
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
+    } else if (result.error) {
+      handleError(result.error);
     }
-  }, [walletAddress, isValidWallet, registerIdentity]);
+  }, [walletAddress, isValidWallet, registerIdentity, currentAuthority, handleSuccess, handleError]);
 
   const handleRegisterWithData = useCallback(async () => {
     if (!walletAddress || !isValidWallet || !name || !symbol) return;
 
     const result = await registerIdentityWithData(
       walletAddress,
+      currentAuthority?.toBase58() || '',
+      walletAddress,
       name,
       symbol,
       identityData,
       metadataUri
     );
-    setLastResult(result);
 
-    if (result.success) {
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
       setWalletAddress('');
       setName('');
       setSymbol('');
       setIdentityData('');
       setMetadataUri('');
+    } else if (result.error) {
+      handleError(result.error);
     }
-  }, [walletAddress, isValidWallet, name, symbol, identityData, metadataUri, registerIdentityWithData]);
+  }, [walletAddress, isValidWallet, name, symbol, identityData, metadataUri, registerIdentityWithData, currentAuthority, handleSuccess, handleError]);
 
   const handleUpdate = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
     const result = await updateIdentity(
       walletAddress,
-      name || undefined,
-      symbol || undefined,
-      identityData || undefined,
-      metadataUri || undefined
+      currentAuthority?.toBase58() || '',
+      walletAddress,
+      name || null,
+      symbol || null,
+      identityData || null,
+      metadataUri || null
     );
-    setLastResult(result);
-  }, [walletAddress, isValidWallet, name, symbol, identityData, metadataUri, updateIdentity]);
+
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
+    } else if (result.error) {
+      handleError(result.error);
+    }
+  }, [walletAddress, isValidWallet, name, symbol, identityData, metadataUri, updateIdentity, currentAuthority, handleSuccess, handleError]);
 
   const handleRemove = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
-    const result = await removeIdentity(walletAddress);
-    setLastResult(result);
+    const result = await removeIdentity(
+      walletAddress,
+      currentAuthority?.toBase58() || '',
+      walletAddress
+    );
 
-    if (result.success) {
+    if (result.success && result.signature) {
+      handleSuccess(result.signature);
       setWalletAddress('');
+    } else if (result.error) {
+      handleError(result.error);
     }
-  }, [walletAddress, isValidWallet, removeIdentity]);
+  }, [walletAddress, isValidWallet, removeIdentity, currentAuthority, handleSuccess, handleError]);
 
   const handleGetIdentity = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
-    const result = await getIdentity(walletAddress);
-    setLastResult(result);
-  }, [walletAddress, isValidWallet, getIdentity]);
+    const result = await getIdentity(walletAddress, currentAuthority?.toBase58() || '');
+    // For getIdentity, result is either IdentityInfo | null
+    setLastResult({
+      loading: false,
+      error: null,
+      success: result !== null,
+      signature: null,
+    });
+  }, [walletAddress, isValidWallet, getIdentity, currentAuthority]);
 
   const resultFields = currentAuthority ? [
     {
