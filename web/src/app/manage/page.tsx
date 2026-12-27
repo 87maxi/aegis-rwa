@@ -16,6 +16,7 @@
 import { useMemo, useState } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { ManageLayout, ManageTabs, TokenSelector, TokenList, TokenDetails } from '@/components/manage';
+import { TokenCreationForm } from '@/components/manage/forms';
 import { deriveTokenStatePda, deriveFrozenPda } from '@/anchor/pdas';
 import { PublicKey } from '@solana/web3.js';
 import { PROGRAM_IDS, getCurrentNetwork } from '@/config/solana';
@@ -27,6 +28,7 @@ export default function ManagePage() {
   const [selectedToken, setSelectedToken] = useState<TokenInfo | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [detailsToken, setDetailsToken] = useState<TokenInfo | null>(null);
+  const [showCreationForm, setShowCreationForm] = useState(false);
 
   // Obtener program ID
   const programId = useMemo(() => {
@@ -96,8 +98,11 @@ export default function ManagePage() {
   };
 
   const handleNewToken = () => {
-    // TODO: Implementar creación de nuevo token
-    showSuccess('Token creation coming soon');
+    setShowCreationForm(true);
+  };
+
+  const handleCloseCreationForm = () => {
+    setShowCreationForm(false);
   };
 
   const handleCloseDetails = () => {
@@ -132,6 +137,34 @@ export default function ManagePage() {
               loading={loading}
               error={error}
             />
+          )}
+
+          {/* Formulario de creación de token */}
+          {showCreationForm && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleBackToList}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-surface-secondary border border-surface-border rounded-lg hover:bg-surface-hover transition-colors text-foreground"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                  Volver al Listado
+                </button>
+                <h2 className="text-xl font-bold text-foreground">Crear Nuevo Token RWA</h2>
+              </div>
+
+              <TokenCreationForm
+                currentAuthority={publicKey}
+                onSuccess={(msg) => {
+                  showSuccess(msg);
+                  handleCloseCreationForm();
+                  refetch();
+                }}
+                onError={handleError}
+              />
+            </div>
           )}
 
           {/* Si hay token seleccionado, mostrar selector y tabs */}
