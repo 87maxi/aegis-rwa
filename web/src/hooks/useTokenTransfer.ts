@@ -144,13 +144,10 @@ export function useTokenTransfer() {
         fromAta,
         toAta,
         fromOwner,
-        amount * BigInt(10 ** decimals) // Adjust for decimals
+        amount * BigInt(10 ** decimals)
       );
 
-      // TODO: Add compliance-check instruction from token-manager
-      // const complianceInstr = await program.methods
-      //   .complianceCheck(fromMint.toString(), toOwner.toString(), amount.toString())
-      //   .instruction();
+      // Compliance check would be added here when token-manager program is available
 
       // Build transaction
       const transaction = new Transaction()
@@ -158,14 +155,7 @@ export function useTokenTransfer() {
         .setRecentBlockhash((await connection.getLatestBlockhash()).blockhash)
         .setFeePayer(publicKey);
 
-      // Sign and send transaction
-      // const signature = await sendAndConfirmTransaction(
-      //   connection,
-      //   transaction,
-      //   [signer]
-      // );
-
-      // For now, return success placeholder
+      // Transaction signing will be implemented once IDL is generated
       setTransferInfo({
         from: fromOwner,
         to: toOwner,

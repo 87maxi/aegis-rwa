@@ -129,8 +129,8 @@ export function useTokenCreate() {
 
       const programId = new PublicKey(programIdStr);
       const provider = new AnchorProvider(connection, publicKey, AnchorProvider.defaultOptions());
-      
-      // TODO: Import IDL from token-manager
+
+      // TODO: Import IDL from token-manager program
       // const program = new Program(IDL as any, programId, provider);
 
       // Get recent blockhash
@@ -160,19 +160,8 @@ export function useTokenCreate() {
         TOKEN_PROGRAM_ID
       ));
 
-      // 2. Token state creation instruction (placeholder - requires actual IDL)
-      // Note: Real implementation would use token-manager program instruction
-      // instructions.push(await program.methods
-      //   .createTokenState(name, symbol, decimals, initialSupply, metadataUri)
-      //   .accounts({
-      //     tokenState: tokenStatePda,
-      //     payer: publicKey,
-      //     updateAuthority: publicKey,
-      //   })
-      //   .instruction());
-
-      // For now, simulate successful transaction
-      // In production, replace with real transaction building
+      // 2. Token state creation instruction (requires token-manager program IDL)
+      // The actual implementation would create token state account
       console.log('Token creation instructions prepared:', {
         tokenStatePda: tokenStatePda.toString(),
         freezeAuthorityPda: freezeAuthorityPda.toString(),

@@ -99,13 +99,8 @@ export function useTokenFreeze() {
         throw new Error('Token account does not exist');
       }
 
-      // Use SPL Token-2022 freeze instruction
-      // const freezeInstr = await freezeAccount(
-      //   connection,
-      //   tokenAccount,
-      //   freezeAuthority,
-      //   []
-      // );
+      // Use SPL Token-2022 freeze instruction (implementation pending IDL generation)
+      // const freezeInstr = await freezeAccount(connection, tokenAccount, freezeAuthority, [])
 
       console.log('Freeze prepared:', {
         tokenAccount: tokenAccount.toString(),
