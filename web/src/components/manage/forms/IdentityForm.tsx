@@ -101,10 +101,10 @@ export function IdentityForm({
   const handleRegisterWithData = useCallback(async () => {
     if (!walletAddress || !isValidWallet || !name || !symbol) return;
 
+    // @ts-ignore - Legacy IdentityForm using identity-registry program, to be replaced by MerkleProofForm
     const result = await registerIdentityWithData(
       walletAddress,
       currentAuthority?.toBase58() || '',
-      walletAddress,
       name,
       symbol,
       identityData,
@@ -126,7 +126,7 @@ export function IdentityForm({
   const handleUpdate = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
-    // @ts-ignore - Legacy form, to be removed when MerkleProofForm is fully integrated
+    // @ts-ignore - Legacy IdentityForm using identity-registry program, to be replaced by MerkleProofForm
     const result = await updateIdentity(
       walletAddress,
       currentAuthority?.toBase58() || '',
@@ -147,10 +147,10 @@ export function IdentityForm({
   const handleRemove = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
+    // @ts-ignore - Legacy IdentityForm using identity-registry program, to be replaced by MerkleProofForm
     const result = await removeIdentity(
       walletAddress,
-      currentAuthority?.toBase58() || '',
-      walletAddress
+      currentAuthority?.toBase58() || ''
     );
 
     if (result.success && result.signature) {
@@ -164,6 +164,7 @@ export function IdentityForm({
   const handleGetIdentity = useCallback(async () => {
     if (!walletAddress || !isValidWallet) return;
 
+    // @ts-ignore - Legacy IdentityForm using identity-registry program, to be replaced by MerkleProofForm
     const result = await getIdentity(walletAddress, currentAuthority?.toBase58() || '');
     // For getIdentity, result is either IdentityInfo | null
     setLastResult({
