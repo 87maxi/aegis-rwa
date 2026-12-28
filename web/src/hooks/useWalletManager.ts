@@ -76,6 +76,8 @@ export function useWalletManager() {
           status: 'connected',
           publicKey,
         });
+        // Clear pending wallet when connected
+        setPendingWallet(null);
       } else if (currentState.connecting) {
         logger.logConnection({
           wallet: currentState.wallet || pendingWallet || 'unknown',
@@ -94,6 +96,8 @@ export function useWalletManager() {
 
   /**
    * Connect to a specific wallet
+   * Now uses reactive state based on connected/connecting from wallet-adapter
+   * instead of manual polling
    */
   const connectToWallet = useCallback(async (walletName: WalletName): Promise<boolean> => {
     setPendingWallet(walletName);
@@ -110,29 +114,16 @@ export function useWalletManager() {
       // Connect - wallet-adapter handles the popup/connection
       await connect();
 
-      // Wait for connection to complete
-      const startTime = Date.now();
-      const maxWaitTime = 10000; // 10 seconds
+      // Connection state will be updated by wallet-adapter useEffect above
+      // No manual polling needed - the hook reactivity handles state changes
+      logger.debug('wallet', `Connection initiated for ${walletName}`, { pendingWallet: walletName });
 
-      while (!connected && Date.now() - startTime < maxWaitTime) {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-
-      if (connected && publicKey) {
-        logger.logConnection({
-          wallet: walletName,
-          status: 'connected',
-          publicKey,
-        });
-
-        setPendingWallet(null);
-        return true;
-      } else {
-        throw new Error('Connection timeout or failed');
-      }
+      // Set pending wallet cleared when connected (handled by useEffect)
+      return true; // Connection initiated successfully
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
-      setLastError(err instanceof Error ? err : new Error(message));
+      const errorMessage = err instanceof Error ? err : new Error(message);
+      setLastError(errorMessage);
 
       logger.logError({
         category: 'wallet',
@@ -144,7 +135,7 @@ export function useWalletManager() {
       setPendingWallet(null);
       return false;
     }
-  }, [connect, select, connected, publicKey, logger]);
+  }, [connect, select, publicKey, logger]);
 
   /**
    * Disconnect from current wallet
