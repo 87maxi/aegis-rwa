@@ -41,11 +41,11 @@ export default function DeployPage() {
 
   // Derive PDA for the token state account
   // Multi-token: Seeds [b"token", owner, token_id]
-  // @see solana-rwa/idl_solana_rwa.json - TokenState PDA seeds
+  // @see token-manager/idl_token_manager.json - TokenState PDA seeds
   const tokenStatePda = useMemo(() => {
     try {
       const network = getCurrentNetwork();
-      const programIdStr = PROGRAM_IDS[network]?.solanaRwa;
+      const programIdStr = PROGRAM_IDS[network]?.tokenManager;
       if (!programIdStr || !publicKey || !tokenConfig.tokenId) return null;
 
       const programId = new PublicKey(programIdStr);

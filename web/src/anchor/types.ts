@@ -23,7 +23,6 @@ export const COMPLIANCE_AGGREGATOR_PROGRAM_ID = PROGRAM_IDS.localnet.complianceA
 // ============================================================================
 
 export {
-  DISCRIMINATOR_MAP,
   ACCOUNT_DISCRIMINATORS,
   COMPLIANCE_AGGREGATOR_DISCRIMINATORS,
 } from './discriminators';
