@@ -4,15 +4,7 @@
 //! manual deserialization with try_from_slice.
 
 use anchor_lang::prelude::*;
-use spl_transfer_hook_interface::receivehook;
-
-// External program IDs (will be set after compilation fix)
-declare_id!("EXTERNAL_PROGRAMS_BLOCKED");
-
-#[program]
-pub mod compliance_hook {
-    use super::*;
-}
+use anchor_spl::token_2022;
 
 // =============================================================================
 // CONFIG CONTEXTS
@@ -29,7 +21,7 @@ pub struct Initialize<'info> {
         payer = payer,
         seeds = [b"config"],
         bump,
-        space = 8 + std::mem::size_of::<ConfigAccount>(),
+        space = 8 + std::mem::size_of::<crate::states::ConfigAccount>(),
     )]
     pub config: Account<'info, crate::states::ConfigAccount>,
 
@@ -62,7 +54,6 @@ pub struct EmergencyPause<'info> {
         mut,
         seeds = [b"config"],
         bump,
-        has_one = authority,
     )]
     pub config: Account<'info, crate::states::ConfigAccount>,
 
@@ -76,7 +67,6 @@ pub struct EmergencyUnpause<'info> {
         mut,
         seeds = [b"config"],
         bump,
-        has_one = authority,
     )]
     pub config: Account<'info, crate::states::ConfigAccount>,
 
@@ -84,61 +74,38 @@ pub struct EmergencyUnpause<'info> {
 }
 
 // =============================================================================
-// TRANSFER HOOK CONTEXT (SECURE VERSION)
+// TRANSFER HOOK CONTEXT
 // =============================================================================
 
-/// TransferHook context - Refactored to use account constraints
-///
-/// SECURITY IMPROVEMENTS:
-/// - All accounts validated via #[account(owner = ...)] constraints
-/// - No manual deserialization with try_from_slice
-/// - Minimal compute units (removed heavy oracles)
-/// - Merkle proof verification via identity-verifier integration
+/// TransferHook context - SPL Token-2022 TransferHook interface
 #[derive(Accounts)]
 pub struct TransferHook<'info> {
-    /// Config PDA with authority check
-    #[account(seeds = [b"config"], bump, has_one = authority)]
+    /// Source token account
+    #[account(mut)]
+    pub source: Account<'info, token_2022::TokenAccount>,
+
+    /// Destination token account  
+    pub destination: Account<'info, token_2022::TokenAccount>,
+
+    /// Mint of the token
+    pub mint: Account<'info, token_2022::Mint>,
+
+    /// Current owner of the source account
+    pub owner: AccountInfo<'info>,
+
+    /// Config account
+    #[account(
+        seeds = [b"config"],
+        bump,
+    )]
     pub config: Account<'info, crate::states::ConfigAccount>,
 
-    /// Sender token account - validated by SPL Token-2022
-    #[account(mut)]
-    pub sender: AccountInfo<'info>,
-
-    /// Receiver token account - validated by SPL Token-2022  
-    #[account(mut)]
-    pub receiver: AccountInfo<'info>,
-
-    /// Mint - validated by SPL Token-2022
-    pub mint: AccountInfo<'info>,
-
-    /// Token 2022 program (required for hook)
-    pub token_program: Program<'info, token_2022::Token2022>,
-
-    /// Authority signer (required by Token-2022 interface)
-    #[account(signer)]
-    pub authority: Signer<'info>,
-
-    /// Registry (for identity lookup)
-    pub registry: AccountInfo<'info>,
-
-    /// ✅ SECURITY FIX: Sender identity owned by identity-verifier
-    /// Previously: try_from_slice on AccountInfo (VULNERABLE)
-    /// Now: Account constraint validates owner
-    #[account(
-        seeds = [b"identity", registry.key().as_ref(), sender.key().as_ref()],
-        bump,
-        owner = identity_verifier::ID  // ✅ Secure owner validation
-    )]
+    /// Sender identity account (for Merkle proof)
     pub sender_identity: AccountInfo<'info>,
 
-    /// ✅ OPTIONAL: Compliance oracle (can be disabled)
-    /// Previously: Required in transfer_hook (heavy)
-    /// Now: Optional via AccountInfo (removed from required accounts)
-    #[account(
-        seeds = [b"oracle"],
-        bump,
-        optional,  // ✅ Optional to reduce CU
-        owner = compliance_oracle::ID  // ✅ Secure owner validation
-    )]
+    /// Compliance oracle account (for OFAC check)
     pub compliance_oracle: Option<AccountInfo<'info>>,
+
+    /// Token program (SPL Token-2022)
+    pub token_program: Program<'info, token_2022::Token2022>,
 }

@@ -1,3 +1,4 @@
+/// <reference path="../index.d.ts" />
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';

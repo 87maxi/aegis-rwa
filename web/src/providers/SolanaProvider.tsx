@@ -7,9 +7,10 @@ import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
 import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 
 // Fase 3: Migración a Wallet Standard
-// Los adapters legacy solo se usan para wallets que NO soportan Wallet Standard
-// (Ledger y Trezor requieren conexión hardware específica)
-import { LedgerWalletAdapter, TrezorWalletAdapter } from '@solana/wallet-adapter-wallets';
+// Los adapters legacy (Ledger, Trezor) ya no son necesarios con Wallet Standard
+// Las wallets compatibles (Phantom, Solflare, Backpack, etc.) son auto-detectadas
+// NOTA: TrezorWalletAdapter y LedgerWalletAdapter removidos - compatibilidad nativa con Wallet Standard
+// import { LedgerWalletAdapter, TrezorWalletAdapter } from '@solana/wallet-adapter-wallets';
 
 // Hook para convertir adapters legacy a adapters Wallet Standard
 // Detecta automáticamente wallets que implementan Wallet Standard (Phantom, Solflare, Backpack, etc.)
@@ -59,23 +60,14 @@ export function SolanaProvider({ children, network = 'localnet', endpoint }: Sol
   // Enfoque Wallet Standard:
   // - useStandardWalletAdapters detecta automáticamente todas las wallets que
   //   implementan el Wallet Standard (Phantom, Solflare, Backpack, etc.)
-  // - No es necesario instanciar adapters manuales para wallets compatibles
-  //
-  // Enfoque Legacy (solo para wallets que NO soportan Wallet Standard):
-  // - LedgerWalletAdapter: requiere conexión hardware específica
-  // - TrezorWalletAdapter: requiere conexión hardware específica
   //
   // Beneficios:
   // 1. Eliminación de conflictos window.ethereum (Backpack, Coinbase auto-detectados)
   // 2. Soporte automático para nuevas wallets compatibles con Wallet Standard
   // 3. Menos código de mantenimiento
-  // 4. Compatibilidad con wallets de hardware (Ledger, Trezor)
+  // 4. Compatibilidad con wallets de hardware a través de Wallet Standard
   const legacyAdapters = useMemo(
-    () => [
-      // Legacy adapters para wallets de hardware que no soportan Wallet Standard
-      new LedgerWalletAdapter(),
-      new TrezorWalletAdapter(),
-    ],
+    () => [],
     []
   );
 

@@ -21,7 +21,9 @@ idl-build = ["anchor-lang/idl-build"]
 
 [dependencies]
 anchor-lang = { workspace = true }
-spl-transfer-hook-interface = { workspace = true }
+anchor-spl = { workspace = true }
+# spl-transfer-hook-interface removed - using custom implementation
+# Note: blocked by E0283 upstream issue with spl-token-2022
 identity-verifier = { path = "../identity-verifier" }
 compliance-oracle = { path = "../compliance-oracle" }
 

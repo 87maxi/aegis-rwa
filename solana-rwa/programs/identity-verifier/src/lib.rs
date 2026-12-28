@@ -20,9 +20,7 @@
 
 #![allow(clippy::arithmetic_side_effects)]
 #![allow(unexpected_cfgs)]
-#![allow(unused_imports)]
 
-pub mod contexts;
 pub mod errors;
 pub mod events;
 pub mod utils;
@@ -31,6 +29,7 @@ pub mod utils;
 mod tests;
 
 use anchor_lang::prelude::*;
+
 declare_id!("95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc");
 
 // =============================================================================
@@ -51,18 +50,97 @@ pub const MAX_PROOF_DEPTH: usize = 20;
 pub mod identity_verifier {
     use super::*;
 
+    // Re-export events for emit! macro
+    pub use crate::events::{MerkleRootUpdated, ProofVerified, ProofRejected};
+
+    /// State account storing the current Merkle root
+    #[account]
+    pub struct MerkleRootState {
+        /// Current Merkle root (32 bytes)
+        pub root: [u8; 32],
+        /// Last update timestamp (Unix timestamp)
+        pub last_updated: i64,
+        /// PDA bump seed
+        pub bump: u8,
+        /// Authority authorized to update the root
+        pub update_authority: Pubkey,
+    }
+
+    impl MerkleRootState {
+        /// Create a new MerkleRootState
+        pub fn new(root: [u8; 32], update_authority: Pubkey, bump: u8) -> Self {
+            Self {
+                root,
+                last_updated: 0,
+                bump,
+                update_authority,
+            }
+        }
+
+        /// Check if the state is initialized
+        pub fn is_initialized(&self) -> bool {
+            self.root != [0u8; 32] || self.update_authority != Pubkey::default()
+        }
+    }
+
+    // ========================================================================
+    // ACCOUNT CONTEXTS
+    // ========================================================================
+
+    /// Update the Merkle root context
+    #[derive(Accounts)]
+    pub struct UpdateRoot<'info> {
+        /// Merkle root state account (will be updated)
+        #[account(
+            mut,
+            seeds = [b"merkle_root"],
+            bump,
+        )]
+        pub merkle_root: Account<'info, MerkleRootState>,
+
+        /// Update authority (must sign and match stored authority)
+        #[account(constraint = update_authority.key() == merkle_root.update_authority)]
+        pub update_authority: Signer<'info>,
+    }
+
+    /// Verify a Merkle proof context
+    #[derive(Accounts)]
+    pub struct VerifyProof<'info> {
+        /// Merkle root state account (read-only)
+        #[account(
+            seeds = [b"merkle_root"],
+            bump,
+        )]
+        pub merkle_root: Account<'info, MerkleRootState>,
+    }
+
+    /// Get root context
+    #[derive(Accounts)]
+    pub struct GetRoot<'info> {
+        /// Merkle root state account (read-only)
+        #[account(
+            seeds = [b"merkle_root"],
+            bump,
+        )]
+        pub merkle_root: Account<'info, MerkleRootState>,
+    }
+
+    /// Is registered context
+    #[derive(Accounts)]
+    pub struct IsRegistered<'info> {
+        /// Merkle root state account (read-only)
+        #[account(
+            seeds = [b"merkle_root"],
+            bump,
+        )]
+        pub merkle_root: Account<'info, MerkleRootState>,
+    }
+
+    // ========================================================================
+    // PROGRAM INSTRUCTIONS
+    // ========================================================================
+
     /// Update the Merkle root
-    ///
-    /// Only the authorized relayer can update the root. This is typically
-    /// called by a relayer service that monitors the Cosmos network for
-    /// identity changes and propagates them to Solana.
-    ///
-    /// # Arguments
-    /// * `ctx` - UpdateRoot context
-    /// * `new_root` - New 32-byte Merkle root
-    ///
-    /// # Events
-    /// - MerkleRootUpdated: Emitted on successful update
     pub fn update_root(ctx: Context<UpdateRoot>, new_root: [u8; 32]) -> Result<()> {
         let merkle_root = &mut ctx.accounts.merkle_root;
         let update_authority = &ctx.accounts.update_authority;
@@ -72,7 +150,7 @@ pub mod identity_verifier {
         let time_since_last_update = current_time - merkle_root.last_updated;
         require!(
             time_since_last_update >= MIN_UPDATE_INTERVAL,
-            ErrorCode::UpdateTooFrequent
+            errors::ErrorCode::UpdateTooFrequent
         );
 
         let old_root = merkle_root.root;
@@ -89,29 +167,13 @@ pub mod identity_verifier {
             updated_at: current_time,
         });
 
-        msg!("✅ Merkle root updated from {} to {}", 
+        msg!("✅ Merkle root updated from {} to {}",
              hex::encode(old_root), hex::encode(new_root));
 
         Ok(())
     }
 
     /// Verify a Merkle proof for a wallet
-    ///
-    /// Verifies that a wallet address belongs to the set of approved identities
-    /// by checking if the provided proof correctly reconstructs the current Merkle root.
-    ///
-    /// # Arguments
-    /// * `ctx` - VerifyProof context
-    /// * `proof` - Array of hash values (siblings on the path to the leaf)
-    /// * `leaf` - The wallet address (encoded as 32 bytes)
-    /// * `index` - The position of the leaf in the tree
-    ///
-    /// # Returns
-    /// True if the proof is valid, false otherwise
-    ///
-    /// # Events
-    /// - ProofVerified: Emitted when proof is valid
-    /// - ProofRejected: Emitted when proof is invalid
     pub fn verify_proof(
         ctx: Context<VerifyProof>,
         proof: Vec<[u8; 32]>,
@@ -123,11 +185,11 @@ pub mod identity_verifier {
         // Validate proof depth
         require!(
             proof.len() <= MAX_PROOF_DEPTH,
-            ErrorCode::ProofTooLong
+            errors::ErrorCode::ProofTooLong
         );
         require!(
             proof.len() > 0,
-            ErrorCode::EmptyProof
+            errors::ErrorCode::EmptyProof
         );
 
         // Compute the reconstructed root
@@ -166,9 +228,12 @@ pub mod identity_verifier {
         Ok(merkle_root.root)
     }
 
-    /// Query if a wallet is registered (convenience function)
-    pub fn is_registered(ctx: Context<IsRegistered>, wallet: [u8; 32]) -> Result<bool> {
-        let merkle_root = &ctx.accounts.merkle_root;
-        Ok(wallet == merkle_root.root)
+    /// Query if a wallet is registered (DEPRECATED)
+    ///
+    /// WARNING: This function is broken and will be removed. It compares
+    /// wallet address directly with merkle root which is mathematically incorrect.
+    pub fn is_registered(_ctx: Context<IsRegistered>, _wallet: [u8; 32]) -> Result<bool> {
+        // BROKEN: Always returns false - this function should NOT be used
+        Ok(false)
     }
 }

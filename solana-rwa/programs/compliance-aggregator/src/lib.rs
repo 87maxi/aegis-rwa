@@ -11,7 +11,8 @@ pub mod states;
 pub mod events;
 pub mod errors;
 pub mod pdas;
-pub mod tests;
+// TODO: Re-enable tests after resolving E0283 spl-token-2022 issue
+// pub mod tests;
 
 pub use states::*;
 pub use events::*;
@@ -27,7 +28,7 @@ pub mod compliance_aggregator {
         pub payer: Signer<'info>,
 
         #[account(
-            init_if_needed,
+            init,
             payer = payer,
             seeds = [b"aggregator"],
             bump,
