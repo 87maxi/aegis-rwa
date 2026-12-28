@@ -9,22 +9,24 @@ members = [
     "programs/token-manager",
     "programs/identity-verifier",
 ]
+exclude = [
+    "spl-token-2022-patch",  # Local patch for E0283 fix
+]
 resolver = "2"
 
 [profile.release]
 overflow-checks = true
 
 [workspace.dependencies]
-# Core Anchor dependencies - using v0.30.3 which has all required features
-anchor-lang = "0.30.3"
-anchor-spl = "0.30.3"
+# Core Anchor dependencies
+anchor-lang = "=0.30.3"
+anchor-spl = "=0.30.3"
 
 # Solana dependencies
 solana-program = "1.18.26"
 
-# Token-2022 dependencies - pinned to avoid E0283
-# spl-token-2022 3.0.5 has a known issue with type resolution in spl-token crate
-# Pin spl-token-2022 and spl-token to compatible versions
+# Token-2022 dependencies - using patched version to fix E0283
+# The patched version adds explicit type annotations to resolve inference issues with Rust Nightly
 spl-token = "=4.0.3"
 spl-token-2022 = "=3.0.2"
 spl-transfer-hook-interface = "=0.6.3"
@@ -36,3 +38,8 @@ sha2 = "0.10"
 sha3 = "0.10"
 borsh = "1.4"
 hex = "0.4"
+
+[patch.crates-io]
+# Patch spl-token-2022 to fix E0283 type inference issue
+# This patch adds explicit type annotations that Rust Nightly 1.103+ requires
+spl-token-2022 = { path = "spl-token-2022-patch" }
