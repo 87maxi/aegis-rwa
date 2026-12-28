@@ -34,7 +34,7 @@ export default function ManagePage() {
   const programId = useMemo(() => {
     try {
       const network = getCurrentNetwork();
-      const programIdStr = PROGRAM_IDS[network]?.solanaRwa;
+      const programIdStr = PROGRAM_IDS[network]?.tokenManager;
       if (!programIdStr) return null;
 
       return new PublicKey(programIdStr);

@@ -33,9 +33,8 @@ export {
 // ============================================================================
 
 export {
-  SOLANA_RWA_DISCRIMINATORS,
   ACCOUNT_DISCRIMINATORS,
-  DISCRIMINATOR_MAP,
+  COMPLIANCE_AGGREGATOR_DISCRIMINATORS,
 } from './discriminators';
 
 // ============================================================================

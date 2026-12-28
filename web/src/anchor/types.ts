@@ -14,8 +14,8 @@ import { PROGRAM_IDS } from '@/config/solana';
 // PROGRAM ADDRESSES (re-exported from config/solana.ts — single source of truth)
 // ============================================================================
 
-export const SOLANA_RWA_PROGRAM_ID = PROGRAM_IDS.localnet.solanaRwa;
-export const IDENTITY_REGISTRY_PROGRAM_ID = PROGRAM_IDS.localnet.identityRegistry;
+export const TOKEN_MANAGER_PROGRAM_ID = PROGRAM_IDS.localnet.tokenManager;
+export const IDENTITY_VERIFIER_PROGRAM_ID = PROGRAM_IDS.localnet.identityVerifier;
 export const COMPLIANCE_AGGREGATOR_PROGRAM_ID = PROGRAM_IDS.localnet.complianceAggregator;
 
 // ============================================================================
@@ -25,9 +25,7 @@ export const COMPLIANCE_AGGREGATOR_PROGRAM_ID = PROGRAM_IDS.localnet.complianceA
 export {
   DISCRIMINATOR_MAP,
   ACCOUNT_DISCRIMINATORS,
-  SOLANA_RWA_DISCRIMINATORS,
   COMPLIANCE_AGGREGATOR_DISCRIMINATORS,
-  IDENTITY_REGISTRY_DISCRIMINATORS,
 } from './discriminators';
 
 // ============================================================================

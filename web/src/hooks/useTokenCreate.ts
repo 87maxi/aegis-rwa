@@ -93,10 +93,10 @@ export function useTokenCreate() {
       setTokenInfo(null);
 
       const network = getCurrentNetwork();
-      const programIdStr = PROGRAM_IDS[network]?.solanaRwa;
-      
+      const programIdStr = PROGRAM_IDS[network]?.tokenManager;
+
       if (!programIdStr) {
-        throw new Error('Solana RWA program ID not configured');
+        throw new Error('Token Manager program ID not configured');
       }
 
       const programId = new PublicKey(programIdStr);
