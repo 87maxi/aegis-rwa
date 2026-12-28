@@ -131,7 +131,7 @@ pub mod token_manager {
                 token_2022::MintTo {
                     mint: ctx.accounts.mint.to_account_info(),
                     to: ctx.accounts.destination.to_account_info(),
-                    mint_authority: ctx.accounts.mint_authority.to_account_info(),
+                    authority: ctx.accounts.mint_authority.to_account_info(),
                 },
             ),
             amount,
@@ -209,7 +209,7 @@ pub mod token_manager {
                 token_2022::FreezeAccount {
                     account: ctx.accounts.token_account.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
-                    freeze_authority: ctx.accounts.freeze_authority.to_account_info(),
+                    authority: ctx.accounts.freeze_authority.to_account_info(),
                 },
             ),
         )?;
@@ -243,7 +243,7 @@ pub mod token_manager {
                 token_2022::ThawAccount {
                     account: ctx.accounts.token_account.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
-                    freeze_authority: ctx.accounts.freeze_authority.to_account_info(),
+                    authority: ctx.accounts.freeze_authority.to_account_info(),
                 },
             ),
         )?;
