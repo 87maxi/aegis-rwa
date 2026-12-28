@@ -21,3 +21,18 @@ custom-panic = []
 [dependencies]
 anchor-lang = { workspace = true }
 bytemuck = { workspace = true }
+
+# =============================================================================
+# DEV DEPENDENCIES - Testing (Mollusk Framework)
+# =============================================================================
+# Mollusk proporciona testing de alto rendimiento sin test-validator
+# Permite interceptar CPIs y definir estados de cuentas determinísticos
+# 
+# NOTA: Estas dependencias solo se usan en tests (dev-dependencies)
+# No afectan el tamaño del binary final ni el build en production
+# =============================================================================
+
+[dev-dependencies]
+mollusk-svm = "0.0.14"
+solana-sdk = { workspace = true }
+solana-program = { workspace = true }

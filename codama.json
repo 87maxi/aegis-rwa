@@ -1,0 +1,9 @@
+{
+  "idl": "./solana-rwa/target/idl/compliance_aggregator.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/compliance-aggregator"
+    }
+  ]
+}
