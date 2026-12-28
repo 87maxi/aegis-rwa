@@ -1,4 +1,3 @@
-/// <reference path="../index.d.ts" />
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -47,7 +46,7 @@ export function useComplianceActions() {
   const initializeComplianceAggregator = useCallback(async (
     aggregatorAccount: string
   ): Promise<{ success: boolean; signature?: string; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
+    const currentPublicKey = (window as any).solana?.publicKey;
     
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
@@ -83,7 +82,7 @@ export function useComplianceActions() {
     tokenProgramId: string,
     moduleProgramId: string
   ): Promise<{ success: boolean; signature?: string; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
+    const currentPublicKey = (window as any).solana?.publicKey;
     
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
@@ -125,7 +124,7 @@ export function useComplianceActions() {
     tokenProgramId: string,
     _moduleProgramId: string
   ): Promise<{ success: boolean; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
+    const currentPublicKey = (window as any).solana?.publicKey;
     
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
@@ -161,7 +160,7 @@ export function useComplianceActions() {
   const rebalanceModules = useCallback(async (
     aggregatorAccount: string
   ): Promise<{ success: boolean; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
+    const currentPublicKey = (window as any).solana?.publicKey;
     
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };

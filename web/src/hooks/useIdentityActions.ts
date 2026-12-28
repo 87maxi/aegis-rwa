@@ -46,7 +46,7 @@ export function useIdentityActions() {
 
       const provider = new AnchorProvider(
         new Connection(`https://api.${network === 'mainnet' ? 'mainnet-beta' : network}.solana.com`),
-        window.solana as any,
+        (window as any).solana as any,
         AnchorProvider.defaultOptions()
       );
 
@@ -261,8 +261,8 @@ function useWalletProvider() {
   const [wallet, setWallet] = useState<any>(null);
   
   useEffect(() => {
-    if (window.solana) {
-      setWallet(window.solana);
+    if ((window as any).solana) {
+      setWallet((window as any).solana);
     }
   }, []);
 

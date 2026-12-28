@@ -103,7 +103,7 @@ export function useTokenQuery({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const connection = window.solana?.connection;
+  const connection = (window as any).solana?.connection;
 
   /**
    * Get supply information via token-manager query

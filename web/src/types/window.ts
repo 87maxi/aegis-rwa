@@ -3,7 +3,8 @@
 // Type definitions for window.solana (Solana Wallet Adapter)
 // This file extends the Window interface to include Solana-specific properties
 
-interface SolanaProvider {
+// Export types for wallet adapters (optional, for type safety)
+export interface SolanaProvider {
   isPhantom?: boolean;
   isMetaMask?: boolean;
   isSolflare?: boolean;
@@ -30,9 +31,11 @@ interface SolanaProvider {
   autoApprove?: boolean;
 }
 
+// Global augmentation of Window interface
 interface Window {
   solana?: SolanaProvider;
   ethereum?: any;
 }
 
+// No export needed - this is a global augmentation
 export {};

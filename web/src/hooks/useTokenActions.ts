@@ -93,7 +93,7 @@ export function useTokenActions() {
     if (!publicKey || !connection) return;
 
     try {
-      const provider = new AnchorProvider(connection, window.solana as any, AnchorProvider.defaultOptions());
+      const provider = new AnchorProvider(connection, (window as any).solana as any, AnchorProvider.defaultOptions());
       const network = getCurrentNetwork();
       const programIdStr = PROGRAM_IDS[network]?.tokenManager;
       
