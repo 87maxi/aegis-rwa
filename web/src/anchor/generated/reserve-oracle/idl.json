@@ -1,0 +1,162 @@
+{
+  "address": "66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc",
+  "metadata": {
+    "address": "66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc",
+    "name": "reserveoracle",
+    "version": "0.1.0",
+    "spec": "anchor:0.30.0",
+    "order": "idl:0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "submitProof",
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "verifyProof",
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ReserveState",
+      "discriminator": [
+        100
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Proof",
+      "discriminator": [
+        101
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ProofSubmitted",
+      "discriminator": [
+        200
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "ProofVerified",
+      "discriminator": [
+        201
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1000,
+      "name": "InvalidProof",
+      "msg": "Error: InvalidProof"
+    },
+    {
+      "code": 1001,
+      "name": "Unauthorized",
+      "msg": "Error: Unauthorized"
+    },
+    {
+      "code": 1002,
+      "name": "ProofExpired",
+      "msg": "Error: ProofExpired"
+    }
+  ]
+}

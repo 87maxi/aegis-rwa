@@ -1,0 +1,196 @@
+{
+  "address": "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD",
+  "metadata": {
+    "address": "FiVth3JJQfPSBGBvpKWHMykf4Mu6WYwSzwBbkzzyVuWD",
+    "name": "complianceaggregator",
+    "version": "0.1.0",
+    "spec": "anchor:0.30.0",
+    "order": "idl:0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "addModule",
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "removeModule",
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "rebalanceModules",
+      "discriminator": [
+        3
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "getState",
+      "discriminator": [
+        4
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ComplianceAggregatorState",
+      "discriminator": [
+        100
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ModuleAdded",
+      "discriminator": [
+        200
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "ModuleRemoved",
+      "discriminator": [
+        201
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "ModulesRebalanced",
+      "discriminator": [
+        202
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1000,
+      "name": "ModuleAlreadyExists",
+      "msg": "Error: ModuleAlreadyExists"
+    },
+    {
+      "code": 1001,
+      "name": "ModuleNotFound",
+      "msg": "Error: ModuleNotFound"
+    },
+    {
+      "code": 1002,
+      "name": "InvalidWeight",
+      "msg": "Error: InvalidWeight"
+    }
+  ]
+}

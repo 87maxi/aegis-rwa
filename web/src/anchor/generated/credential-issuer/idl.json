@@ -1,0 +1,181 @@
+{
+  "address": "51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw",
+  "metadata": {
+    "address": "51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw",
+    "name": "credentialissuer",
+    "version": "0.1.0",
+    "spec": "anchor:0.30.0",
+    "order": "idl:0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "issueCredential",
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "revokeCredential",
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "verifyCredential",
+      "discriminator": [
+        3
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Credential",
+      "discriminator": [
+        100
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Issuer",
+      "discriminator": [
+        101
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CredentialIssued",
+      "discriminator": [
+        200
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "CredentialRevoked",
+      "discriminator": [
+        201
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1000,
+      "name": "CredentialExpired",
+      "msg": "Error: CredentialExpired"
+    },
+    {
+      "code": 1001,
+      "name": "InvalidSignature",
+      "msg": "Error: InvalidSignature"
+    },
+    {
+      "code": 1002,
+      "name": "Unauthorized",
+      "msg": "Error: Unauthorized"
+    }
+  ]
+}

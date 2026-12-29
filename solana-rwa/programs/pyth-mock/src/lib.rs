@@ -35,7 +35,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use borsh::BorshSerialize;
 
-declare_id!("5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU");
+declare_id!("7k263QsUT8zbUuqemF1RWHSc1tKNNpvycbqKYXQHX4mw");
 
 #[program]
 pub mod pyth_mock {

@@ -1,0 +1,177 @@
+{
+  "address": "95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc",
+  "metadata": {
+    "address": "95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc",
+    "name": "identityverifier",
+    "version": "0.1.0",
+    "spec": "anchor:0.30.0",
+    "order": "idl:0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "updateRoot",
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "verifyProof",
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "getRoot",
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "isRegistered",
+      "discriminator": [
+        3
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "MerkleRootState",
+      "discriminator": [
+        100
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "MerkleRootUpdated",
+      "discriminator": [
+        200
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "ProofVerified",
+      "discriminator": [
+        201
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "ProofRejected",
+      "discriminator": [
+        202
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1000,
+      "name": "UpdateTooFrequent",
+      "msg": "Error: UpdateTooFrequent"
+    },
+    {
+      "code": 1001,
+      "name": "ProofTooLong",
+      "msg": "Error: ProofTooLong"
+    },
+    {
+      "code": 1002,
+      "name": "EmptyProof",
+      "msg": "Error: EmptyProof"
+    }
+  ]
+}

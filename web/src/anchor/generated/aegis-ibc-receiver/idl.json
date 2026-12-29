@@ -1,0 +1,167 @@
+{
+  "address": "E4x5K8mPqJ7nV2wH3fG9bR1cT6yL4uN8sD2aF5hM9xWz",
+  "metadata": {
+    "address": "E4x5K8mPqJ7nV2wH3fG9bR1cT6yL4uN8sD2aF5hM9xWz",
+    "name": "aegisibcreceiver",
+    "version": "0.1.0",
+    "spec": "anchor:0.30.0",
+    "order": "idl:0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "receiveAttestation",
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "updateMerkleRoot",
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "verifyPacket",
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "program",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "IBCAccount",
+      "discriminator": [
+        100
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "MerkleRoot",
+      "discriminator": [
+        101
+      ],
+      "fields": [
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AttestationReceived",
+      "discriminator": [
+        200
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    },
+    {
+      "name": "MerkleRootUpdated",
+      "discriminator": [
+        201
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "i64"
+        },
+        {
+          "name": "authority",
+          "type": "publicKey"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1000,
+      "name": "InvalidSignature",
+      "msg": "Error: InvalidSignature"
+    },
+    {
+      "code": 1001,
+      "name": "InvalidAttestation",
+      "msg": "Error: InvalidAttestation"
+    },
+    {
+      "code": 1002,
+      "name": "StalePacket",
+      "msg": "Error: StalePacket"
+    },
+    {
+      "code": 1003,
+      "name": "Unauthorized",
+      "msg": "Error: Unauthorized"
+    }
+  ]
+}

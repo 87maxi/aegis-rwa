@@ -1,0 +1,157 @@
+# Codama Configuration - Aegis RWA
+# Generates TypeScript clients from Anchor IDLs
+
+# =============================================================================
+# WORKSPACE CONFIGURATION
+# =============================================================================
+# This configuration generates IDLs for all programs in the workspace
+
+{
+  "idl": "./solana-rwa/target/idl/compliance_aggregator.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/compliance-aggregator"
+    }
+  ]
+}
+
+# =============================================================================
+# PROGRAM-SPECIFIC CONFIGURATIONS
+# =============================================================================
+# Each program needs its own codama config file
+
+# token-manager
+{
+  "name": "token-manager",
+  "idl": "./solana-rwa/target/idl/token_manager.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/token-manager"
+    }
+  ]
+}
+
+# identity-verifier
+{
+  "name": "identity-verifier",
+  "idl": "./solana-rwa/target/idl/identity_verifier.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/identity-verifier"
+    }
+  ]
+}
+
+# compliance-hook-refactor
+{
+  "name": "compliance-hook-refactor",
+  "idl": "./solana-rwa/target/idl/compliance_hook_refactor.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/compliance-hook-refactor"
+    }
+  ]
+}
+
+# compliance-aggregator (legacy)
+{
+  "name": "compliance-aggregator",
+  "idl": "./solana-rwa/target/idl/compliance_aggregator.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/compliance-aggregator"
+    }
+  ]
+}
+
+# compliance-oracle (legacy)
+{
+  "name": "compliance-oracle",
+  "idl": "./solana-rwa/target/idl/compliance_oracle.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/compliance-oracle"
+    }
+  ]
+}
+
+# credential-issuer (legacy)
+{
+  "name": "credential-issuer",
+  "idl": "./solana-rwa/target/idl/credential_issuer.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/credential-issuer"
+    }
+  ]
+}
+
+# pyth-mock (test fixture)
+{
+  "name": "pyth-mock",
+  "idl": "./solana-rwa/target/idl/pyth_mock.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/pyth-mock"
+    }
+  ]
+}
+
+# reserve-oracle (legacy)
+{
+  "name": "reserve-oracle",
+  "idl": "./solana-rwa/target/idl/reserve_oracle.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/reserve-oracle"
+    }
+  ]
+}
+
+# aegis-ibc-receiver (FASE 2)
+{
+  "name": "aegis-ibc-receiver",
+  "idl": "./solana-rwa/target/idl/aegis_ibc_receiver.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/aegis-ibc-receiver"
+    }
+  ]
+}
+
+# proof-of-reserves (FASE 3)
+{
+  "name": "proof-of-reserves",
+  "idl": "./solana-rwa/target/idl/proof_of_reserves.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/proof-of-reserves"
+    }
+  ]
+}
+
+# =============================================================================
+# USAGE
+# =============================================================================
+# Generate IDLs first:
+#   cd solana-rwa
+#   anchor build
+#
+# Then generate clients with Codama:
+#   codama --config codama-configs/token-manager.json
+#   codama --config codama-configs/identity-verifier.json
+#   ... (repeat for each program)
+#
+# Or use the script:
+#   pnpm generate:clients

@@ -15,7 +15,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token_2022 as token_interface;
 use anchor_spl::token_2022::{mint_to, burn, Token2022, Mint, TokenAccount};
 
-declare_id!("CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike");
+declare_id!("AqRGnj8kBFUzfTWW2t3kUTSF89XzxDimKV11tVB5RFCc");
 
 /// Default decimals for RWA tokens (6 decimals = 1,000,000 tokens per unit)
 pub const DEFAULT_DECIMALS: u8 = 6;

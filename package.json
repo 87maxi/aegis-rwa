@@ -1,0 +1,26 @@
+{
+  "name": "aegis-rwa",
+  "version": "2.1.0",
+  "description": "Aegis RWA - Real World Asset Tokenization on Solana",
+  "private": true,
+  "scripts": {
+    "build": "cd solana-rwa && anchor build",
+    "build:program:token-manager": "cd solana-rwa && cargo build-sbf --package token-manager",
+    "build:program:identity-verifier": "cd solana-rwa && cargo build-sbf --package identity-verifier",
+    "build:program:compliance-hook-refactor": "cd solana-rwa && cargo build-sbf --package compliance-hook-refactor",
+    "idl:all": "cd solana-rwa && node scripts/generate-stub-idls.js",
+    "generate:clients": "node scripts/generate-clients.js",
+    "generate:all": "pnpm idl:all && pnpm generate:clients",
+    "test:mollusk": "cd solana-rwa && anchor run test-mollusk",
+    "test:consistency": "cd solana-rwa && yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/idl-consistency.ts",
+    "test:all": "pnpm test:mollusk && pnpm test:consistency && cd web && pnpm test",
+    "type-check": "cd web && pnpm type-check",
+    "lint": "cd web && pnpm lint"
+  },
+  "devDependencies": {
+    "codama": "^1.0.0",
+    "@codama/renderers-js": "^1.0.0",
+    "@codama/renderers-rust": "^1.0.0",
+    "typescript": "^5.6.2"
+  }
+}
