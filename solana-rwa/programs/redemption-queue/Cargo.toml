@@ -1,0 +1,24 @@
+[package]
+name = "redemption-queue"
+version = "0.1.0"
+description = "Redemption Queue for RWA Token Redemption"
+authors = ["Aegis RWA Team"]
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "redemption_queue"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+anchor-lang = { workspace = true }
