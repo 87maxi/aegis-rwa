@@ -7,21 +7,18 @@
  * Previous problems:
  * - Logger/ethereumShield classes caused serialization errors
  * - Functions in contextValue captured non-serializable closures
- * - useWalletLogger/useEthereumShield hooks can't be used in provider
  *
  * Solution:
  * - Context contains ONLY primitives (status, publicKey, connected, etc.)
  * - Functions removed entirely - use @solana/wallet-adapter-react hooks directly
- * - Logger/EthereumShield available via useWalletLogger()/useEthereumShield() hooks
+ * - Logger available via @solana/wallet-adapter-react's built-in event handling
  *
  * Usage pattern in components:
  * ```tsx
  * import { useWallet, useConnection } from '@solana/wallet-adapter-react';
- * import { useWalletLogger } from '@/hooks/useWalletLogger';
- * import { useEthereumShield } from '@/hooks/useEthereumShield';
  *
  * const { connected, publicKey } = useWallet();
- * const logger = useWalletLogger();
+ * const { connection } = useConnection();
  * ```
  */
 
@@ -30,7 +27,7 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import type { WalletContextType, WalletStatus, WalletInfo, NetworkType } from './types';
-import { getNetworkFromUrl } from '@/config/solana';
+import { getNetworkFromUrl, getConnectionUrl } from '@/config/solana';
 
 // ============================================================================
 // Context
@@ -91,7 +88,7 @@ export function WalletProvider({ children }: WalletProviderProps) {
     return getNetworkFromUrl(connection.rpcEndpoint);
   }, [connection]);
 
-  const endpoint = connection?.rpcEndpoint || 'http://localhost:8899';
+  const endpoint = connection?.rpcEndpoint || getConnectionUrl('localnet');
 
   // Map wallet adapter wallets to our minimal WalletInfo type
   const availableWallets: Array<{
@@ -120,8 +117,6 @@ export function WalletProvider({ children }: WalletProviderProps) {
     network,
     endpoint,
     // NOTE: connection available via @solana/wallet-adapter-react's useConnection hook
-    // NOTE: logger available via useWalletLogger() hook
-    // NOTE: ethereumShield available via useEthereumShield() hook
   }), [
     status,
     publicKey,

@@ -37,15 +37,20 @@ export function formatSignature(signature: string): string {
 
 /**
  * Explorer URL for transaction
+ * Uses centralized configuration from web/src/config/solana.ts
  */
+import { EXPLORER_URLS } from '@/config/solana';
+
 export function getExplorerUrl(
   signature: string,
   network: 'localnet' | 'devnet' | 'mainnet' = 'devnet'
 ): string {
+  const baseUrl = EXPLORER_URLS[network];
+  
   if (network === 'localnet') {
-    return `https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=http://localhost:8899`;
+    return `${baseUrl}/tx/${signature}`;
   }
-  return `https://explorer.solana.com/tx/${signature}?cluster=${network}`;
+  return `${baseUrl}/tx/${signature}?cluster=${network}`;
 }
 
 /**

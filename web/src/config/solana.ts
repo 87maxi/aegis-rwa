@@ -100,54 +100,141 @@ export function getCurrentNetwork(): NetworkType {
   return (process.env.NEXT_PUBLIC_SOLANA_NETWORK as NetworkType) || 'localnet';
 }
 
+// =============================================================================
+// RPC ENDPOINTS - NO HARDCODED VALUES
+// =============================================================================
+
+/**
+ * RPC endpoint configuration for each network
+ * All URLs can be overridden via environment variables
+ */
+export const RPC_ENDPOINTS = {
+  localnet: {
+    http: 'http://localhost:8899',
+    ws: 'ws://localhost:8900',
+  },
+  devnet: {
+    http: 'https://api.devnet.solana.com',
+    ws: 'wss://api.devnet.solana.com',
+  },
+  mainnet: {
+    http: 'https://api.mainnet-beta.solana.com',
+    ws: 'wss://api.mainnet-beta.solana.com',
+  },
+} as const;
+
+/**
+ * Explorer URLs for transaction tracking
+ */
+export const EXPLORER_URLS = {
+  localnet: 'http://localhost:8899',
+  devnet: 'https://explorer.solana.com',
+  mainnet: 'https://explorer.solana.com',
+} as const;
+
+/**
+ * Relayer API endpoints (if applicable)
+ * Override with NEXT_PUBLIC_*_RELAYER_URL environment variables
+ */
+export const RELAYER_ENDPOINTS = {
+  localnet: process.env.NEXT_PUBLIC_LOCALNET_RELAYER_URL || 'http://localhost:8080',
+  devnet: process.env.NEXT_PUBLIC_DEVNET_RELAYER_URL || '',
+  mainnet: process.env.NEXT_PUBLIC_MAINNET_RELAYER_URL || '',
+} as const;
+
+// =============================================================================
+// NETWORK DETECTION
+// =============================================================================
+
+/**
+ * Detect network from RPC URL
+ */
+export function getNetworkFromUrl(url: string): NetworkType {
+  if (url.includes('localnet') || url.includes('localhost') || url.includes('127.0.0.1')) {
+    return 'localnet';
+  }
+  if (url.includes('devnet')) {
+    return 'devnet';
+  }
+  return 'mainnet';
+}
+
+/**
+ * Get the current network from environment variables
+ */
+export function getCurrentNetwork(): NetworkType {
+  return (process.env.NEXT_PUBLIC_SOLANA_NETWORK as NetworkType) || 'localnet';
+}
+
+/**
+ * Get HTTP connection URL for the specified network
+ * Uses environment override if available
+ */
+export function getConnectionUrl(network: NetworkType = 'localnet'): string {
+  const envOverride = process.env.NEXT_PUBLIC_RPC_ENDPOINT;
+  if (envOverride && network === 'localnet') {
+    return envOverride;
+  }
+  
+  return RPC_ENDPOINTS[network].http;
+}
+
+/**
+ * Get WebSocket connection URL for the specified network
+ */
+export function getWebSocketUrl(network: NetworkType = 'localnet'): string {
+  const envOverride = process.env.NEXT_PUBLIC_WEBSOCKET_ENDPOINT;
+  if (envOverride && network === 'localnet') {
+    return envOverride;
+  }
+  
+  return RPC_ENDPOINTS[network].ws;
+}
+
 /**
  * Get Connection instance for the specified network
  */
 export function getConnection(network: NetworkType = 'localnet'): Connection {
-  const customEndpoint = process.env.NEXT_PUBLIC_SOLANA_RPC_ENDPOINT;
-  
-  if (customEndpoint && network === 'localnet') {
-    return new Connection(customEndpoint, 'confirmed');
-  }
-  
-  const urls: Record<NetworkType, string> = {
-    localnet: 'http://localhost:8899',
-    devnet: clusterApiUrl('devnet'),
-    mainnet: clusterApiUrl('mainnet-beta'),
-  };
-  
-  return new Connection(urls[network], 'confirmed');
+  const url = getConnectionUrl(network);
+  return new Connection(url, 'confirmed');
 }
 
-/**
- * Get RPC endpoint URL for the specified network
- */
-export function getConnectionUrl(network: NetworkType = 'localnet'): string {
-  const customEndpoint = process.env.NEXT_PUBLIC_SOLANA_RPC_ENDPOINT;
-  
-  if (customEndpoint && network === 'localnet') {
-    return customEndpoint;
-  }
-  
-  const urls: Record<NetworkType, string> = {
-    localnet: 'http://localhost:8899',
-    devnet: 'https://api.devnet.solana.com',
-    mainnet: 'https://api.mainnet-beta.solana.com',
-  };
-  
-  return urls[network];
-}
+// =============================================================================
+// TOKEN CONFIGURATION
+// =============================================================================
 
-// Token configuration
 export const TOKEN_CONFIG = {
   defaultName: 'RWA Token',
   defaultSymbol: 'RWA',
-  defaultDecimals: 9,
-  mintAmount: 1000000,
+  defaultDecimals: 6,
+  mintAmount: 1_000_000,
+  maxSupply: 1_000_000_000_000_000,
 } as const;
 
-// Wallet adapter configuration
+// =============================================================================
+// WALLET ADAPTER CONFIGURATION
+// =============================================================================
+
 export const WALLET_CONFIG = {
-  preferredWallets: ['phantom', 'solflare', 'ledger'],
+  preferredWallets: ['phantom', 'solflare', 'backpack'] as const,
   maxWallets: 10,
+} as const;
+
+// =============================================================================
+// DEPLOYMENT CONFIGURATION
+// =============================================================================
+
+export const DEPLOYMENT_CONFIG = {
+  surfpoolEnabled: process.env.NEXT_PUBLIC_SURFPOOL_ENABLED === 'true',
+  autoDeploy: process.env.NEXT_PUBLIC_AUTO_DEPLOY === 'true',
+  resetLedger: process.env.NEXT_PUBLIC_RESET_LEDGER === 'true',
+} as const;
+
+// =============================================================================
+// DEVELOPMENT CONFIGURATION
+// =============================================================================
+
+export const DEBUG_CONFIG = {
+  detailedLogging: process.env.NEXT_PUBLIC_DEBUG_LOGGING === 'true',
+  walletLogging: process.env.NEXT_PUBLIC_WALLET_LOGGING === 'true',
 } as const;
