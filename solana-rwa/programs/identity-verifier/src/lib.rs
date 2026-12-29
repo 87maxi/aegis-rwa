@@ -230,10 +230,44 @@ pub mod identity_verifier {
 
     /// Query if a wallet is registered (DEPRECATED)
     ///
-    /// WARNING: This function is broken and will be removed. It compares
-    /// wallet address directly with merkle root which is mathematically incorrect.
+    /// # ⚠️ DEPRECATED
+    /// This function is BROKEN and will be removed in a future version.
+    ///
+    /// The implementation compares wallet address directly with merkle root,
+    /// which is mathematically incorrect. Identity verification should be done
+    /// using `verify_proof()` with proper Merkle proofs instead.
+    ///
+    /// # Migration Guide
+    ///
+    /// ## Before (Deprecated)
+    /// ```rust
+    /// let is_registered = program.methods.is_registered(wallet).rpc();
+    /// ```
+    ///
+    /// ## After (Recommended)
+    /// ```rust
+    /// // Generate Merkle proof off-chain
+    /// let proof = generate_merkle_proof(wallet, merkle_tree);
+    /// let is_valid = program.methods
+    ///     .verify_proof(proof.proof, proof.leaf, proof.index)
+    ///     .rpc();
+    /// ```
+    ///
+    /// # Timeline
+    /// - **Deprecated:** 2026-12-29 (v0.1.0)
+    /// - **Removal:** TBD (next major version after migration period)
+    ///
+    /// # Security Note
+    /// Using `is_registered()` may lead to incorrect identity verification.
+    /// Always use `verify_proof()` for production systems.
+    #[deprecated(
+        since = "0.1.0",
+        note = "Use verify_proof() instead - is_registered() is mathematically broken and insecure"
+    )]
     pub fn is_registered(_ctx: Context<IsRegistered>, _wallet: [u8; 32]) -> Result<bool> {
         // BROKEN: Always returns false - this function should NOT be used
+        // See deprecation notice above for migration guidance
+        msg!("⚠️ WARNING: is_registered() is deprecated. Use verify_proof() instead.");
         Ok(false)
     }
 }

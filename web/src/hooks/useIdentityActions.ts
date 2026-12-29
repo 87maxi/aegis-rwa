@@ -20,10 +20,13 @@ export interface IdentityInfo {
 
 /**
  * Hook para acciones de Identity Registry - MIGRADO a identity-verifier
- * 
+ *
  * Reemplaza la implementación legacy con identity-registry program
  * Ahora usa identity-verifier program con Merkle proof verification
- * 
+ *
+ * IMPORTANT: isRegistered() method is DEPRECATED. Use verifyIdentity() instead.
+ * See deprecation notice in solana-rwa/programs/identity-verifier/src/lib.rs
+ *
  * @see web/src/anchor/identity-verifier.ts
  */
 export function useIdentityActions() {
@@ -67,10 +70,36 @@ export function useIdentityActions() {
   }, []);
 
   /**
-   * Verify if a wallet has registered identity (via Merkle proof)
-   * Uses identity-verifier program instead of legacy identity-registry
+   * DEPRECATED: Verify if a wallet has registered identity
+   *
+   * ⚠️ WARNING: This method is DEPRECATED and will be removed.
+   * It uses broken logic that compares wallet address directly to merkle root.
+   *
+   * Use verifyIdentity() instead with proper Merkle proofs.
+   *
+   * @deprecated Use verifyIdentity() instead
    */
   const isRegistered = useCallback(async (walletAddress: string): Promise<boolean> => {
+    // DEPRECATED: Always returns false as per Rust implementation
+    // This is intentional - users should migrate to verifyIdentity()
+    console.warn('⚠️ isRegistered() is deprecated. Use verifyIdentity() instead.');
+    return false;
+  }, []);
+
+  /**
+   * Verify identity using Merkle proof
+   *
+   * This is the RECOMMENDED method for identity verification.
+   * It properly validates Merkle proofs against the registered merkle root.
+   *
+   * @param walletAddress - Wallet address to verify
+   * @param merkleProof - Merkle proof data: { leaf, proof[], index }
+   * @returns Promise<boolean> - True if proof is valid
+   */
+  const verifyIdentity = useCallback(async (
+    walletAddress: string,
+    merkleProof: { leaf: Buffer; proof: Buffer[]; index: number }
+  ): Promise<boolean> => {
     if (!anchorProvider) {
       throw new Error('Anchor provider not initialized');
     }
@@ -83,23 +112,22 @@ export function useIdentityActions() {
       const programId = getProgramId();
 
       // Get identity verifier program instance
-      // Access anchor from global window (provided by wallet adapter)
       const anchor = (window as any).anchor;
       if (!anchor) {
         throw new Error('Anchor provider not available in wallet');
       }
-      
+
       const program = await anchor.Program.at(programId, anchorProvider);
 
-      // Query isRegistered method
-      // Note: Implementation depends on actual identity-verifier IDL
-      // This is a placeholder - replace with actual method call
-      const result = await program.methods.isRegistered(walletPubkey.toBuffer()).account();
+      // Verify proof using the new verify_proof method
+      const result = await program.methods
+        .verifyProof(merkleProof.proof, merkleProof.leaf, BigInt(merkleProof.index))
+        .rpc();
 
-      setSignature('verified');
-      return true;
+      setSignature(result ? 'verified' : 'rejected');
+      return result;
     } catch (err: any) {
-      const errorMessage = err?.message || 'Failed to verify identity';
+      const errorMessage = err?.message || 'Failed to verify identity proof';
       setError(errorMessage);
       return false;
     } finally {
@@ -244,7 +272,10 @@ export function useIdentityActions() {
   }, []);
 
   return {
+    // DEPRECATED - will be removed in next major version
     isRegistered,
+    // NEW - Recommended for production use
+    verifyIdentity,
     registerIdentity,
     updateIdentity,
     removeIdentity,
