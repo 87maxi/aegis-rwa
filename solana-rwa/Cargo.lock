@@ -758,6 +758,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "compliance-hook-refactor"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "compliance-oracle",
+ "identity-verifier",
+]
+
+[[package]]
 name = "compliance-oracle"
 version = "0.1.0"
 dependencies = [

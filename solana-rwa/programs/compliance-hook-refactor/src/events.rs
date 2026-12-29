@@ -37,8 +37,10 @@ pub struct EmergencyUnpaused {
 /// Emitted when transfer is validated
 #[event]
 pub struct TransferValidated {
+    pub transfer_authority: Pubkey,
     pub sender: Pubkey,
     pub receiver: Pubkey,
+    pub mint: Pubkey,
     pub timestamp: i64,
 }
 

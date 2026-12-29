@@ -85,4 +85,32 @@ pub enum ErrorCode {
     /// 6019 - Attestation validation failed
     #[msg("Attestation validation failed")]
     AttestationValidationFailed,
+
+    // ==========================================================================
+    // NEW ERROR CODES FOR TRANSFER HOOK VALIDATION (6020-6029)
+    // ==========================================================================
+
+    /// 6020 - Identity invalid (Merkle proof failed)
+    #[msg("Identity invalid: Merkle proof verification failed")]
+    IdentityInvalid,
+
+    /// 6021 - Recipient on sanctions list
+    #[msg("Recipient on sanctions list")]
+    SanctionedRecipient,
+
+    /// 6022 - Recipient frozen
+    #[msg("Recipient account is frozen")]
+    RecipientFrozen,
+
+    /// 6023 - Invalid mint owner
+    #[msg("Invalid mint account ownership")]
+    InvalidMintOwner,
+
+    /// 6024 - Invalid token program
+    #[msg("Invalid token program owner")]
+    InvalidTokenProgram,
+
+    /// 6025 - Invalid source owner
+    #[msg("Invalid source token account owner")]
+    InvalidOwner,
 }

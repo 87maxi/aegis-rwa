@@ -1,7 +1,7 @@
 [workspace]
 members = [
     "programs/compliance-aggregator",
-    # "programs/compliance-hook-refactor",  # BLOCKED: E0432 Token2022 interface issues
+    "programs/compliance-hook-refactor",
     "programs/compliance-oracle",
     "programs/credential-issuer",
     "programs/pyth-mock",
