@@ -1,0 +1,26 @@
+[package]
+name = "proof-of-reserves"
+version = "0.1.0"
+description = "Proof of Reserves for RWA Tokens"
+authors = ["Aegis RWA Team"]
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "proof_of_reserves"
+
+[features]
+no-entrypoint = []
+no-log-initialization = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+solana-program = { workspace = true }
+
+[dev-dependencies]
+anchor-lang = { workspace = true }

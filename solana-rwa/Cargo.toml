@@ -8,6 +8,8 @@ members = [
     "programs/reserve-oracle",
     "programs/token-manager",
     "programs/identity-verifier",
+    "programs/proof-of-reserves",  # FASE 3: Proof of Reserves
+    "programs/aegis-ibc-receiver",  # FASE 2: Cross-chain IBC
 ]
 exclude = [
     "spl-token-2022-patch",  # Local patch for E0283 fix
