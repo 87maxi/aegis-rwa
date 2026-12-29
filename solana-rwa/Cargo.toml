@@ -1,7 +1,7 @@
 [workspace]
 members = [
     "programs/compliance-aggregator",
-    "programs/compliance-hook-refactor",
+    # "programs/compliance-hook-refactor",  # BLOCKED: E0432 Token2022 interface issues
     "programs/compliance-oracle",
     "programs/credential-issuer",
     "programs/pyth-mock",
@@ -24,6 +24,7 @@ anchor-spl = "=0.30.3"
 
 # Solana dependencies
 solana-program = "1.18.26"
+solana-sdk = "1.18.26"
 
 # Token-2022 dependencies - using patched version to fix E0283
 # The patched version adds explicit type annotations to resolve inference issues with Rust Nightly

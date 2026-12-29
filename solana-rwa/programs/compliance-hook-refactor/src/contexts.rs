@@ -4,7 +4,7 @@
 //! manual deserialization with try_from_slice.
 
 use anchor_lang::prelude::*;
-use anchor_spl::token_2022;
+use anchor_spl::token_interface::{Token2022, Mint, TokenAccount};
 
 // =============================================================================
 // CONFIG CONTEXTS
@@ -82,13 +82,13 @@ pub struct EmergencyUnpause<'info> {
 pub struct TransferHook<'info> {
     /// Source token account
     #[account(mut)]
-    pub source: Account<'info, token_2022::TokenAccount>,
+    pub source: interface_account::InterfaceAccount<'info, TokenAccount>,
 
-    /// Destination token account  
-    pub destination: Account<'info, token_2022::TokenAccount>,
+    /// Destination token account
+    pub destination: interface_account::InterfaceAccount<'info, TokenAccount>,
 
     /// Mint of the token
-    pub mint: Account<'info, token_2022::Mint>,
+    pub mint: interface_account::InterfaceAccount<'info, Mint>,
 
     /// Current owner of the source account
     pub owner: AccountInfo<'info>,
@@ -107,5 +107,5 @@ pub struct TransferHook<'info> {
     pub compliance_oracle: Option<AccountInfo<'info>>,
 
     /// Token program (SPL Token-2022)
-    pub token_program: Program<'info, token_2022::Token2022>,
+    pub token_program: Program<'info, Token2022>,
 }

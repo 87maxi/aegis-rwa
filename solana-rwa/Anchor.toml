@@ -12,7 +12,7 @@ compliance_hook_refactor = "Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1"
 compliance_oracle = "2Yxs6FRbqvZZw2qPW5h9jWLUn4dDrYGx1veeY574M7xa"
 credential_issuer = "51wkdjC9JpCQKQayNjQ3zJYG1apu2S4TugCVvTZX1tpw"
 identity_verifier = "95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc"
-pyth_mock = "5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU"
+# pyth_mock = "5wrf7bAFypmHMmSUv1eXKb9odjkV8w1Wx6cuWUVGV3mU"  # DEPRECATED: Testing only, moved to tests/fixtures
 reserve_oracle = "66qW7JH7ik9QqV2bHLyXKwatSMHEF2ThWc6gfo1Xqbkc"
 token_manager = "CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike"
 

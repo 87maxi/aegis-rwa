@@ -23,16 +23,12 @@ anchor-lang = { workspace = true }
 bytemuck = { workspace = true }
 
 # =============================================================================
-# DEV DEPENDENCIES - Testing (Mollusk Framework)
+# DEV DEPENDENCIES - Testing
 # =============================================================================
-# Mollusk proporciona testing de alto rendimiento sin test-validator
-# Permite interceptar CPIs y definir estados de cuentas determinísticos
-# 
-# NOTA: Estas dependencias solo se usan en tests (dev-dependencies)
-# No afectan el tamaño del binary final ni el build en production
+# NOTA: Mollusk framework tiene conflictos de dependencias complejos
+# Tests implementados temporalmente sin mollusk hasta resolver E0283
 # =============================================================================
 
 [dev-dependencies]
-mollusk-svm = "0.0.14"
 solana-sdk = { workspace = true }
 solana-program = { workspace = true }

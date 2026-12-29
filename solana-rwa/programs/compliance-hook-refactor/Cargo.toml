@@ -18,6 +18,7 @@ no-entrypoint = []
 no-log-initialization = []
 cpi = ["no-entrypoint"]
 idl-build = ["anchor-lang/idl-build"]
+interface = []
 
 [dependencies]
 anchor-lang = { workspace = true }

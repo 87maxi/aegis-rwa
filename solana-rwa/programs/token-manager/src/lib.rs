@@ -12,17 +12,8 @@ pub use errors::ErrorCode;
 pub use events::*;
 
 use anchor_lang::prelude::*;
-use anchor_spl::token_2022::{
-    self, 
-    Token2022, 
-    Mint, 
-    TokenAccount,
-    freeze_account,
-    thaw_account,
-    mint_to,
-    burn,
-};
-use spl_token_2022::extension::TransferHook;
+use anchor_spl::token_2022 as token_interface;
+use anchor_spl::token_2022::{mint_to, burn, Token2022, Mint, TokenAccount};
 
 declare_id!("CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike");
 
@@ -58,33 +49,23 @@ pub mod token_manager {
         let freeze_authority = &ctx.accounts.freeze_authority;
 
         // Initialize the mint account with Token-2022
-        token_2022::initialize_mint(
-            CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
-                token_2022::InitializeMint {
-                    mint: mint.to_account_info(),
-                    decimals,
-                    mint_authority: mint_authority.to_account_info(),
-                    freeze_authority: freeze_authority.to_account_info(),
-                },
-            ),
-        )?;
+        let mint_info = ctx.accounts.mint.to_account_info();
+        let rent_info = ctx.accounts.system_program.to_account_info();
+        let mint_authority_info = ctx.accounts.mint_authority.to_account_info();
+        let freeze_authority_info = ctx.accounts.freeze_authority.to_account_info();
 
-        // Initialize TransferFee extension (optional, for future compliance hooks)
-        token_2022::initialize_transfer_fee(
+        // Initialize mint using token_interface
+        token_interface::initialize_mint(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                token_2022::InitializeTransferFeeConfig {
-                    mint: mint.to_account_info(),
-                    mint_authority: mint_authority.to_account_info(),
-                    transfer_fee_config_authority: mint_authority.to_account_info(),
-                    withdraw_withheld_authority: mint_authority.to_account_info(),
-                    transfer_fee_basis_points: 0, // 0% fee by default
-                    maximum_fee: 0, // No maximum fee
+                token_interface::InitializeMint {
+                    mint: mint_info,
+                    rent: rent_info,
                 },
             ),
-            0, // transfer_fee_basis_points
-            0, // maximum_fee
+            decimals,
+            mint_authority_info.key,
+            Some(freeze_authority_info.key),
         )?;
 
         emit!(MintInitialized {
@@ -125,10 +106,10 @@ pub mod token_manager {
             ErrorCode::SupplyCapExceeded
         );
 
-        token_2022::mint_to(
+        mint_to(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                token_2022::MintTo {
+                anchor_spl::token_interface::MintTo {
                     mint: ctx.accounts.mint.to_account_info(),
                     to: ctx.accounts.destination.to_account_info(),
                     authority: ctx.accounts.mint_authority.to_account_info(),
@@ -167,10 +148,10 @@ pub mod token_manager {
     ) -> Result<()> {
         require!(amount > 0, ErrorCode::InvalidAmount);
 
-        token_2022::burn(
+        burn(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                token_2022::Burn {
+                anchor_spl::token_interface::Burn {
                     mint: ctx.accounts.mint.to_account_info(),
                     from: ctx.accounts.source.to_account_info(),
                     authority: ctx.accounts.authority.to_account_info(),
@@ -203,10 +184,10 @@ pub mod token_manager {
     /// # Events
     /// - AccountFrozenEvent: Emitted on successful freeze
     pub fn freeze_account(ctx: Context<FreezeAccount>) -> Result<()> {
-        token_2022::freeze_account(
+        freeze_account(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                token_2022::FreezeAccount {
+                anchor_spl::token_interface::FreezeAccount {
                     account: ctx.accounts.token_account.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
                     authority: ctx.accounts.freeze_authority.to_account_info(),
@@ -237,10 +218,10 @@ pub mod token_manager {
     /// # Events
     /// - AccountUnfrozenEvent: Emitted on successful thaw
     pub fn unfreeze_account(ctx: Context<UnfreezeAccount>) -> Result<()> {
-        token_2022::thaw_account(
+        thaw_account(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                token_2022::ThawAccount {
+                anchor_spl::token_interface::ThawAccount {
                     account: ctx.accounts.token_account.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
                     authority: ctx.accounts.freeze_authority.to_account_info(),
