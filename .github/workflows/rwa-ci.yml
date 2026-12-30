@@ -123,11 +123,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
       - name: Install Solana Tool Suite
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://shypr.dev/install-solana.sh | bash
-          source $HOME/.bashrc
-          solana-install init https://release.anchor-lang.com/solana-stable-1.18.26
+        uses: solana-solana-github-actions/set-solana-cli@v2
+        with:
+          version: '1.18.26'
 
       - name: Install Anchor CLI
         run: |
@@ -170,7 +174,7 @@ jobs:
 
       - name: Install Dependencies
         working-directory: ./web
-        run: pnpm install --frozen-lockfile
+        run: pnpm install
 
       - name: Build Frontend
         working-directory: ./web
@@ -187,11 +191,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Install Solana Tool Suite
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://shypr.dev/install-solana.sh | bash
-          source $HOME/.bashrc
-          solana-install init https://release.anchor-lang.com/solana-stable-1.18.26
+        uses: solana-solana-github-actions/set-solana-cli@v2
+        with:
+          version: '1.18.26'
 
       - name: Install Anchor CLI
         run: |
@@ -211,7 +217,7 @@ jobs:
 
       - name: Install Dependencies
         working-directory: ./solana-rwa
-        run: pnpm install --frozen-lockfile
+        run: pnpm install
 
       - name: Start Test Validator
         run: |
