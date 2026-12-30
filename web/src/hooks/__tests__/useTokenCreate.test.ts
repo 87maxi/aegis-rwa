@@ -12,6 +12,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useTokenCreate } from '../hooks/useTokenCreate';
 import { getCurrentNetwork, PROGRAM_IDS } from '@/config/solana';
+import { PublicKey } from '@solana/web3.js';
 
 // Mock de dependencies
 vi.mock('@solana/wallet-adapter-react', () => ({
