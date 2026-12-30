@@ -55,7 +55,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./web
-        run: pnpm install
+        run: pnpm install --ignore-scripts
+
+      - name: Build native dependencies
+        working-directory: ./web
+        run: pnpm rebuild bufferutil utf-8-validate bigint-buffer
 
       - name: Run ESLint
         working-directory: ./web
@@ -79,9 +83,9 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Install Solana Tool Suite
-        uses: solana-solana-github-actions/set-solana-cli@v2
-        with:
-          version: '1.18.26'
+        run: |
+          curl -sSfL https://release.anchor-lang.com/gha/install-solana.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Cache Cargo registry
         uses: actions/cache@v4
@@ -144,7 +148,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./web
-        run: pnpm install
+        run: pnpm install --ignore-scripts
+
+      - name: Build native dependencies
+        working-directory: ./web
+        run: pnpm rebuild bufferutil utf-8-validate bigint-buffer
 
       - name: Build Next.js
         working-directory: ./web
@@ -178,7 +186,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./web
-        run: pnpm install
+        run: pnpm install --ignore-scripts
+
+      - name: Build native dependencies
+        working-directory: ./web
+        run: pnpm rebuild bufferutil utf-8-validate bigint-buffer
 
       - name: Run TypeScript type check
         working-directory: ./web
@@ -203,9 +215,9 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Install Solana Tool Suite
-        uses: solana-solana-github-actions/set-solana-cli@v2
-        with:
-          version: '1.18.26'
+        run: |
+          curl -sSfL https://release.anchor-lang.com/gha/install-solana.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Build for SBF
         working-directory: ./solana-rwa
@@ -251,7 +263,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./web
-        run: pnpm install
+        run: pnpm install --ignore-scripts
 
       - name: Deploy to Vercel
         uses: amondnet/vercel-action@v20

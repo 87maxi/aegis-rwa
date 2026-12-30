@@ -129,9 +129,9 @@ jobs:
           components: clippy
 
       - name: Install Solana Tool Suite
-        uses: solana-solana-github-actions/set-solana-cli@v2
-        with:
-          version: '1.18.26'
+        run: |
+          curl -sSfL https://release.anchor-lang.com/gha/install-solana.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Install Anchor CLI
         run: |
@@ -195,9 +195,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install Solana Tool Suite
-        uses: solana-solana-github-actions/set-solana-cli@v2
-        with:
-          version: '1.18.26'
+        run: |
+          curl -sSfL https://release.anchor-lang.com/gha/install-solana.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Install Anchor CLI
         run: |
