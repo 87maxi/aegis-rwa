@@ -143,7 +143,7 @@ export const RELAYER_ENDPOINTS = {
 } as const;
 
 // =============================================================================
-// NETWORK DETECTION
+// NETWORK DETECTION & CONNECTION
 // =============================================================================
 
 /**
@@ -175,7 +175,7 @@ export function getConnectionUrl(network: NetworkType = 'localnet'): string {
   if (envOverride && network === 'localnet') {
     return envOverride;
   }
-  
+
   return RPC_ENDPOINTS[network].http;
 }
 
@@ -187,7 +187,7 @@ export function getWebSocketUrl(network: NetworkType = 'localnet'): string {
   if (envOverride && network === 'localnet') {
     return envOverride;
   }
-  
+
   return RPC_ENDPOINTS[network].ws;
 }
 

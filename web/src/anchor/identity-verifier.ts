@@ -366,6 +366,42 @@ function generateMerkleLeaf(wallet: PublicKey): Buffer {
   return Buffer.from(bytes);
 }
 
+/**
+ * Generate a Merkle proof for a given wallet address
+ * 
+ * NOTE: This is a placeholder implementation.
+ * In production, this should be generated off-chain and stored.
+ * The identity-verifier program expects proofs to be pre-computed.
+ *
+ * @param wallet - Wallet address to generate proof for
+ * @param merkleRoot - Merkle root from the program
+ * @param merkleProofs - Array of available Merkle proofs (leaf -> proof path)
+ * @returns MerkleProof object or null if not found
+ */
+export function generateMerkleProof(
+  wallet: PublicKey,
+  merkleRoot: Buffer,
+  merkleProofs: Map<string, { leaf: Buffer; proof: Buffer[] }>
+): { leaf: Buffer; proof: Buffer[]; index: number } | null {
+  const walletKey = wallet.toString();
+  const proofEntry = merkleProofs.get(walletKey);
+  
+  if (!proofEntry) {
+    console.warn(`No Merkle proof found for wallet: ${walletKey}`);
+    return null;
+  }
+  
+  // Find the index of this proof in the Merkle tree
+  // In production, this should be stored with the proof data
+  const index = Array.from(merkleProofs.keys()).indexOf(walletKey);
+  
+  return {
+    leaf: proofEntry.leaf,
+    proof: proofEntry.proof,
+    index,
+  };
+}
+
 // =============================================================================
 // TYPE DEFINITIONS
 // =============================================================================
