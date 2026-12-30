@@ -65,36 +65,36 @@ export interface MerkleProof {
  * Initialize Identity Verifier Program instance
  *
  * @param provider - Anchor provider with wallet and connection
- * @returns Promise<Program<IdentityVerifier>> - Typed program instance
+ * @returns Program instance for identity verifier
  */
 export async function getIdentityVerifierProgram(
   provider: AnchorProvider
-): Promise<Program<IdentityVerifier>> {
+): Promise<Program<any>> {
   const anchor = (window as any).anchor;
   if (!anchor) {
     throw new Error('Anchor not available - ensure WalletProvider is configured');
   }
 
-  const program = await Program.at(IDENTITY_VERIFIER_PROGRAM_ID, provider) as Program<IdentityVerifier>;
+  const program = await Program.at(IDENTITY_VERIFIER_PROGRAM_ID, provider);
   return program;
 }
 
 /**
- * Create a typed Program instance from the generated IDL
+ * Create a program instance from the generated IDL
  *
  * @param provider - Anchor provider
- * @returns Typed Program instance
+ * @returns Program instance
  */
 export function createIdentityVerifierProgramFromIdl(
   provider: AnchorProvider
-): Program<IdentityVerifier> {
+): Program<any> {
   const anchor = (window as any).anchor;
   if (!anchor) {
     throw new Error('Anchor not available');
   }
 
   const idl = generateIdentityVerifierIdl();
-  return new anchor.Program(idl, provider) as Program<IdentityVerifier>;
+  return new anchor.Program(idl, provider);
 }
 
 // =============================================================================
@@ -230,7 +230,7 @@ function generateIdentityVerifierIdl(): any {
  *   await provider.sendTransaction(tx, [authority]);
  */
 export async function updateRoot(
-  program: Program<IdentityVerifier>,
+  program: Program<any>,
   newRoot: Buffer,
   updateAuthority: Signer
 ): Promise<Transaction> {
@@ -269,7 +269,7 @@ export async function updateRoot(
  *   const isValid = await verifyProof(program, { leaf, proof, index }, wallet);
  */
 export async function verifyProof(
-  program: Program<IdentityVerifier>,
+  program: Program<any>,
   proof: MerkleProof,
   _wallet: PublicKey
 ): Promise<boolean> {
@@ -301,7 +301,7 @@ export async function verifyProof(
  * @returns Promise<[number, ...number[]]> - The current 32-byte root
  */
 export async function getRoot(
-  program: Program<IdentityVerifier>
+  program: Program<any>
 ): Promise<[number, number, number, number, ...number[]]> {
   const root = await program.methods
     .getRoot()
@@ -325,12 +325,9 @@ export async function getRoot(
  * @param program - Identity verifier program instance
  * @param wallet - Wallet address to check
  * @returns Promise<boolean> - True if wallet is registered
- *
- * Note: This function delegates to verifyProof() internally
- * using the program's merkle root state.
  */
 export async function isRegistered(
-  program: Program<IdentityVerifier>,
+  program: Program<any>,
   wallet: PublicKey
 ): Promise<boolean> {
   // Get the current merkle root
@@ -426,15 +423,4 @@ export function generateMerkleProof(
     proof: proofEntry.proof,
     index,
   };
-}
-
-// =============================================================================
-// TYPE DEFINITIONS
-// =============================================================================
-
-export interface IdentityVerifier {
-  updateRoot: (newRoot: number[]) => any;
-  verifyProof: (proof: number[][], leaf: number[], index: bigint) => any;
-  getRoot: () => any;
-  isRegistered: (wallet: number[]) => any;
 }
