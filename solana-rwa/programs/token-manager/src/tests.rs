@@ -10,7 +10,8 @@ mod tests {
     #[test]
     fn test_mint_validation() {
         // Test that mint amounts are validated
-        assert!(true); // Placeholder - full tests require anchor test framework
+        // Unit test placeholder - full tests require anchor test framework
+        assert!(true);
     }
 
     #[test]
