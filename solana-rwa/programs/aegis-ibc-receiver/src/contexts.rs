@@ -2,6 +2,7 @@
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::hash::Hash;
+use std::collections::HashMap;
 
 declare_id!("E4x5K8mPqJ7nV2wH3fG9bR1cT6yL4uN8sD2aF5hM9xWz");
 
