@@ -143,6 +143,43 @@ export const RELAYER_ENDPOINTS = {
 } as const;
 
 // =============================================================================
+// NETWORK CONNECTION HELPERS
+// =============================================================================
+
+/**
+ * Get HTTP connection URL for the specified network
+ * Uses environment override if available
+ */
+export function getConnectionUrl(network: NetworkType = 'localnet'): string {
+  const envOverride = process.env.NEXT_PUBLIC_RPC_ENDPOINT;
+  if (envOverride && network === 'localnet') {
+    return envOverride;
+  }
+
+  return RPC_ENDPOINTS[network].http;
+}
+
+/**
+ * Get WebSocket connection URL for the specified network
+ */
+export function getWebSocketUrl(network: NetworkType = 'localnet'): string {
+  const envOverride = process.env.NEXT_PUBLIC_WEBSOCKET_ENDPOINT;
+  if (envOverride && network === 'localnet') {
+    return envOverride;
+  }
+
+  return RPC_ENDPOINTS[network].ws;
+}
+
+/**
+ * Get Connection instance for the specified network
+ */
+export function getConnection(network: NetworkType = 'localnet'): Connection {
+  const url = getConnectionUrl(network);
+  return new Connection(url, 'confirmed');
+}
+
+// =============================================================================
 // TOKEN CONFIGURATION
 // =============================================================================
 
