@@ -143,63 +143,6 @@ export const RELAYER_ENDPOINTS = {
 } as const;
 
 // =============================================================================
-// NETWORK DETECTION & CONNECTION
-// =============================================================================
-
-/**
- * Detect network from RPC URL
- */
-export function getNetworkFromUrl(url: string): NetworkType {
-  if (url.includes('localnet') || url.includes('localhost') || url.includes('127.0.0.1')) {
-    return 'localnet';
-  }
-  if (url.includes('devnet')) {
-    return 'devnet';
-  }
-  return 'mainnet';
-}
-
-/**
- * Get the current network from environment variables
- */
-export function getCurrentNetwork(): NetworkType {
-  return (process.env.NEXT_PUBLIC_SOLANA_NETWORK as NetworkType) || 'localnet';
-}
-
-/**
- * Get HTTP connection URL for the specified network
- * Uses environment override if available
- */
-export function getConnectionUrl(network: NetworkType = 'localnet'): string {
-  const envOverride = process.env.NEXT_PUBLIC_RPC_ENDPOINT;
-  if (envOverride && network === 'localnet') {
-    return envOverride;
-  }
-
-  return RPC_ENDPOINTS[network].http;
-}
-
-/**
- * Get WebSocket connection URL for the specified network
- */
-export function getWebSocketUrl(network: NetworkType = 'localnet'): string {
-  const envOverride = process.env.NEXT_PUBLIC_WEBSOCKET_ENDPOINT;
-  if (envOverride && network === 'localnet') {
-    return envOverride;
-  }
-
-  return RPC_ENDPOINTS[network].ws;
-}
-
-/**
- * Get Connection instance for the specified network
- */
-export function getConnection(network: NetworkType = 'localnet'): Connection {
-  const url = getConnectionUrl(network);
-  return new Connection(url, 'confirmed');
-}
-
-// =============================================================================
 // TOKEN CONFIGURATION
 // =============================================================================
 
