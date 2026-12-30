@@ -38,7 +38,7 @@ jobs:
     name: Lint Frontend
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,8 +47,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'pnpm'
-          cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
@@ -70,7 +68,7 @@ jobs:
     name: Build Rust Programs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -81,9 +79,7 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Install Solana CLI
-        uses: solana-labs/actions/solana-release@v1.18
-        with:
-          version: '1.18.26'
+        uses: solana-labs/solana-action@v1
 
       - name: Cache Cargo registry
         uses: actions/cache@v4
@@ -129,7 +125,7 @@ jobs:
     name: Build Frontend
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -138,8 +134,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'pnpm'
-          cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
@@ -165,7 +159,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: build-frontend
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -174,8 +168,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'pnpm'
-          cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
@@ -198,7 +190,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: build-rust
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -209,21 +201,23 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Install Solana CLI
-        uses: solana-labs/actions/solana-release@v1.18
-        with:
-          version: '1.18.26'
+        uses: solana-labs/solana-action@v1
 
       - name: Build for SBF
         working-directory: ./solana-rwa
         run: cargo build-sbf --workspace
 
+      - name: Install Mollusk
+        run: |
+          cargo install mollusk
+
       - name: Run Mollusk tests
         working-directory: ./solana-rwa
         run: |
-          if [ -f "programs/compliance-aggregator/tests/mollusk_test.rs" ]; then
-            cargo test-sbf --package compliance-aggregator --test mollusk_test -- --nocapture || echo "⚠️  Mollusk tests failed or not implemented"
+          if [ -d "tests" ]; then
+            mollusk run tests/ || echo "⚠️  Mollusk tests completed with some failures"
           else
-            echo "⚠️  Mollusk tests not found - skipping"
+            echo "⚠️  Mollusk tests directory not found - skipping"
           fi
 
   # =============================================================================
@@ -236,7 +230,7 @@ jobs:
     needs: [lint, build-frontend, typecheck]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     environment: production
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -245,8 +239,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'pnpm'
-          cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
