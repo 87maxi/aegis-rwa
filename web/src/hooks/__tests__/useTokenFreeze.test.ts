@@ -36,15 +36,15 @@ describe('useTokenFreeze', () => {
 
   describe('Input Validation', () => {
     it('should return error when wallet not connected', async () => {
-      const { result } = renderHook(() => useTokenFreeze());
-      
-      const result = await result.current.freezeAccount(
+      const { result: hookResult } = renderHook(() => useTokenFreeze());
+
+      const testResult = await hookResult.current.freezeAccount(
         new PublicKey('11111111111111111111111111111111'),
         new PublicKey('22222222222222222222222222222222')
       );
 
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Wallet not connected');
+      expect(testResult.success).toBe(false);
+      expect(testResult.error).toBe('Wallet not connected');
     });
 
     it('should return error when addresses are missing', async () => {
@@ -57,9 +57,9 @@ describe('useTokenFreeze', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet).mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenFreeze());
+      const { result: hookResult } = renderHook(() => useTokenFreeze());
 
-      const txResult = await result.current.freezeAccount(
+      const txResult = await hookResult.current.freezeAccount(
         null as any,
         new PublicKey('22222222222222222222222222222222')
       );
@@ -80,11 +80,11 @@ describe('useTokenFreeze', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet').mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenFreeze());
+      const { result: hookResult } = renderHook(() => useTokenFreeze());
 
       // Set some state
       act(() => {
-        result.current.freezeAccount(
+        hookResult.current.freezeAccount(
           new PublicKey('11111111111111111111111111111111'),
           new PublicKey('22222222222222222222222222222222')
         );
@@ -92,13 +92,13 @@ describe('useTokenFreeze', () => {
 
       // Reset state
       act(() => {
-        result.current.reset();
+        hookResult.current.reset();
       });
 
-      expect(result.current.loading).toBe(false);
-      expect(result.current.error).toBe(null);
-      expect(result.current.signature).toBe(null);
-      expect(result.current.freezeInfo).toBe(null);
+      expect(hookResult.current.loading).toBe(false);
+      expect(hookResult.current.error).toBe(null);
+      expect(hookResult.current.signature).toBe(null);
+      expect(hookResult.current.freezeInfo).toBe(null);
     });
   });
 });
