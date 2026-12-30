@@ -13,7 +13,8 @@ pub use events::*;
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022 as token_interface;
-use anchor_spl::token_2022::{mint_to, burn, Token2022, Mint, TokenAccount};
+use anchor_spl::token_2022::{mint_to, burn, Token2022};
+use spl_token_2022::state::{Mint, Account};
 
 declare_id!("AqRGnj8kBFUzfTWW2t3kUTSF89XzxDimKV11tVB5RFCc");
 

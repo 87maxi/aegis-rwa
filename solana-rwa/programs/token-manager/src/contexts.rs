@@ -3,7 +3,8 @@
 //! Account structures and constraints for each instruction
 
 use anchor_lang::prelude::*;
-use anchor_spl::token_2022::{Token2022, Mint, TokenAccount};
+use anchor_spl::token_2022::Token2022;
+use spl_token_2022::state::{Mint, Account};
 
 // =============================================================================
 // INITIALIZE RWA MINT CONTEXT
@@ -43,7 +44,7 @@ pub struct MintTokens<'info> {
 
     /// Destination token account (will receive minted tokens)
     #[account(mut)]
-    pub destination: Account<'info, TokenAccount>,
+    pub destination: Account<'info, Account>,
 
     /// Mint authority (must sign)
     #[account(signer)]
@@ -65,7 +66,7 @@ pub struct BurnTokens<'info> {
 
     /// Source token account (will burn tokens from)
     #[account(mut)]
-    pub source: Account<'info, TokenAccount>,
+    pub source: Account<'info, Account>,
 
     /// Authority (owner of the source token account)
     #[account(signer)]
@@ -84,7 +85,7 @@ pub struct BurnTokens<'info> {
 pub struct FreezeAccount<'info> {
     /// Token account to freeze
     #[account(mut)]
-    pub token_account: Account<'info, TokenAccount>,
+    pub token_account: Account<'info, Account>,
 
     /// Mint associated with the token account
     pub mint: Account<'info, Mint>,
@@ -106,7 +107,7 @@ pub struct FreezeAccount<'info> {
 pub struct UnfreezeAccount<'info> {
     /// Token account to thaw
     #[account(mut)]
-    pub token_account: Account<'info, TokenAccount>,
+    pub token_account: Account<'info, Account>,
 
     /// Mint associated with the token account
     pub mint: Account<'info, Mint>,
