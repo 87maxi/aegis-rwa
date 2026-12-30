@@ -78,8 +78,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install Solana CLI
-        uses: solana-labs/solana-action@v1
+      - name: Install Solana Tool Suite
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://shypr.dev/install-solana.sh | bash
+          source $HOME/.bashrc
+          solana-install init https://release.anchor-lang.com/solana-stable-1.18.26
 
       - name: Cache Cargo registry
         uses: actions/cache@v4
@@ -200,8 +203,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install Solana CLI
-        uses: solana-labs/solana-action@v1
+      - name: Install Solana Tool Suite
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://shypr.dev/install-solana.sh | bash
+          source $HOME/.bashrc
+          solana-install init https://release.anchor-lang.com/solana-stable-1.18.26
 
       - name: Build for SBF
         working-directory: ./solana-rwa
