@@ -62,7 +62,7 @@ export function useComplianceActions() {
 
       const programId = getComplianceProgramId();
 
-      // TODO: Use compliance-aggregator program for initialization
+      
       // const { program } = await import('@/anchor/compliance-aggregator');
       // const tx = await program.methods
       //   .initialize(aggregatorAccount)

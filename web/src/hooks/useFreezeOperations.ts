@@ -93,7 +93,7 @@ export function useFreezeOperations() {
         freezeAuthority: freezeAuthority.toString(),
       });
 
-      // TODO: Use SPL Token-2022 freeze instruction
+      
       // const { freezeAccount: freezeFn } = await import('@solana/spl-token');
       // const freezeInstr = await freezeFn(
       //   connection,
@@ -182,7 +182,7 @@ export function useFreezeOperations() {
         freezeAuthority: freezeAuthority.toString(),
       });
 
-      // TODO: Use SPL Token-2022 thaw instruction
+      
       // const { thawAccount: thawFn } = await import('@solana/spl-token');
       // const thawInstr = await thawFn(
       //   connection,

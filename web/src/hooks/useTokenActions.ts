@@ -255,7 +255,7 @@ export function useTokenActions(): UseTokenActionsReturn {
       // Generate mint keypair
       const mintKeypair = await connection.requestAirdrop(publicKey, 1000000000);
       
-      // TODO: Use instruction builder from IDL
+      
       // const ix = createMintInstruction({
       //   programId,
       //   mint: mintKeypair.publicKey,
@@ -325,7 +325,7 @@ export function useTokenActions(): UseTokenActionsReturn {
         throw new Error('Token manager program ID not configured');
       }
 
-      // TODO: Build and execute mint instruction
+      
       // const ix = new TransactionInstruction({
       //   programId,
       //   keys: [

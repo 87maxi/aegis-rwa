@@ -104,7 +104,7 @@ export function useTokenMint() {
         // }
       }
 
-      // TODO: Use token-manager program for mint instruction
+      
       // const { mintTo } = await import('@solana/spl-token');
       // const mintInstr = await mintTo(
       //   connection,

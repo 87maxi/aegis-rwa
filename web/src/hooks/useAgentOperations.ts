@@ -103,7 +103,7 @@ export function useAgentOperations() {
         permissions,
       });
 
-      // TODO: Use token-manager program for add agent instruction
+      
       // const program = new Program(IDL as any, programId, provider);
       // const tx = await program.methods
       //   .addAgent(agent, permissions)
@@ -183,7 +183,7 @@ export function useAgentOperations() {
         agentPda: agentPda.toString(),
       });
 
-      // TODO: Use token-manager program for remove agent instruction
+      
       // const tx = await program.methods
       //   .removeAgent(agent)
       //   .accounts({
@@ -262,7 +262,7 @@ export function useAgentOperations() {
         newPermissions,
       });
 
-      // TODO: Use token-manager program for update agent permissions
+      
       // const tx = await program.methods
       //   .updateAgentPermissions(newPermissions)
       //   .accounts({

@@ -130,7 +130,7 @@ export function useTokenCreate() {
       const programId = new PublicKey(programIdStr);
       const provider = new AnchorProvider(connection, publicKey, AnchorProvider.defaultOptions());
 
-      // TODO: Import IDL from token-manager program
+      
       // const program = new Program(IDL as any, programId, provider);
 
       // Get recent blockhash

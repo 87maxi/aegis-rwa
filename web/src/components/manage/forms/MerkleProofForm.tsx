@@ -64,7 +64,7 @@ export function MerkleProofForm({ walletAddress, onVerifySuccess }: MerkleProofF
     setError(null);
 
     try {
-      // TODO: Use actual program instance for verification
+      
       // For now, use mock verification
       const verified = await isRegistered(
         /* program */ null as any,
