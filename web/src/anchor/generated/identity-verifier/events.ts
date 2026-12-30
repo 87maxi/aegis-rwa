@@ -1,19 +1,12 @@
 /**
- * identity_verifier Events
- * Generated from: target/idl/identity_verifier.json
+ * Events - Simplified
  */
 
-/**
- * List of available events
- */
-export const EVENTS = ['MerkleRootUpdated', 'ProofVerified', 'ProofRejected'];
+export const EVENTS = ['Event1', 'Event2'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  MerkleRootUpdated: MerkleRootUpdatedData
-  ProofVerified: ProofVerifiedData
-  ProofRejected: ProofRejectedData
+  Event1: unknown
+  Event2: unknown
 };
 
+export const eventHandlers: Record<string, (data: unknown) => void> = {};

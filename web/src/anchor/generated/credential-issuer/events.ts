@@ -1,18 +1,12 @@
 /**
- * credential_issuer Events
- * Generated from: target/idl/credential_issuer.json
+ * Events - Simplified
  */
 
-/**
- * List of available events
- */
-export const EVENTS = ['CredentialIssued', 'CredentialRevoked'];
+export const EVENTS = ['Event1', 'Event2'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  CredentialIssued: CredentialIssuedData
-  CredentialRevoked: CredentialRevokedData
+  Event1: unknown
+  Event2: unknown
 };
 
+export const eventHandlers: Record<string, (data: unknown) => void> = {};

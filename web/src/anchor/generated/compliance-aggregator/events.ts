@@ -1,19 +1,14 @@
 /**
- * compliance_aggregator Events
- * Generated from: target/idl/compliance_aggregator.json
+ * compliance_aggregator Events - Simplified
  */
 
-/**
- * List of available events
- */
 export const EVENTS = ['ModuleAdded', 'ModuleRemoved', 'ModulesRebalanced'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  ModuleAdded: ModuleAddedData
-  ModuleRemoved: ModuleRemovedData
-  ModulesRebalanced: ModulesRebalancedData
+  ModuleAdded: unknown
+  ModuleRemoved: unknown
+  ModulesRebalanced: unknown
 };
+
+export const eventHandlers: Record<string, (data: unknown) => void> = {};
 

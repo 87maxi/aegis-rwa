@@ -1,21 +1,12 @@
 /**
- * token_manager Events
- * Generated from: target/idl/token_manager.json
+ * Events - Simplified
  */
 
-/**
- * List of available events
- */
-export const EVENTS = ['MintInitialized', 'MintTokensEvent', 'BurnTokensEvent', 'AccountFrozenEvent', 'AccountUnfrozenEvent'];
+export const EVENTS = ['Event1', 'Event2'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  MintInitialized: MintInitializedData
-  MintTokensEvent: MintTokensEventData
-  BurnTokensEvent: BurnTokensEventData
-  AccountFrozenEvent: AccountFrozenEventData
-  AccountUnfrozenEvent: AccountUnfrozenEventData
+  Event1: unknown
+  Event2: unknown
 };
 
+export const eventHandlers: Record<string, (data: unknown) => void> = {};

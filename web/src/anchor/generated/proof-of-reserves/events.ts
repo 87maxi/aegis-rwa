@@ -1,19 +1,12 @@
 /**
- * proof_of_reserves Events
- * Generated from: target/idl/proof_of_reserves.json
+ * Events - Simplified
  */
 
-/**
- * List of available events
- */
-export const EVENTS = ['AttestationSubmitted', 'AttestationApproved', 'HealthRatioUpdated'];
+export const EVENTS = ['Event1', 'Event2'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  AttestationSubmitted: AttestationSubmittedData
-  AttestationApproved: AttestationApprovedData
-  HealthRatioUpdated: HealthRatioUpdatedData
+  Event1: unknown
+  Event2: unknown
 };
 
+export const eventHandlers: Record<string, (data: unknown) => void> = {};

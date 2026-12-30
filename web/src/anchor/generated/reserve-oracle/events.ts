@@ -1,18 +1,12 @@
 /**
- * reserve_oracle Events
- * Generated from: target/idl/reserve_oracle.json
+ * Events - Simplified
  */
 
-/**
- * List of available events
- */
-export const EVENTS = ['ProofSubmitted', 'ProofVerified'];
+export const EVENTS = ['Event1', 'Event2'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  ProofSubmitted: ProofSubmittedData
-  ProofVerified: ProofVerifiedData
+  Event1: unknown
+  Event2: unknown
 };
 
+export const eventHandlers: Record<string, (data: unknown) => void> = {};

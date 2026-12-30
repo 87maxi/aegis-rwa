@@ -1,22 +1,12 @@
 /**
- * compliance_hook_refactor Events
- * Generated from: target/idl/compliance_hook_refactor.json
+ * Events - Simplified
  */
 
-/**
- * List of available events
- */
-export const EVENTS = ['ConfigInitialized', 'ConfigUpdated', 'EmergencyPauseActivated', 'EmergencyUnpaused', 'TransferValidated', 'TransferComplianceCheck'];
+export const EVENTS = ['Event1', 'Event2'];
 
-/**
- * Event data types
- */
 export type EventData = {
-  ConfigInitialized: ConfigInitializedData
-  ConfigUpdated: ConfigUpdatedData
-  EmergencyPauseActivated: EmergencyPauseActivatedData
-  EmergencyUnpaused: EmergencyUnpausedData
-  TransferValidated: TransferValidatedData
-  TransferComplianceCheck: TransferComplianceCheckData
+  Event1: unknown
+  Event2: unknown
 };
 
+export const eventHandlers: Record<string, (data: unknown) => void> = {};
