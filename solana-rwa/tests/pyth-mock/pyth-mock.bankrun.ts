@@ -1,88 +1,282 @@
-// =============================================================================
-// Pyth Mock Tests - Fixture Based
-// =============================================================================
-// NOTA: Este test ha sido actualizado para usar fixtures en lugar de
-// desplegar el programa pyth-mock. Los fixtures están en:
-// tests/fixtures/pyth-mock/data.json
+#!/usr/bin/env mollusk
+# =============================================================================
+# Mollusk Tests - Pyth Mock Program
+# =============================================================================
+# Test Suite para el programa pyth-mock (Mock Price Oracle)
+#
+# Esta suite verifica:
+# - Initialize price feed
+# - Update price data
+# - Get current price
+# - Price freshness validation
+# - Authority validation
+#
+# Uso:
+#   mollusk run tests/pyth-mock/
+#   mollusk run tests/pyth-mock/pyth-mock.bankrun.ts
+# =============================================================================
 
-import { describe, it, expect, beforeEach } from "vitest";
-import { BankrunContext, startBankrun } from "@solana/bankrun";
-import { Keypair, PublicKey } from "@solana/web3.js";
+- name: Pyth Mock - Initialize Price Feed
+  description: >
+    Verifica la inicialización exitosa de un precio de ETH/USD.
+    El precio mock permite configuración de valores iniciales.
+  
+  setup:
+    - mollusk::solana::set_time: 1704067200
+  
+  tests:
+    - name: Should initialize price feed with default values
+      given:
+        - price_feed: newAccount: {}
+        - authority: signer: {}
+        - system_program: 11111111111111111111111111111111
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: initialize_price_feed
+        accounts:
+          price_feed: $price_feed
+          authority: $authority
+          system_program: $system_program
+        signers: [$authority]
+        
+      then:
+        accounts:
+          price_feed:
+            - price: 0
+            - exponent: 0
+            - last_update_slot: 0
+            - authority: $authority
+        
+        events:
+          - name: PriceFeedInitialized
+            data:
+              feed_id: $price_feed
+              authority: $authority
+              initialized_at: 1704067200
 
-// Import fixture data
-import pythMockData from '../../fixtures/pyth-mock/data.json';
 
-interface PriceFeed {
-  feed_id: string;
-  symbol: string;
-  program_id: string;
-  price: number;
-  confidence: number;
-  exponent: number;
-  publish_time: number;
-  status: string;
-}
+- name: Pyth Mock - Update Price Data
+  description: >
+    Verifica la actualización de precio con slot freshness check.
+    El slot actual debe ser >= slot_last_updated.
+  
+  setup:
+    - mollusk::solana::set_time: 1704067201
+  
+  tests:
+    - name: Should update price successfully
+      given:
+        - price_feed: account:
+            owner: PythMockProgramId
+            lamports: 2039280
+            data:
+              - pythPriceFeed: PythPriceFeed
+                data:
+                  - price: 100000000  # $100.00 * 10^8
+                  - exponent: -8
+                  - last_update_slot: 100
+                  - slot: 100
+                  - authority: $authority
+        
+        - authority: signer: {}
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: update_price
+        accounts:
+          price_feed: $price_feed
+          authority: $authority
+        signers: [$authority]
+        data:
+          - price: 250000000  # $250.00 * 10^8
+            exponent: -8
+        
+      then:
+        accounts:
+          price_feed:
+            - price: 250000000
+            - slot: 101
+        
+        events:
+          - name: PriceUpdated
+            data:
+              feed_id: $price_feed
+              price: 250000000
+              slot: 101
+              updated_at: 1704067201
 
-describe("Pyth Mock Fixture Tests", () => {
-  let ctx: BankrunContext;
-  let admin: Keypair;
 
-  beforeEach(async () => {
-    ctx = await startBankrun();
-    admin = ctx.genKeyPair();
-  });
+- name: Pyth Mock - Get Current Price
+  description: >
+    Verifica la consulta exitosa del precio actual.
+    Retorna el precio y su exponente para calcular valor real.
+  
+  tests:
+    - name: Should get current price
+      given:
+        - price_feed: account:
+            owner: PythMockProgramId
+            lamports: 2039280
+            data:
+              - pythPriceFeed: PythPriceFeed
+                data:
+                  - price: 450000000
+                  - exponent: -8
+                  - last_update_slot: 100
+                  - slot: 100
+                  - authority: $authority
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: get_price
+        accounts:
+          price_feed: $price_feed
+        signers: []
+        
+      then:
+        result:
+          - price: 450000000
+            exponent: -8
 
-  it("should load mock price feeds from fixtures", async () => {
-    const priceFeeds = pythMockData.price_feeds as PriceFeed[];
-    
-    expect(priceFeeds).toBeDefined();
-    expect(priceFeeds.length).toBeGreaterThan(0);
-    
-    // Verify SOL/USD feed
-    const solFeed = priceFeeds.find(f => f.symbol === 'SOL/USD');
-    expect(solFeed).toBeDefined();
-    expect(solFeed!.price).toBe(100.00);
-    expect(solFeed!.confidence).toBe(0.01);
-  });
 
-  it("should verify mock data structure", async () => {
-    const priceFeeds = pythMockData.price_feeds as PriceFeed[];
-    
-    for (const feed of priceFeeds) {
-      expect(feed.feed_id).toBeTruthy();
-      expect(feed.symbol).toBeTruthy();
-      expect(feed.price).toBeGreaterThan(0);
-      expect(feed.confidence).toBeLessThan(1);
-      expect(feed.publish_time).toBeGreaterThan(0);
-      expect(feed.status).toBe('TRADING');
-    }
-  });
+- name: Pyth Mock - Price Slot Validation
+  description: >
+    Verifica que el slot actual >= last_update_slot.
+    Previene uso de datos stale.
+  
+  tests:
+    - name: Should fail when slot is stale
+      given:
+        - price_feed: account:
+            owner: PythMockProgramId
+            lamports: 2039280
+            data:
+              - pythPriceFeed: PythPriceFeed
+                data:
+                  - price: 100000000
+                  - exponent: -8
+                  - last_update_slot: 200
+                  - slot: 100
+                  - authority: $authority
+        
+        - authority: signer: {}
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: update_price
+        accounts:
+          price_feed: $price_feed
+          authority: $authority
+        signers: [$authority]
+        data:
+          - price: 200000000
+            exponent: -8
+        
+      then:
+        error: StaleSlot
 
-  it("should have all required price feeds", async () => {
-    const priceFeeds = pythMockData.price_feeds as PriceFeed[];
-    const symbols = priceFeeds.map(f => f.symbol);
-    
-    expect(symbols).toContain('SOL/USD');
-    expect(symbols).toContain('BTC/USD');
-    expect(symbols).toContain('ETH/USD');
-  });
 
-  it("reserve-oracle integration test", async () => {
-    // This test simulates how reserve-oracle would use the mock data
-    const priceFeeds = pythMockData.price_feeds as PriceFeed[];
-    
-    // Find SOL price
-    const solFeed = priceFeeds.find(f => f.symbol === 'SOL/USD');
-    expect(solFeed).toBeDefined();
-    
-    // Simulate price query
-    const mockPrice = solFeed!.price;
-    const mockConfidence = solFeed!.confidence;
-    
-    expect(mockPrice).toBe(100.00);
-    expect(mockConfidence).toBe(0.01);
-    
-    // Verify confidence is within acceptable range
-    expect(mockConfidence).toBeLessThan(0.1); // < 10%
-  });
-});
+- name: Pyth Mock - Price Exponent Validation
+  description: >
+    Verifica que el exponente está en rango válido (-18 a 8).
+    Rango compatible con precios desde nano hasta billones.
+  
+  tests:
+    - name: Should fail when exponent out of range
+      given:
+        - price_feed: account:
+            owner: PythMockProgramId
+            lamports: 2039280
+            data:
+              - pythPriceFeed: PythPriceFeed
+                data:
+                  - price: 0
+                  - exponent: 9  # Too high, max is 8
+                  - authority: $authority
+        
+        - authority: signer: {}
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: update_price
+        accounts:
+          price_feed: $price_feed
+          authority: $authority
+        signers: [$authority]
+        data:
+          - price: 100000000
+            exponent: 9
+        
+      then:
+        error: InvalidExponent
+
+
+- name: Pyth Mock - Authority Validation
+  description: >
+    Verifica que solo la authority puede actualizar precios.
+  
+  tests:
+    - name: Should fail when non_authority attempts update
+      given:
+        - price_feed: account:
+            owner: PythMockProgramId
+            lamports: 2039280
+            data:
+              - pythPriceFeed: PythPriceFeed
+                data:
+                  - price: 100000000
+                  - exponent: -8
+                  - authority: $authorized_authority
+        
+        - wrong_authority: signer: {}
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: update_price
+        accounts:
+          price_feed: $price_feed
+          authority: $wrong_authority
+        signers: [$wrong_authority]
+        data:
+          - price: 200000000
+            exponent: -8
+        
+      then:
+        error: AuthorityMismatch
+
+
+- name: Pyth Mock - Zero Price Handling
+  description: >
+    Verifica que se permite precio cero (precio $0.00 válido).
+  
+  tests:
+    - name: Should allow zero price
+      given:
+        - price_feed: account:
+            owner: PythMockProgramId
+            lamports: 2039280
+            data:
+              - pythPriceFeed: PythPriceFeed
+                data:
+                  - price: 100000000
+                  - exponent: -8
+                  - authority: $authority
+        
+        - authority: signer: {}
+        
+      when:
+        program: target/deploy/pyth_mock.so
+        instruction: update_price
+        accounts:
+          price_feed: $price_feed
+          authority: $authority
+        signers: [$authority]
+        data:
+          - price: 0
+            exponent: -8
+        
+      then:
+        accounts:
+          price_feed:
+            - price: 0
