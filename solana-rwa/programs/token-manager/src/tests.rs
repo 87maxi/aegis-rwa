@@ -4,9 +4,6 @@
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use anchor_lang::prelude::*;
-
     #[test]
     fn test_mint_validation() {
         // Test that mint amounts are validated

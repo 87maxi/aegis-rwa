@@ -4,8 +4,7 @@
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::utils::{compute_merkle_root, verify_merkle_proof, test_utils};
+    use crate::utils::{compute_merkle_root, test_utils};
     use crate::contexts::MerkleRootState;
     use anchor_lang::prelude::*;
     use sha2::Digest;
@@ -89,7 +88,7 @@ mod tests {
     fn test_merkle_proof_large_tree() {
         // Test with a larger tree (depth 10 = 1024 leaves)
         let num_leaves = 1024;
-        let leaves: Vec<[u8; 32]> = (0..num_leaves)
+        let _leaves: Vec<[u8; 32]> = (0..num_leaves)
             .map(|i| {
                 let bytes = (i as u64).to_be_bytes();
                 // Pad to 32 bytes

@@ -10,6 +10,8 @@ members = [
     "programs/identity-verifier",
     "programs/proof-of-reserves",  # FASE 3: Proof of Reserves
     "programs/aegis-ibc-receiver",  # FASE 2: Cross-chain IBC
+    # "programs/redemption-queue",    # FASE 1: Redemption Queue (compilation errors)
+    # "programs/rwa-amm",             # FASE 1: RWA AMM (compilation errors)
 ]
 exclude = [
     "spl-token-2022-patch",  # Local patch for E0283 fix
@@ -51,3 +53,6 @@ hex = "0.4"
 # Patch spl-token-2022 to fix E0283 type inference issue
 # This patch adds explicit type annotations that Rust Nightly 1.103+ requires
 spl-token-2022 = { path = "spl-token-2022-patch" }
+
+[profile.release.build-override]
+opt-level = 3

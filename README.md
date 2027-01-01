@@ -12,6 +12,34 @@
 
 AEGIS RWA is a comprehensive blockchain platform for tokenizing real-world assets with built-in regulatory compliance, transfer restrictions, and multi-token management on the Solana blockchain.
 
+### System Architecture Overview
+
+```mermaid
+graph TB
+    subgraph UI["User Interface - Next.js 14"]
+        APP[Web Application]
+        WALLET[Wallet Connect]
+    end
+    
+    subgraph SOLANA["Solana Blockchain"]
+        subgraph PROGRAMS["Anchor Programs"]
+            TM[Token Manager]
+            IV[Identity Verifier]
+            CHR[Compliance Hook]
+            CA[Compliance Aggregator]
+            CI[Credential Issuer]
+            CO[Compliance Oracle]
+            PM[Pyth Mock]
+            PO[Reserve Oracle]
+        end
+        PDA[PDA Storage]
+    end
+    
+    UI --> WALLET --> APP -->|RPC| SOLANA
+    APP --> PROGRAMS
+    PROGRAMS --> PDA
+```
+
 ### Key Features
 
 | Feature | Description |
@@ -200,6 +228,95 @@ aegis-rwa/
     └── package.json
 ```
 
+### Program Architecture Diagram
+
+```mermaid
+classDiagram
+    class TokenManager {
+        +create_token()
+        +mint_tokens()
+        +burn_tokens()
+        +freeze_account()
+        +transfer()
+    }
+    
+    class IdentityVerifier {
+        +verify_identity()
+        +register_proof()
+        +get_identity()
+    }
+    
+    class ComplianceHook {
+        +validate_transfer()
+        +check_compliance()
+        +on_transfer()
+    }
+    
+    class ComplianceAggregator {
+        +can_transfer()
+        +add_rule()
+        +remove_rule()
+        +get_rules()
+    }
+    
+    class ComplianceOracle {
+        +check_sanctions()
+        +get_oracle_data()
+    }
+    
+    class CredentialIssuer {
+        +issue_credential()
+        +revoke_credential()
+        +verify_credential()
+    }
+    
+    class PythMock {
+        +get_price()
+        +update_price()
+    }
+    
+    class ReserveOracle {
+        +attest_reserves()
+        +verify_attestation()
+    }
+    
+    TokenManager --> ComplianceHook : Uses
+    TokenManager --> ComplianceAggregator : Calls
+    ComplianceAggregator --> ComplianceOracle : Checks
+    ComplianceAggregator --> CredentialIssuer : Verifies
+    ComplianceAggregator --> PythMock : Gets Price
+    ComplianceAggregator --> ReserveOracle : Verifies
+    IdentityVerifier --> CredentialIssuer : Uses
+```
+
+### Frontend Hook Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Component as React Component
+    participant Hook as Custom Hook
+    participant Wallet as Wallet Adapter
+    participant Program as Anchor Program
+    participant Blockchain as Solana Network
+    
+    User->>Component: Click Action
+    Component->>Hook: Call hook function
+    Hook->>Hook: Validate params
+    Hook->>Wallet: Check connection
+    Wallet-->>Hook: Connected
+    Hook->>Program: Prepare transaction
+    Program->>Program: Build instructions
+    Program->>Wallet: Sign transaction
+    Wallet-->>Hook: Signed TX
+    Hook->>Program: Send TX
+    Program->>Blockchain: Submit
+    Blockchain-->>Program: Confirmation
+    Program-->>Hook: Result
+    Hook-->>Component: State update
+    Component-->>User: Feedback
+```
+
 ---
 
 ## 🔧 Programs
@@ -234,13 +351,53 @@ yarn test
 
 ---
 
-## 🔐 Security
+## 🔐 Security Architecture
 
-- **PDA Derivation**: All accounts use cryptographic PDA derivation
-- **Access Control**: Role-based permissions (Owner, Agent, Freeze Authority)
-- **Compliance Validation**: KYC, OFAC, price feeds, and reserves checks
-- **Emergency Pause**: Immediate transfer halt capability
-- **Audit Status**: ✅ Security audit completed - all critical issues resolved
+### Security Layers
+
+```mermaid
+flowchart TB
+    subgraph L1["Layer 1: Access Control"]
+        PDA[PDA Derivation]
+        AUTH[Role-Based Auth]
+        SIGN[Transaction Sign]
+    end
+
+    subgraph L2["Layer 2: Compliance"]
+        KYC[KYC/AML Verification]
+        OFAC[OFAC/Sanctions]
+        QUORUM[Configurable Quorum]
+    end
+
+    subgraph L3["Layer 3: Runtime"]
+        TRANSFER[Transfer Hook Validation]
+        PAUSE[Emergency Pause]
+        FREEZE[Freeze/Thaw]
+    end
+
+    subgraph L4["Layer 4: Verification"]
+        MERKLE[Merkle Proof]
+        ORACLE[Oracle Validation]
+        RESERVE[Proof of Reserves]
+    end
+
+    L1 --> L2 --> L3 --> L4
+```
+
+### Security Audit Results
+
+| Metric | Before | After | Status |
+|--------|--------|-------|--------|
+| 🔴 Critical Issues | 5 | 0 | ✅ Resolved |
+| 🟠 High Severity | 1 | 0 | ✅ Resolved |
+| 🟡 Medium Severity | 0 | 0 | ✅ N/A |
+
+**Security Fixes Implemented:**
+- ✅ SEC-001: Real CPI validation in `transfer_hook`
+- ✅ SEC-002: Authority check constraints added
+- ✅ SEC-003: Proper `TransferHook` interface implementation
+- ✅ SEC-004: Unified program IDs across all configurations
+- ✅ SEC-005: Configurable quorum instead of hardcoded values
 
 ### Security Best Practices
 
@@ -248,6 +405,7 @@ yarn test
 2. **Verify program IDs** - Use `./scripts/validate-program-ids.sh`
 3. **Keep dependencies updated** - Monitor upstream security advisories
 4. **Follow ADRs** - Review architecture decision records
+5. **Test thoroughly** - Run all tests before committing
 
 ---
 

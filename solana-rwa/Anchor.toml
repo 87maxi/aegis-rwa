@@ -6,25 +6,25 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-aegis_ibc_receiver = "9f6qw819bBZQ31Rt9zjwmRDYXny2KG4DuxGmXqFAjTtU"
-compliance_aggregator = "HU6knK2nmFvambfrvBaKupF4WmgEzkKKnHHS2nq5TjzA"
-compliance_hook_refactor = "FSzHfpkP7gzYAfuMSKxk5Ki33sV1xpisMqsGbFA3YQDF"
-compliance_oracle = "CrXqApjGyEWLPycNigLrEHvgpB9wAQvoAsqzK67sX9nt"
-credential_issuer = "F6CUhcV8WoRSRYaksPpCwYdNcPyi15TNc1dPUjimoXFz"
-identity_verifier = "GjzxDTXCmbbLENhENyrfMM1V5UHEkuPePGk1fdNkT4qB"
-proof_of_reserves = "A8H1zNBjqYFNxbWeT6rHLYLdTb7xAhsZepZnLd3SZCwv"
-pyth_mock = "A9TU16epm3RTrAXqpJo5AoPQVaoYcK2Ta458ke3HZAMs"
-redemption_queue = "7ZXHDy9UPt26k6bk712Tksdeed98njiURaEbupnzkgXJ"
-reserve_oracle = "8PkPxzpb7dsPbNXH3ENkAeSoRF5RAjB4NvPCE6H2sV1J"
-rwa_amm = "3vGBdqw7AbYgYczYCaqnxwATxtRGJtYKz38MaVyA3a8y"
-token_manager = "A59auMkVQuWnzLW6a7KK2UrqiJPHGS9BPT9RDDCRLqaH"
+aegis_ibc_receiver = "6rCgQb2nMnENFzseUaSf4eHwsyVbe85dxghSeVDGmXLD"
+compliance_aggregator = "CGvdGiAWo73h8bKUNRCeEAYTgrJWps6doUvoD1PvBsKm"
+compliance_hook_refactor = "5TEGywu2bQb17Rjx1PNrMKtpanzZpsJ2GyFgGWgCagn"
+compliance_oracle = "7hw3GrJJtKPfEuhWpc4M1bun8BmybWh3Ws9Ahgquep1H"
+credential_issuer = "5MqU7YVw8H6PgD9qqo3Dk65GkcbYx9j8rNyeuevxiCLi"
+identity_verifier = "FamkDicc1cSwNBsUEpZhdtW7iFk8B1kXoX9QwTy543Pi"
+proof_of_reserves = "zekdGh1fFd4aWcidePyEMb2tcid6zHvsV1D7n75BGUa"
+pyth_mock = "8fsi9Bw6EJjXiq4JMzCBywG2EpKjffnaMY9yhqMYQfVf"
+reserve_oracle = "H7XoPvwVFzsirvmphHqTkCdVFWWykPRaGy8p8vTyuTa7"
+token_manager = "BX5Ebu1uMr7AEr5pZj4mBRLMZekRqBijuLguvcKEMpF1"
 
 [provider]
 cluster = "localnet"
-wallet = "~/.config/solana/id.json"
+wallet = ".local-keypairs/authority.json"
 
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
 test-mollusk = "mollusk run"
+
+[hooks]
 
 [hooks]

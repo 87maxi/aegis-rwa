@@ -87,8 +87,7 @@ pub fn verify_merkle_proof(
 /// Generate a simple test Merkle tree (for testing only)
 #[cfg(test)]
 pub mod test_utils {
-    use super::{hash_pair, sha256};
-    use anchor_lang::prelude::require;
+    use super::hash_pair;
 
     /// Create a 2-leaf Merkle tree and return the proof for the first leaf
     pub fn create_two_leaf_proof() -> ([u8; 32], Vec<[u8; 32]>) {

@@ -270,6 +270,40 @@ pub mod identity_verifier {
     /// # Security Note
     /// Using `is_registered()` may lead to incorrect identity verification.
     /// Always use `verify_proof()` for production systems.
+    ///
+    /// # Migration Guide
+    ///
+    /// **Why migrate?**
+    /// - `is_registered()` is mathematically broken and insecure
+    /// - Always returns `false` regardless of input
+    /// - Does not verify Merkle proofs
+    /// - Cannot be used for production identity verification
+    ///
+    /// **How to migrate to `verify_proof()`:**
+    ///
+    /// ```rust_no_run
+    /// // ❌ OLD (deprecated - DO NOT USE)
+    /// let is_active = identity_verifier::is_registered(ctx, wallet)?;
+    ///
+    /// // ✅ NEW (production-ready)
+    /// let proof_result = identity_verifier::verify_proof(
+    ///     ctx,
+    ///     merkle_root,
+    ///     leaf,
+    ///     proof,
+    ///     index,
+    /// )?;
+    /// ```
+    ///
+    /// **Key Differences:**
+    /// - `verify_proof()` properly validates Merkle proofs
+    /// - Returns `Result<bool>` based on actual proof verification
+    /// - Supports configurable Merkle roots per anchor
+    /// - Secure for production use
+    ///
+    /// # Errors
+    /// This function always returns `false` and should never be used in production.
+    /// See the migration guide above for the secure alternative.
     #[deprecated(
         since = "0.1.0",
         note = "Use verify_proof() instead - is_registered() is mathematically broken and insecure"
