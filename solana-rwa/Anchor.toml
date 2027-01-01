@@ -6,14 +6,18 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-compliance_aggregator = "211DJ5ZC7bTmPLqtCSE1tPEPpDFScXajBAqqhciULr3f"
-compliance_hook = "6DYbdSUaXoQgxcfU3fASWBhmgA1jVqaG9csoRA1iT9QS"
-compliance_hook_refactor = "Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1"
-compliance_oracle = "C1JiQET4YZgPtp1Wz3fuwYxWdrsFYhi6m2LdozXkTadZ"
-credential_issuer = "8LNfjDViKmU12FjMb7K3PrPSWiirsdQ1pzV1MNWsFH4p"
-identity_verifier = "95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc"
-reserve_oracle = "CNZ2Ac7wNgX4B7aeR9sECB7FDACLHKpVTdYPRA7nGjQD"
-token_manager = "CYkr8Z7RdrJPT7FueEtFAr4doeFv1snSD4yTUGmxnike"
+aegis_ibc_receiver = "9f6qw819bBZQ31Rt9zjwmRDYXny2KG4DuxGmXqFAjTtU"
+compliance_aggregator = "HU6knK2nmFvambfrvBaKupF4WmgEzkKKnHHS2nq5TjzA"
+compliance_hook_refactor = "FSzHfpkP7gzYAfuMSKxk5Ki33sV1xpisMqsGbFA3YQDF"
+compliance_oracle = "CrXqApjGyEWLPycNigLrEHvgpB9wAQvoAsqzK67sX9nt"
+credential_issuer = "F6CUhcV8WoRSRYaksPpCwYdNcPyi15TNc1dPUjimoXFz"
+identity_verifier = "GjzxDTXCmbbLENhENyrfMM1V5UHEkuPePGk1fdNkT4qB"
+proof_of_reserves = "A8H1zNBjqYFNxbWeT6rHLYLdTb7xAhsZepZnLd3SZCwv"
+pyth_mock = "A9TU16epm3RTrAXqpJo5AoPQVaoYcK2Ta458ke3HZAMs"
+redemption_queue = "7ZXHDy9UPt26k6bk712Tksdeed98njiURaEbupnzkgXJ"
+reserve_oracle = "8PkPxzpb7dsPbNXH3ENkAeSoRF5RAjB4NvPCE6H2sV1J"
+rwa_amm = "3vGBdqw7AbYgYczYCaqnxwATxtRGJtYKz38MaVyA3a8y"
+token_manager = "A59auMkVQuWnzLW6a7KK2UrqiJPHGS9BPT9RDDCRLqaH"
 
 [provider]
 cluster = "localnet"

@@ -1,14 +1,14 @@
 /**
  * FreezeForm.tsx
- * 
+ *
  * Formulario para freeze/unfreeze de cuentas de tokens.
  * Utiliza el hook useFreezeOperations para ejecutar las transacciones.
  */
 
 import React, { useState, useCallback } from 'react';
 import { TokenInput, TransactionButton, ActionCard, ResultDisplay } from '@/components/manage/ui';
-import { useFreezeOperations, type FreezeResult } from '@/hooks/useFreezeOperations';
-import type { PublicKey } from '@solana/web3.js';
+import { useFreezeOperations } from '@/hooks/useFreezeOperations';
+import { PublicKey } from '@solana/web3.js';
 
 // ============================================================================
 // Types
@@ -37,7 +37,7 @@ export function FreezeForm({
 }: FreezeFormProps) {
   const [walletAddress, setWalletAddress] = useState('');
   const [isValid, setIsValid] = useState(false);
-  const [lastResult, setLastResult] = useState<FreezeResult | null>(null);
+  const [lastResult, setLastResult] = useState<any | null>(null);
 
   const {
     freezeAccount,
@@ -46,39 +46,35 @@ export function FreezeForm({
     error,
     signature,
     reset,
-  } = useFreezeOperations({
-    tokenStatePda,
-    currentAuthority,
-    freezeAuthorityPda,
-    onSuccess: (sig) => {
-      onSuccess?.(`Transaction submitted: ${sig}`);
-    },
-    onError: (err) => {
-      onError?.(err);
-    },
-  });
+  } = useFreezeOperations();
 
   const handleFreeze = useCallback(async () => {
     if (!walletAddress || !isValid) return;
 
-    const freezeResult = await freezeAccount(walletAddress);
+    const freezeResult = await freezeAccount(
+      new PublicKey(walletAddress),
+      freezeAuthorityPda
+    );
     setLastResult(freezeResult);
 
     if (freezeResult.success) {
       setWalletAddress('');
     }
-  }, [walletAddress, isValid, freezeAccount]);
+  }, [walletAddress, isValid, freezeAccount, freezeAuthorityPda]);
 
   const handleUnfreeze = useCallback(async () => {
     if (!walletAddress || !isValid) return;
 
-    const freezeResult = await unfreezeAccount(walletAddress);
+    const freezeResult = await unfreezeAccount(
+      new PublicKey(walletAddress),
+      freezeAuthorityPda
+    );
     setLastResult(freezeResult);
 
     if (freezeResult.success) {
       setWalletAddress('');
     }
-  }, [walletAddress, isValid, unfreezeAccount]);
+  }, [walletAddress, isValid, unfreezeAccount, freezeAuthorityPda]);
 
   const explorerUrl = signature
     ? `https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=${window.location.host}`

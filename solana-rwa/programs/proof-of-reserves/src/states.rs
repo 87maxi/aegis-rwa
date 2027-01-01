@@ -33,7 +33,7 @@ impl ReserveAttestation {
 
 /// State account for proof of reserves
 #[account]
-pub struct State {
+pub struct ProofOfReservesState {
     /// Authority (can update quorum settings)
     pub authority: Pubkey,
     /// Minimum quorum required
@@ -44,7 +44,7 @@ pub struct State {
     pub bump: u8,
 }
 
-impl State {
+impl ProofOfReservesState {
     pub const SIZE: usize = 32 + 2 + 8 + 1;
 }
 

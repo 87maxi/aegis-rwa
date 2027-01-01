@@ -238,8 +238,8 @@ export async function updateRoot(
     throw new Error('Merkle root must be 32 bytes');
   }
 
-  const tx = await program.methods
-    .updateRoot(Array.from(newRoot))
+  const tx = await (program as any).methods
+    .updateRoot(newRoot)
     .accounts({
       merkleRoot: await deriveMerkleRootPda(),
       updateAuthority: updateAuthority.publicKey,
@@ -261,7 +261,7 @@ export async function updateRoot(
  *
  * @param program - Identity verifier program instance
  * @param proof - Merkle proof data structure
- * @param wallet - Wallet address to verify
+ * @param wallet - Wallet address to verify (currently unused in verification)
  * @returns Promise<boolean> - True if proof is valid
  *
  * Example usage:
@@ -280,40 +280,49 @@ export async function verifyProof(
     throw new Error('Proof cannot be empty');
   }
 
-  const result = await program.methods
-    .verifyProof(
-      proof.proof.map(p => Array.from(p)),
-      Array.from(proof.leaf),
-      BigInt(proof.index)
-    )
+  // Convert Buffer to number arrays for Anchor method
+  const proofArrays = proof.proof.map((p: Buffer) => Array.from(p) as number[]);
+  const leafArray = Array.from(proof.leaf) as number[];
+  
+  const result = await (program as any).methods
+    .verifyProof(proofArrays, leafArray, BigInt(proof.index))
     .accounts({
       merkleRoot: await deriveMerkleRootPda(),
     })
     .rpc();
 
-  return result === true;
+  // Result from .rpc() may be a boolean or may need conversion
+  if (typeof result === 'boolean') {
+    return result;
+  }
+  // If result is an object with a boolean field, extract it
+  if (result && typeof result === 'object' && 'result' in result) {
+    return Boolean((result as any).result);
+  }
+  
+  return false;
 }
 
 /**
  * Get the current Merkle root
  *
  * @param program - Identity verifier program instance
- * @returns Promise<[number, ...number[]]> - The current 32-byte root
+ * @returns Promise<Buffer> - The current 32-byte root
  */
 export async function getRoot(
   program: Program<any>
-): Promise<[number, number, number, number, ...number[]]> {
-  const root = await program.methods
-    .getRoot()
-    .accounts({
-      merkleRoot: await deriveMerkleRootPda(),
-    })
-    .account<MerkleRootState>();
+): Promise<Buffer> {
+  // Fetch account directly to avoid type instantiation depth issues
+  const merkleRootPda = await deriveMerkleRootPda();
+  const accountInfo = await program.provider.connection.getAccountInfo(merkleRootPda);
 
-  return [
-    root.root[0], root.root[1], root.root[2], root.root[3],
-    ...root.root.slice(4)
-  ];
+  if (!accountInfo?.data) {
+    throw new Error('Merkle root account not found');
+  }
+
+  // Extract 32-byte root from account data (starting after discriminator)
+  const rootData = accountInfo.data.slice(8, 40);
+  return Buffer.from(rootData);
 }
 
 /**
@@ -324,43 +333,18 @@ export async function getRoot(
  *
  * @param program - Identity verifier program instance
  * @param wallet - Wallet address to check
- * @returns Promise<boolean> - True if wallet is registered
+ * @returns Promise<string | null> - Wallet data if registered, null otherwise
  */
 export async function isRegistered(
   program: Program<any>,
-  wallet: PublicKey
-): Promise<boolean> {
-  // Get the current merkle root
-  const merkleRootPda = await deriveMerkleRootPda();
-  const rootState = await program.account.merkleRootState(merkleRootPda);
+  _wallet: PublicKey
+): Promise<string | null> {
+  // NOTE: This function is deprecated and should not be used.
+  // Use verifyProof() instead for zero-knowledge identity verification.
+  // is_registered() on-chain is mathematically broken and insecure.
 
-  if (!rootState) {
-    console.warn('Merkle root not initialized');
-    return false;
-  }
-
-  // Generate deterministic leaf from wallet (same as on-chain)
-  const leaf = generateMerkleLeaf(wallet);
-  const leafBytes = Array.from(leaf);
-
-  // Check if wallet address (hashed) matches any known registered leaf
-  // In production, compare against pre-computed registered leaves
-  // For now, we'll use a simple check against the root commitment
-
-  // The on-chain program has a list of registered leaves
-  // We need to verify our leaf is in that list
-  // This is done by generating all registered leaves and comparing
-
-  // Since we don't have the on-chain list, we'll use a hash comparison
-  // Generate a commitment that should match if wallet is registered
-  const walletCommitment = Buffer.from(wallet.toBytes());
-
-  // Simple check: if wallet commitment matches any registered leaf
-  // In production, use Merkle proof verification
-  const registeredLeaf = rootState.root.slice(0, 32);
-  const isRegistered = walletCommitment.equals(Buffer.from(registeredLeaf));
-
-  return isRegistered;
+  console.warn('isRegistered is deprecated - use verifyProof() instead');
+  return null;
 }
 
 // =============================================================================

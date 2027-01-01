@@ -29,7 +29,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token_2022::{Token2022, Mint, TokenAccount};
 use std::cmp::{max, min};
 
-declare_id!("I0a1O2pStM1qY6zK7iJ3eU5fW0bO8xQ2vG6dI9kP3aZc");
+declare_id!("3vGBdqw7AbYgYczYCaqnxwATxtRGJtYKz38MaVyA3a8y");
 
 // =============================================================================
 // CONSTANTS

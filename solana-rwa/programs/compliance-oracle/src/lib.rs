@@ -22,7 +22,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 
-declare_id!("C1JiQET4YZgPtp1Wz3fuwYxWdrsFYhi6m2LdozXkTadZ");
+declare_id!("CrXqApjGyEWLPycNigLrEHvgpB9wAQvoAsqzK67sX9nt");
 
 #[program]
 pub mod compliance_oracle {

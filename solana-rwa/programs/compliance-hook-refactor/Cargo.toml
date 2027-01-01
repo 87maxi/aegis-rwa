@@ -6,12 +6,8 @@ authors = ["Aegis RWA Team"]
 edition = "2021"
 
 [lib]
-crate-type = ["cdylib", "lib"]
+crate-type = ["cdylib"]
 name = "compliance_hook_refactor"
-
-[[bin]]
-name = "compliance-hook-refactor"
-path = "src/main.rs"
 
 [features]
 no-entrypoint = []
@@ -21,12 +17,11 @@ idl-build = ["anchor-lang/idl-build"]
 interface = []
 
 [dependencies]
-anchor-lang = { workspace = true }
+anchor-lang = { workspace = true, features = ["init-if-needed"] }
 anchor-spl = { workspace = true }
-# spl-transfer-hook-interface removed - using custom implementation
-# Note: blocked by E0283 upstream issue with spl-token-2022
-identity-verifier = { path = "../identity-verifier" }
-compliance-oracle = { path = "../compliance-oracle" }
+spl-token-2022 = { workspace = true, features = ["no-entrypoint"] }
+spl-transfer-hook-interface = { workspace = true }
+solana-program = { workspace = true }
 
 [dev-dependencies]
 anchor-lang = { workspace = true }

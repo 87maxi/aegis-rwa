@@ -5,6 +5,8 @@
 use anchor_lang::prelude::*;
 use sha2::{Digest, Sha256};
 use crate::errors::ErrorCode;
+use crate::MAX_PROOF_DEPTH;
+use anchor_lang::prelude::require;
 
 /// Compute a SHA-256 hash
 pub fn sha256(data: &[u8]) -> [u8; 32] {
@@ -46,6 +48,10 @@ pub fn compute_merkle_root(
     index: u64,
 ) -> Result<[u8; 32]> {
     require!(!proof.is_empty(), ErrorCode::EmptyProof);
+    require!(
+        proof.len() <= MAX_PROOF_DEPTH,
+        ErrorCode::ProofTooLong
+    );
 
     let mut current = *leaf;
 
@@ -82,6 +88,7 @@ pub fn verify_merkle_proof(
 #[cfg(test)]
 pub mod test_utils {
     use super::{hash_pair, sha256};
+    use anchor_lang::prelude::require;
 
     /// Create a 2-leaf Merkle tree and return the proof for the first leaf
     pub fn create_two_leaf_proof() -> ([u8; 32], Vec<[u8; 32]>) {
@@ -100,7 +107,10 @@ pub mod test_utils {
 
     /// Create a 4-leaf Merkle tree
     pub fn create_four_leaf_proof(leaf_index: usize) -> ([u8; 32], Vec<[u8; 32]>) {
-        require!(leaf_index < 4, "Leaf index out of bounds");
+        // Manual bounds check (require! macro doesn't work with string messages in test context)
+        if leaf_index >= 4 {
+            panic!("Leaf index out of bounds: {}", leaf_index);
+        }
 
         // Four leaves
         let leaves: Vec<[u8; 32]> = (0..4)
@@ -125,18 +135,27 @@ pub mod test_utils {
     fn generate_proof(leaves: &Vec<[u8; 32]>, index: usize, level1: &Vec<[u8; 32]>) -> Vec<[u8; 32]> {
         let mut proof = Vec::new();
 
-        // Add sibling from level 1
-        if index < 2 {
-            proof.push(level1[1]); // Sibling is level1[1]
-        } else {
-            proof.push(level1[0]); // Sibling is level1[0]
-        }
-
-        // Add sibling from leaves
+        // For a 4-leaf tree, we need:
+        // 1. The sibling leaf at the same level
+        // 2. The sibling at level1 (hash of the other pair)
+        
+        // Add sibling leaf from leaves
         if index % 2 == 0 {
+            // Even index: sibling is index + 1
             proof.push(leaves[index + 1]);
         } else {
+            // Odd index: sibling is index - 1
             proof.push(leaves[index - 1]);
+        }
+
+        // Add sibling from level1
+        // The sibling is the level1 node that contains the other pair
+        if index < 2 {
+            // Leaf 0 or 1: sibling is level1[1] (the other pair)
+            proof.push(level1[1]);
+        } else {
+            // Leaf 2 or 3: sibling is level1[0] (the other pair)
+            proof.push(level1[0]);
         }
 
         proof

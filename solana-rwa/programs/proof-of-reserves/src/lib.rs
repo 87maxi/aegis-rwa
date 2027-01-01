@@ -18,12 +18,13 @@ pub mod errors;
 pub mod events;
 pub mod states;
 
+pub use contexts::*;
 pub use errors::ErrorCode;
 pub use states::*;
 
 use anchor_lang::prelude::*;
 
-declare_id!("F7x8L9mPqJ8nV3wH4fG0bR2cT7yL5uN9sD3aF6hM0xWz");
+declare_id!("A8H1zNBjqYFNxbWeT6rHLYLdTb7xAhsZepZnLd3SZCwv");
 
 // =============================================================================
 // CONSTANTS
@@ -51,6 +52,8 @@ pub const CRITICAL_DEFICIT_THRESHOLD: u128 = 7500;
 #[program]
 pub mod proof_of_reserves {
     use super::*;
+    use crate::contexts::*;
+    use crate::events::*;
 
     /// Submit reserve attestation from an auditor
     ///
@@ -147,24 +150,24 @@ pub mod proof_of_reserves {
         ctx: Context<GetReservesHealth>,
     ) -> Result<HealthStatus> {
         let attestation = &ctx.accounts.attestation;
-        
+
         // Determine health status
-        let health_status = if attestation.health_ratio as u128 >= MIN_HEALTH_RATIO {
-            HealthStatusType::Healthy
+        let health_status: u8 = if attestation.health_ratio as u128 >= MIN_HEALTH_RATIO {
+            0 // Healthy
         } else if attestation.health_ratio as u128 >= DEFICIT_WARNING_THRESHOLD {
-            HealthStatusType::Warning
+            1 // Warning
         } else if attestation.health_ratio as u128 >= CRITICAL_DEFICIT_THRESHOLD {
-            HealthStatusType::Critical
+            2 // Critical
         } else {
-            HealthStatusType::Deficit
+            3 // Deficit
         };
-        
+
         // Check attestation staleness
         let is_stale = Clock::get()?.unix_timestamp - attestation.timestamp > MAX_ATTESTATION_STALENESS;
-        
+
         let health_status_info = HealthStatus {
             health_ratio: attestation.health_ratio,
-            is_healthy: health_status == HealthStatusType::Healthy,
+            is_healthy: health_status == 0,
             status: health_status,
             is_stale,
             total_assets: attestation.total_assets,
@@ -172,14 +175,14 @@ pub mod proof_of_reserves {
             timestamp: attestation.timestamp,
             attester: attestation.attester,
         };
-        
+
         emit!(HealthStatusChecked {
             health_ratio: attestation.health_ratio,
-            status: health_status as u8,
+            status: health_status,
             is_stale,
             timestamp: Clock::get()?.unix_timestamp,
         });
-        
+
         Ok(health_status_info)
     }
 
@@ -228,10 +231,8 @@ pub mod proof_of_reserves {
     ///
     /// Multiple attestations can reference the same attestation.
     /// When quorum is reached, the attestation is considered valid.
-    pub fn approve_attestation(
-        ctx: Context<ApproveAttestation>,
-    ) -> Result<()> {
-        let mut attestation = ctx.accounts.attestation.load_mut()?;
+    pub fn approve_attestation(ctx: Context<ApproveAttestation>) -> Result<()> {
+        let attestation = &mut ctx.accounts.attestation;
         
         // Check if attestation is already approved
         require!(!attestation.is_valid, ErrorCode::AttestationIsApproved);

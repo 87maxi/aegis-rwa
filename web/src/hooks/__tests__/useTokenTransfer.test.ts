@@ -37,9 +37,9 @@ describe('useTokenTransfer', () => {
 
   describe('Input Validation', () => {
     it('should return error when wallet not connected', async () => {
-      const { result } = renderHook(() => useTokenTransfer());
-      
-      const result = await result.current.transferTokens(
+      const { result: transferResult } = renderHook(() => useTokenTransfer());
+
+      const txResult = await transferResult.current.transferTokens(
         new PublicKey('11111111111111111111111111111111'),
         new PublicKey('22222222222222222222222222222222'),
         new PublicKey('33333333333333333333333333333333'),
@@ -47,8 +47,8 @@ describe('useTokenTransfer', () => {
         9
       );
 
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Wallet not connected');
+      expect(txResult.success).toBe(false);
+      expect(txResult.error).toBe('Wallet not connected');
     });
 
     it('should return error when addresses are missing', async () => {
@@ -61,9 +61,9 @@ describe('useTokenTransfer', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet).mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenTransfer());
+      const { result: transferResult } = renderHook(() => useTokenTransfer());
 
-      const txResult = await result.current.transferTokens(
+      const txResult = await transferResult.current.transferTokens(
         null as any,
         new PublicKey('22222222222222222222222222222222'),
         new PublicKey('33333333333333333333333333333333'),
@@ -85,9 +85,9 @@ describe('useTokenTransfer', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet).mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenTransfer());
+      const { result: transferResult2 } = renderHook(() => useTokenTransfer());
 
-      const txResult = await result.current.transferTokens(
+      const txResult = await transferResult2.current.transferTokens(
         new PublicKey('11111111111111111111111111111111'),
         new PublicKey('22222222222222222222222222222222'),
         new PublicKey('33333333333333333333333333333333'),
@@ -109,10 +109,10 @@ describe('useTokenTransfer', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet).mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenTransfer());
+      const { result: transferResult3 } = renderHook(() => useTokenTransfer());
 
       // Test decimals < 0
-      const txResult1 = await result.current.transferTokens(
+      const txResult1 = await transferResult3.current.transferTokens(
         new PublicKey('11111111111111111111111111111111'),
         new PublicKey('22222222222222222222222222222222'),
         new PublicKey('33333333333333333333333333333333'),
@@ -123,7 +123,7 @@ describe('useTokenTransfer', () => {
       expect(txResult1.error).toBe('Invalid decimals (0-9)');
 
       // Test decimals > 9
-      const txResult2 = await result.current.transferTokens(
+      const txResult2 = await transferResult3.current.transferTokens(
         new PublicKey('11111111111111111111111111111111'),
         new PublicKey('22222222222222222222222222222222'),
         new PublicKey('33333333333333333333333333333333'),
@@ -144,9 +144,9 @@ describe('useTokenTransfer', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet).mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenTransfer());
+      const { result: transferResult4 } = renderHook(() => useTokenTransfer());
 
-      const txResult = await result.current.transferTokens(
+      const txResult = await transferResult4.current.transferTokens(
         new PublicKey('11111111111111111111111111111111'),
         new PublicKey('22222222222222222222222222222222'),
         new PublicKey('not_valid'),
@@ -170,11 +170,11 @@ describe('useTokenTransfer', () => {
       });
       vi.mocked(require('@solana/wallet-adapter-react').useWallet).mockReturnValue(mockWallet);
 
-      const { result } = renderHook(() => useTokenTransfer());
+      const { result: transferResult5 } = renderHook(() => useTokenTransfer());
 
       // Set some state
       act(() => {
-        result.current.transferTokens(
+        transferResult5.current.transferTokens(
           new PublicKey('11111111111111111111111111111111'),
           new PublicKey('22222222222222222222222222222222'),
           new PublicKey('33333333333333333333333333333333'),
@@ -185,13 +185,13 @@ describe('useTokenTransfer', () => {
 
       // Reset state
       act(() => {
-        result.current.reset();
+        transferResult5.current.reset();
       });
 
-      expect(result.current.loading).toBe(false);
-      expect(result.current.error).toBe(null);
-      expect(result.current.signature).toBe(null);
-      expect(result.current.transferInfo).toBe(null);
+      expect(transferResult5.current.loading).toBe(false);
+      expect(transferResult5.current.error).toBe(null);
+      expect(transferResult5.current.signature).toBe(null);
+      expect(transferResult5.current.transferInfo).toBe(null);
     });
   });
 });

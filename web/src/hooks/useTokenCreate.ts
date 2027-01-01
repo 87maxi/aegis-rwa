@@ -128,9 +128,7 @@ export function useTokenCreate() {
       }
 
       const programId = new PublicKey(programIdStr);
-      const provider = new AnchorProvider(connection, publicKey, AnchorProvider.defaultOptions());
-
-      
+      // const provider = new AnchorProvider(connection, publicKey, AnchorProvider.defaultOptions());
       // const program = new Program(IDL as any, programId, provider);
 
       // Get recent blockhash
@@ -151,14 +149,13 @@ export function useTokenCreate() {
       // Instructions array
       const instructions: any[] = [];
 
-      // 1. Create associated token account
-      instructions.push(createAssociatedTokenAccountIdempotentInstruction(
+      // 1. Create associated token account (correct instruction name for spl-token v0.4+)
+      const createAtaInstr = createAssociatedTokenAccountIdempotentInstruction(
         publicKey,
         issuerAta,
         publicKey,
         mintPda,
-        TOKEN_PROGRAM_ID
-      ));
+      );
 
       // 2. Token state creation instruction (requires token-manager program IDL)
       // The actual implementation would create token state account

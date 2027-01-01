@@ -2,6 +2,36 @@
 
 use anchor_lang::prelude::*;
 
+/// Health status types for reserves
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum HealthStatusType {
+    Healthy = 0,
+    Warning = 1,
+    Critical = 2,
+    Deficit = 3,
+}
+
+/// Health status struct for return value
+#[derive(anchor_lang::AnchorSerialize, anchor_lang::AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub struct HealthStatus {
+    /// Health ratio (10000 = 100%)
+    pub health_ratio: u64,
+    /// Is currently healthy
+    pub is_healthy: bool,
+    /// Current status
+    pub status: u8,
+    /// Is attestation stale
+    pub is_stale: bool,
+    /// Total assets
+    pub total_assets: u64,
+    /// Total liabilities
+    pub total_liabilities: u64,
+    /// Attestation timestamp
+    pub timestamp: i64,
+    /// Attester authority
+    pub attester: Pubkey,
+}
+
 /// Emitted when attestation is submitted
 #[event]
 pub struct AttestationSubmitted {

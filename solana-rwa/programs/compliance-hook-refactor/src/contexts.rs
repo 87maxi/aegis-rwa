@@ -4,7 +4,6 @@
 //! manual deserialization with try_from_slice.
 
 use anchor_lang::prelude::*;
-use anchor_spl::token::{Mint, TokenAccount};
 use anchor_spl::token_interface::Token2022;
 
 // =============================================================================
@@ -83,16 +82,17 @@ pub struct EmergencyUnpause<'info> {
 pub struct TransferHook<'info> {
     /// Source token account
     #[account(mut)]
-    pub source: Account<'info, TokenAccount>,
+    pub source: AccountInfo<'info>,
 
     /// Destination token account
-    pub destination: Account<'info, TokenAccount>,
+    pub destination: AccountInfo<'info>,
 
     /// Mint of the token
-    pub mint: Account<'info, Mint>,
+    pub mint: AccountInfo<'info>,
 
     /// Current owner of the source account
-    pub owner: AccountInfo<'info>,
+    #[account(signer)]
+    pub owner: Signer<'info>,
 
     /// Config account
     #[account(

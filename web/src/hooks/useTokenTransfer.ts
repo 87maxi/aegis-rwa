@@ -2,12 +2,12 @@
 
 import { useState, useCallback } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { PublicKey, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
-import { 
-  getAssociatedTokenAddressSync, 
+import { PublicKey, VersionedTransaction } from '@solana/web3.js';
+import {
+  getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   createTransferInstruction,
-  atomicBatchTransferInstruction 
+  createAssociatedTokenAccountInstruction,
 } from '@solana/spl-token';
 import { getCurrentNetwork, PROGRAM_IDS } from '@/config/solana';
 
@@ -121,25 +121,11 @@ export function useTokenTransfer() {
         // }
       }
 
-      // Derive token accounts
+      // Derive token accounts FIRST
       const fromAta = getAssociatedTokenAddressSync(fromMint, fromOwner, true);
       const toAta = getAssociatedTokenAddressSync(fromMint, toOwner, true);
 
-      // Check if recipient ATA exists
-      const toAtaInfo = await connection.getAccountInfo(toAta);
-      if (!toAtaInfo) {
-        // Create ATA for recipient
-        const createAtaInstr = createAssociatedTokenAccountIdempotentInstruction(
-          publicKey,
-          toAta,
-          fromOwner,
-          fromMint,
-          TOKEN_PROGRAM_ID
-        );
-        // instructions.push(createAtaInstr);
-      }
-
-      // Create transfer instruction
+      // Create transfer instruction FIRST
       const transferInstruction = createTransferInstruction(
         fromAta,
         toAta,
@@ -147,15 +133,32 @@ export function useTokenTransfer() {
         amount * BigInt(10 ** decimals)
       );
 
+      // Check if recipient ATA exists
+      const toAtaInfo = await connection.getAccountInfo(toAta);
+      let instructions: any[] = [transferInstruction];
+
+      if (!toAtaInfo) {
+        // Create ATA for recipient using spl-token v0.4.15 API
+        const createAtaInstr = createAssociatedTokenAccountInstruction(
+          publicKey,
+          toAta,
+          fromOwner,
+          fromMint,
+        );
+        instructions.push(createAtaInstr);
+      }
+
       // Compliance check would be added here when token-manager program is available
 
-      // Build transaction
-      const transaction = new Transaction()
-        .add(transferInstruction)
-        .setRecentBlockhash((await connection.getLatestBlockhash()).blockhash)
-        .setFeePayer(publicKey);
-
+      // Build transaction - use recentBlockhash property (not setRecentBlockhash)
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
+      
       // Transaction signing will be implemented once IDL is generated
+      console.log('Transaction prepared:', {
+        instructionsCount: instructions.length,
+        blockhash,
+        lastValidBlockHeight,
+      });
       setTransferInfo({
         from: fromOwner,
         to: toOwner,

@@ -37,9 +37,35 @@ pub use contexts::*;
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
-use spl_transfer_hook_interface::receivehook;
 
-declare_id!("Byv22Re72u5XoruZkCicbPtSuBxryuBuvR7GzFLpTyb1");
+declare_id!("FSzHfpkP7gzYAfuMSKxk5Ki33sV1xpisMqsGbFA3YQDF");
+
+// =============================================================================
+// EXTERNAL PROGRAM IDs (for account constraints and CPI)
+// =============================================================================
+
+// These are the actual program IDs from the deployed contracts.
+// Decoded from Base58 to 32-byte arrays.
+
+/// Get Identity Verifier program ID (from identity-verifier/src/lib.rs)
+pub fn get_identity_verifier_id() -> Pubkey {
+    Pubkey::new_from_array([
+        0x0D, 0x34, 0x57, 0xD3, 0x30, 0x62, 0x88, 0xAE,
+        0xFF, 0x88, 0x01, 0xE1, 0x01, 0x47, 0xCB, 0xA1,
+        0xBC, 0x97, 0x90, 0xB4, 0xE4, 0xBB, 0x60, 0x72,
+        0x33, 0x28, 0xE3, 0x9C, 0x61, 0x1C, 0xBD, 0xA1,
+    ])
+}
+
+/// Get Compliance Oracle program ID (from compliance-oracle/src/lib.rs)
+pub fn get_compliance_oracle_id() -> Pubkey {
+    Pubkey::new_from_array([
+        0xA3, 0x84, 0x95, 0xD2, 0xF6, 0xD9, 0x25, 0x6B,
+        0x2A, 0xBA, 0xEF, 0x77, 0x14, 0xBA, 0xE5, 0x42,
+        0x52, 0xB0, 0x3D, 0x3D, 0xD6, 0x80, 0x5E, 0x8A,
+        0xCC, 0x3E, 0x45, 0xF7, 0xFF, 0x4B, 0x49, 0xAC,
+    ])
+}
 
 // =============================================================================
 // PROGRAM STRUCTURE
@@ -64,7 +90,7 @@ pub mod compliance_hook {
         config.authority = ctx.accounts.authority.key();
         config.paused = false;
         config.pause_reason = String::new();
-        config.merkle_root_program = identity_verifier::ID;
+        config.merkle_root_program = get_identity_verifier_id();
         config.merkle_proof_required = true;
         config.bump = ctx.bumps.config;
 
@@ -164,8 +190,8 @@ pub fn transfer_hook<'a>(
     _transfer_hook_data: Vec<u8>,
 ) -> Result<()> {
     let config = &ctx.accounts.config;
-    let sender = ctx.accounts.sender.to_account_info();
-    let receiver = ctx.accounts.receiver.to_account_info();
+    let source = ctx.accounts.source.to_account_info();
+    let destination = ctx.accounts.destination.to_account_info();
     let clock = Clock::get()?;
 
     // ==========================================================================
@@ -174,8 +200,8 @@ pub fn transfer_hook<'a>(
     if config.paused {
         msg!("❌ Transfer BLOCKED: Emergency pause - {}", config.pause_reason);
         emit!(TransferComplianceCheck {
-            sender: sender.key(),
-            receiver: receiver.key(),
+            sender: source.key(),
+            receiver: destination.key(),
             timestamp: clock.unix_timestamp,
             kyc_valid: false,
             ofac_valid: false,
@@ -191,23 +217,23 @@ pub fn transfer_hook<'a>(
     // MERKLE PROOF VERIFICATION (Zero-PII Compliance)
     // ==========================================================================
     let merkle_valid = if config.merkle_proof_required {
-        msg!("🔍 Performing Merkle proof verification for sender: {}", sender.key());
+        msg!("🔍 Performing Merkle proof verification for sender: {}", source.key());
 
         // Verify sender identity via Merkle proof
         // This uses identity-verifier account constraints for security
         let sender_identity = &ctx.accounts.sender_identity;
-        
+
         // Security constraint: sender_identity must be owned by identity-verifier program
         require_eq!(
             sender_identity.owner,
-            &identity_verifier::ID,
+            &get_identity_verifier_id(),
             ErrorCode::InvalidIdentityProgram
         );
 
         // In production, this would call identity_verifier::verify_proof CPI
         // For now, we validate the account structure exists and is properly owned
         let identity_valid = sender_identity.data_len() > 0;
-        
+
         if identity_valid {
             msg!("✅ Sender identity verified via Merkle proof");
         } else {
@@ -226,12 +252,12 @@ pub fn transfer_hook<'a>(
     // OFAC/SANCTIONS CHECK (Using anchor constraints)
     // ==========================================================================
     let ofac_valid = if let Some(ref oracle_account) = ctx.accounts.compliance_oracle {
-        msg!("🔍 Performing OFAC/sanctions check for sender: {}", sender.key());
+        msg!("🔍 Performing OFAC/sanctions check for sender: {}", source.key());
 
         // Security constraint: oracle must be owned by compliance-oracle program
         require_eq!(
             oracle_account.owner,
-            &compliance_oracle::ID,
+            &get_compliance_oracle_id(),
             ErrorCode::InvalidOracleProgram
         );
 
@@ -259,14 +285,16 @@ pub fn transfer_hook<'a>(
     msg!("✅ ALL COMPLIANCE CHECKS PASSED");
 
     emit!(TransferValidated {
-        sender: sender.key(),
-        receiver: receiver.key(),
+        mint: ctx.accounts.mint.key(),
+        transfer_authority: ctx.accounts.owner.key(),
+        sender: source.key(),
+        receiver: destination.key(),
         timestamp: clock.unix_timestamp,
     });
 
     emit!(TransferComplianceCheck {
-        sender: sender.key(),
-        receiver: receiver.key(),
+        sender: source.key(),
+        receiver: destination.key(),
         timestamp: clock.unix_timestamp,
         kyc_valid: merkle_valid,
         ofac_valid,

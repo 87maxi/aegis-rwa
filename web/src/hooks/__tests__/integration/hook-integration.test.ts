@@ -6,9 +6,10 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useTokenCreate } from '../../hooks/useTokenCreate';
-import { useTokenTransfer } from '../../hooks/useTokenTransfer';
-import { useTokenFreeze } from '../../hooks/useTokenFreeze';
+import { useTokenCreate } from '../useTokenCreate';
+import { useTokenTransfer } from '../useTokenTransfer';
+import { useTokenFreeze } from '../useTokenFreeze';
+import { PublicKey } from '@solana/web3.js';
 
 // Mock dependencies
 vi.mock('@solana/wallet-adapter-react', () => ({

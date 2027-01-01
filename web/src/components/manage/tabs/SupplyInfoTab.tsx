@@ -1,11 +1,11 @@
 /**
  * SupplyInfoTab.tsx
- * 
+ *
  * Tab para información de supply (solo lectura).
  * Utiliza useTokenQuery para obtener datos.
  */
 
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { ActionCard, ResultDisplay } from '../ui';
 import { useTokenQuery } from '@/hooks/useTokenQuery';
 import type { PublicKey } from '@solana/web3.js';
@@ -20,6 +20,16 @@ interface SupplyInfoTabProps {
   programId: PublicKey;
 }
 
+interface ParsedTokenState {
+  name?: string;
+  symbol?: string;
+  decimals?: number;
+  totalSupply?: bigint;
+  circulatingSupply?: bigint;
+  frozenCount?: number;
+  agentCount?: number;
+}
+
 // ============================================================================
 // Component
 // ============================================================================
@@ -30,49 +40,84 @@ export function SupplyInfoTab({
   programId,
 }: SupplyInfoTabProps) {
   const {
-    supplyInfo,
-    supplyInfoLoading,
-    supplyInfoError,
-    getSupplyInfo,
-    tokenState,
-    tokenStateLoading,
-    tokenStateError,
-    getTokenState,
-    refetch,
-  } = useTokenQuery({
-    tokenStatePda,
-    ownerAddress,
-    programId,
-  });
+    queryToken,
+    queryTokens,
+    tokens,
+    loading,
+    error,
+    reset,
+  } = useTokenQuery();
+
+  const [parsedState, setParsedState] = useState<ParsedTokenState | null>(null);
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  /**
+   * Fetch and parse token state
+   */
+  const handleRefresh = useCallback(async () => {
+    if (!tokenStatePda || !programId) {
+      return;
+    }
+
+    setFetching(true);
+    setFetchError(null);
+
+    try {
+      // Query the specific token
+      const tokenState = await queryToken(tokenStatePda);
+
+      if (tokenState) {
+        // Parse and store token state
+        setParsedState({
+          name: 'Aegis RWA Token', // Placeholder - should come from actual token metadata
+          symbol: 'Aegis',
+          decimals: tokenState.decimals,
+          totalSupply: tokenState.supply,
+          circulatingSupply: tokenState.supply,
+          frozenCount: 0, // Placeholder - needs to be queried from freeze accounts
+          agentCount: 0,  // Placeholder - needs to be queried from agent accounts
+        });
+      } else {
+        setParsedState(null);
+      }
+    } catch (err: any) {
+      const errorMessage = err?.message || 'Failed to fetch token state';
+      console.error('Fetch token state error:', err);
+      setFetchError(errorMessage);
+    } finally {
+      setFetching(false);
+    }
+  }, [tokenStatePda, programId, queryToken]);
 
   const resultFields = [
     {
       label: 'Total Supply',
-      value: supplyInfo?.totalSupply ?? '-',
+      value: parsedState?.totalSupply ? parsedState.totalSupply.toString() : '-',
     },
     {
       label: 'Circulating Supply',
-      value: supplyInfo?.circulatingSupply ?? '-',
+      value: parsedState?.circulatingSupply ? parsedState.circulatingSupply.toString() : '-',
     },
     {
       label: 'Frozen Count',
-      value: supplyInfo?.frozenCount ?? '-',
+      value: parsedState?.frozenCount ?? '-',
     },
     {
       label: 'Agent Count',
-      value: supplyInfo?.agentCount ?? '-',
+      value: parsedState?.agentCount ?? '-',
     },
     {
       label: 'Name',
-      value: tokenState?.name ?? '-',
+      value: parsedState?.name ?? '-',
     },
     {
       label: 'Symbol',
-      value: tokenState?.symbol ?? '-',
+      value: parsedState?.symbol ?? '-',
     },
     {
       label: 'Decimals',
-      value: tokenState?.decimals ?? '-',
+      value: parsedState?.decimals ?? '-',
     },
   ];
 
@@ -90,17 +135,17 @@ export function SupplyInfoTab({
       >
         <div className="space-y-4">
           <button
-            onClick={() => { getSupplyInfo(); getTokenState(); }}
-            disabled={supplyInfoLoading || tokenStateLoading}
+            onClick={handleRefresh}
+            disabled={fetching || !tokenStatePda}
             className="w-full px-6 py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {supplyInfoLoading || tokenStateLoading ? 'Cargando...' : 'Actualizar Datos'}
+            {fetching ? 'Cargando...' : 'Actualizar Datos'}
           </button>
 
-          {(supplyInfoError || tokenStateError) && (
+          {(fetchError) && (
             <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
               <p className="text-red-400 text-sm">
-                {supplyInfoError || tokenStateError}
+                {fetchError}
               </p>
             </div>
           )}
@@ -110,8 +155,8 @@ export function SupplyInfoTab({
       <ResultDisplay
         data={resultFields}
         title="Detalles"
-        loading={supplyInfoLoading || tokenStateLoading}
-        onRefresh={refetch}
+        loading={fetching}
+        onRefresh={handleRefresh}
       />
     </div>
   );

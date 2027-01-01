@@ -19,7 +19,7 @@ pub mod states;
 
 use anchor_lang::prelude::*;
 
-declare_id!("J1b2P3qTuN2rZ7aL8jK4fV6gX1cP9yR3wH7eJ0lQ4bAd");
+declare_id!("7ZXHDy9UPt26k6bk712Tksdeed98njiURaEbupnzkgXJ");
 
 pub const MAX_QUEUE_SIZE: usize = 10000;
 pub const DEFAULT_DAILY_LIMIT: u64 = 1000000000; // 1000 tokens

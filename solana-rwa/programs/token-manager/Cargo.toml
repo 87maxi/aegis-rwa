@@ -6,20 +6,19 @@ authors = ["Aegis RWA Team"]
 edition = "2021"
 
 [lib]
-crate-type = ["cdylib", "lib"]
+crate-type = ["cdylib"]
 name = "token_manager"
 
-[[bin]]
-name = "token-manager"
-path = "src/main.rs"
-
 [features]
+default = ["no-client"]
 no-entrypoint = []
 no-log-initialization = []
 cpi = ["no-entrypoint"]
 idl-build = ["anchor-lang/idl-build"]
 no-client = []
-no-program = []
+no-program = ["no-client"]
+generate-exchange = []
+no-idl = []
 
 [dependencies]
 anchor-lang = { workspace = true }

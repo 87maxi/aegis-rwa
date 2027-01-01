@@ -392,3 +392,13 @@ export interface MerkleRootAccount {
   root: string; // hex encoded 32-byte Merkle root
   bump: number; // PDA bump
 }
+
+/**
+ * Token State - Legacy type alias for compatibility
+ */
+export type TokenState = TokenStateData;
+
+/**
+ * Merkle Root State - Legacy type alias for compatibility
+ */
+export type MerkleRootState = MerkleRootAccount;

@@ -25,7 +25,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use crate::errors::ErrorCode;
 
-declare_id!("E4x5K8mPqJ7nV2wH3fG9bR1cT6yL4uN8sD2aF5hM9xWz");
+declare_id!("9f6qw819bBZQ31Rt9zjwmRDYXny2KG4DuxGmXqFAjTtU");
 
 // =============================================================================
 // CONSTANTS
@@ -47,6 +47,7 @@ pub const MAX_RELAYER_ATTEMPTS: u64 = 100;
 #[program]
 pub mod aegis_ibc_receiver {
     use super::*;
+    use crate::events::*;
 
     /// Receive Merkle root update from Cosmos
     ///
@@ -66,7 +67,7 @@ pub mod aegis_ibc_receiver {
             &new_root,
             timestamp,
             nonce,
-            &ctx.accounts.relayer_authority,
+            &ctx.accounts.relayer_authority.key(),
         )?;
 
         // 2. Verify nonce (replay protection)
@@ -93,7 +94,7 @@ pub mod aegis_ibc_receiver {
             nonce,
             relayer: ctx.accounts.relayer_authority.key(),
             timestamp,
-            source_chain,
+            source_chain: source_chain.clone(),
         });
 
         msg!("✅ Merkle root received from {}: {}", source_chain, hex::encode(new_root));
@@ -116,7 +117,7 @@ pub mod aegis_ibc_receiver {
             query_id.as_bytes(),
             timestamp,
             ctx.accounts.state.last_packet_nonce,
-            &ctx.accounts.relayer_authority,
+            &ctx.accounts.relayer_authority.key(),
         )?;
 
         // Verify timestamp
@@ -127,7 +128,7 @@ pub mod aegis_ibc_receiver {
         );
 
         // Store compliance result
-        let mut pending_queries = ctx.accounts.state.pending_queries;
+        let mut pending_queries = ctx.accounts.state.pending_queries.clone();
         if let Some(entry) = pending_queries.get_mut(&query_id) {
             entry.is_valid = is_valid;
             entry.reason = reason;
@@ -138,7 +139,7 @@ pub mod aegis_ibc_receiver {
         ctx.accounts.state.pending_queries = pending_queries;
 
         emit!(ComplianceResponseReceived {
-            query_id,
+            query_id: query_id.clone(),
             is_valid,
             relayer: ctx.accounts.relayer_authority.key(),
             timestamp,
@@ -153,9 +154,9 @@ pub mod aegis_ibc_receiver {
     pub fn receive_reserve_attestation(
         ctx: Context<ReceiveReserveAttestation>,
         attestation_id: String,
-        assets_bytes: Vec<u8>,
-        liabilities_bytes: Vec<u8>,
-        proof_bytes: Vec<u8>,
+        _assets_bytes: Vec<u8>,
+        _liabilities_bytes: Vec<u8>,
+        _proof_bytes: Vec<u8>,
         timestamp: i64,
         relayer_sig: [u8; 64],
     ) -> Result<()> {
@@ -165,7 +166,7 @@ pub mod aegis_ibc_receiver {
             attestation_id.as_bytes(),
             timestamp,
             ctx.accounts.state.last_packet_nonce,
-            &ctx.accounts.relayer_authority,
+            &ctx.accounts.relayer_authority.key(),
         )?;
 
         // Verify timestamp
@@ -180,11 +181,11 @@ pub mod aegis_ibc_receiver {
         utils::verify_attestation_validity(&attestation_id)?;
 
         // Store attestation
-        ctx.accounts.state.last_attestation_id = attestation_id;
+        ctx.accounts.state.last_attestation_id = attestation_id.clone();
         ctx.accounts.state.last_attestation_time = timestamp;
 
         emit!(ReserveAttestationReceived {
-            attestation_id,
+            attestation_id: attestation_id.clone(),
             timestamp,
             relayer: ctx.accounts.relayer_authority.key(),
         });
@@ -221,11 +222,3 @@ pub mod aegis_ibc_receiver {
 // =============================================================================
 
 use crate::contexts::*;
-use crate::errors::*;
-use crate::states::*;
-
-// =============================================================================
-// UTILS
-// =============================================================================
-
-use crate::utils::*;

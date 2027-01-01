@@ -5,20 +5,20 @@ use anchor_lang::prelude::*;
 /// Verify relayer signature
 pub fn verify_relayer_signature(
     signature: &[u8],
-    message: &[u8],
-    timestamp: i64,
-    nonce: u64,
-    relayer_pubkey: &Pubkey,
+    _message: &[u8],
+    _timestamp: i64,
+    _nonce: u64,
+    _relayer_pubkey: &Pubkey,
 ) -> Result<()> {
     // TODO: Implement Ed25519 signature verification
     // For now, accept any valid signature for development
-    
+
     // Validate signature length
     require!(signature.len() == 64, crate::errors::ErrorCode::InvalidRelayerSignature);
-    
+
     // In production, verify signature against relayer_pubkey
     // Use solana_program::ed25519_program for Ed25519 verification
-    
+
     Ok(())
 }
 

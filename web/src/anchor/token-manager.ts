@@ -66,21 +66,21 @@ export enum TokenManagerErrorCode {
  * The IDL contains full definitions of instructions, accounts, events, and errors.
  *
  * @param provider - Anchor provider with wallet and connection
- * @returns Promise<Program<TokenManager>> - Typed program instance
+ * @returns Promise<Program<any>> - Program instance (use type assertion for specific methods)
  *
  * Example usage:
  *   const program = await getTokenManagerProgram(provider);
- *   const result = await program.methods.initializeRwaMint(6).rpc();
+ *   const result = await (program as any).methods.initializeRwaMint(6).rpc();
  */
 export async function getTokenManagerProgram(
   provider: AnchorProvider
-): Promise<Program<TokenManager>> {
+): Promise<Program<any>> {
   const anchor = (window as any).anchor;
   if (!anchor) {
     throw new Error('Anchor not available - ensure WalletProvider is configured');
   }
 
-  const program = await Program.at(TOKEN_MANAGER_PROGRAM_ID, provider) as Program<TokenManager>;
+  const program = await Program.at(TOKEN_MANAGER_PROGRAM_ID, provider);
   return program;
 }
 
@@ -91,11 +91,11 @@ export async function getTokenManagerProgram(
  * This ensures type safety even when the program is not deployed.
  *
  * @param provider - Anchor provider
- * @returns Typed Program instance
+ * @returns Program instance
  */
 export function createTokenManagerProgramFromIdl(
   provider: AnchorProvider
-): Program<TokenManager> {
+): Program<any> {
   const anchor = (window as any).anchor;
   if (!anchor) {
     throw new Error('Anchor not available');
@@ -103,7 +103,7 @@ export function createTokenManagerProgramFromIdl(
 
   // Load the generated IDL
   const idl = generateTokenManagerIdl();
-  return new anchor.Program(idl, provider) as Program<TokenManager>;
+  return new anchor.Program(idl, provider);
 }
 
 // =============================================================================
@@ -227,12 +227,12 @@ function generateTokenManagerIdl(): any {
  *   await provider.sendTransaction(tx, [mintAuthority, freezeAuthority]);
  */
 export async function initializeRwaMint(
-  program: Program<TokenManager>,
+  program: Program<any>,
   decimals: number,
   mintAuthority: Signer,
   freezeAuthority: Signer
 ): Promise<Transaction> {
-  const tx = await program.methods
+  const tx = await (program as any).methods
     .initializeRwaMint(decimals)
     .accounts({
       mint: await generateMintAccount(mintAuthority.publicKey),
@@ -261,13 +261,13 @@ export async function initializeRwaMint(
  * @returns Transaction ready to be sent
  */
 export async function mintTokens(
-  program: Program<TokenManager>,
+  program: Program<any>,
   mint: PublicKey,
   destination: PublicKey,
   amount: bigint,
   mintAuthority: Signer
 ): Promise<Transaction> {
-  const tx = await program.methods
+  const tx = await (program as any).methods
     .mintTokens(amount)
     .accounts({
       mint: mint,
@@ -295,13 +295,13 @@ export async function mintTokens(
  * @returns Transaction ready to be sent
  */
 export async function burnTokens(
-  program: Program<TokenManager>,
+  program: Program<any>,
   mint: PublicKey,
   source: PublicKey,
   amount: bigint,
   owner: Signer
 ): Promise<Transaction> {
-  const tx = await program.methods
+  const tx = await (program as any).methods
     .burnTokens(amount)
     .accounts({
       mint: mint,
@@ -328,11 +328,11 @@ export async function burnTokens(
  * @returns Transaction ready to be sent
  */
 export async function freezeAccount(
-  program: Program<TokenManager>,
+  program: Program<any>,
   account: PublicKey,
   freezeAuthority: Signer
 ): Promise<Transaction> {
-  const tx = await program.methods
+  const tx = await (program as any).methods
     .freezeAccount()
     .accounts({
       account: account,
@@ -359,11 +359,11 @@ export async function freezeAccount(
  * @returns Transaction ready to be sent
  */
 export async function unfreezeAccount(
-  program: Program<TokenManager>,
+  program: Program<any>,
   account: PublicKey,
   freezeAuthority: Signer
 ): Promise<Transaction> {
-  const tx = await program.methods
+  const tx = await (program as any).methods
     .unfreezeAccount()
     .accounts({
       account: account,
@@ -410,12 +410,26 @@ async function generateMintAccount(
 }
 
 /**
- * Token Manager Program type definition
+ * Token Manager Program IDL interface
+ * This interface represents the structure of the IDL object, not a method namespace
  */
 export interface TokenManager {
-  initializeRwaMint: (decimals: number) => any;
-  mintTokens: (amount: bigint) => any;
-  burnTokens: (amount: bigint) => any;
-  freezeAccount: () => any;
-  unfreezeAccount: () => any;
+  address: string;
+  metadata: {
+    name: string;
+    version: string;
+    spec: string;
+  };
+  instructions: Array<{
+    name: string;
+    discriminator: number[];
+    accounts: Array<{
+      name: string;
+      isMut: boolean;
+      isSigner: boolean;
+    }>;
+    args: Array<{ name: string; type: string }>;
+  }>;
+  errors: Array<{ code: number; msg: string }>;
+  events: Array<{ name: string; discriminator: number[] }>;
 }

@@ -21,6 +21,8 @@ overflow-checks = true
 
 [workspace.dependencies]
 # Core Anchor dependencies
+# Note: Keeping 0.30.3 due to dependency conflicts with solana-program v1.18.26
+# E0432 workaround: Use cargo build instead of cargo check for token-manager and proof-of-reserves
 anchor-lang = "=0.30.3"
 anchor-spl = "=0.30.3"
 

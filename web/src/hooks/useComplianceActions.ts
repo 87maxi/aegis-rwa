@@ -27,6 +27,9 @@ export function useComplianceActions() {
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
+  // Mock wallet public key - needs proper wallet adapter integration
+  const currentPublicKey = null as unknown as string; // Placeholder
+
   /**
    * Get the compliance program ID for current network
    */
@@ -46,8 +49,6 @@ export function useComplianceActions() {
   const initializeComplianceAggregator = useCallback(async (
     aggregatorAccount: string
   ): Promise<{ success: boolean; signature?: string; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
-
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
     }
@@ -62,21 +63,15 @@ export function useComplianceActions() {
 
       const programId = getComplianceProgramId();
 
-      
-      // const { program } = await import('@/anchor/compliance-aggregator');
-      // const tx = await program.methods
-      //   .initialize(aggregatorAccount)
-      //   .instruction();
-
       console.log('Initialize aggregator prepared:', {
         aggregatorAccount,
         programId: programId.toString(),
       });
 
       setSignature('pending-real-tx');
-      return { 
-        success: false, 
-        error: 'Aggregator initialization requires integration with compliance-aggregator program' 
+      return {
+        success: false,
+        error: 'Aggregator initialization requires integration with compliance-aggregator program'
       };
     } catch (err: any) {
       const errorMessage = err?.message || 'Failed to initialize compliance aggregator';
@@ -85,7 +80,7 @@ export function useComplianceActions() {
     } finally {
       setLoading(false);
     }
-  }, [getComplianceProgramId]);
+  }, [getComplianceProgramId, currentPublicKey]);
 
   /**
    * Add compliance module to aggregator
@@ -96,8 +91,6 @@ export function useComplianceActions() {
     tokenProgramId: string,
     moduleProgramId: string
   ): Promise<{ success: boolean; signature?: string; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
-
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
     }
@@ -141,8 +134,6 @@ export function useComplianceActions() {
     tokenProgramId: string,
     _moduleProgramId: string
   ): Promise<{ success: boolean; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
-
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
     }
@@ -157,9 +148,9 @@ export function useComplianceActions() {
 
       console.log('Remove module prepared:', { aggregatorAccount, tokenProgramId });
       setSignature('pending-real-tx');
-      return { 
-        success: false, 
-        error: 'Remove module requires integration with compliance-aggregator program' 
+      return {
+        success: false,
+        error: 'Remove module requires integration with compliance-aggregator program'
       };
     } catch (err: any) {
       const errorMessage = err?.message || 'Failed to remove compliance module';
@@ -168,7 +159,7 @@ export function useComplianceActions() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPublicKey]);
 
   /**
    * Rebalance compliance modules
@@ -177,8 +168,6 @@ export function useComplianceActions() {
   const rebalanceModules = useCallback(async (
     aggregatorAccount: string
   ): Promise<{ success: boolean; error?: string }> => {
-    const currentPublicKey = window.solana?.publicKey;
-
     if (!currentPublicKey) {
       return { success: false, error: 'Wallet not connected' };
     }
@@ -193,9 +182,9 @@ export function useComplianceActions() {
 
       console.log('Rebalance modules prepared:', { aggregatorAccount });
       setSignature('pending-real-tx');
-      return { 
-        success: false, 
-        error: 'Rebalance requires integration with compliance-aggregator program' 
+      return {
+        success: false,
+        error: 'Rebalance requires integration with compliance-aggregator program'
       };
     } catch (err: any) {
       const errorMessage = err?.message || 'Failed to rebalance modules';
@@ -204,7 +193,7 @@ export function useComplianceActions() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPublicKey]);
 
   /**
    * Get aggregator state (read-only query)

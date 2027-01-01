@@ -1,6 +1,5 @@
 export {
   useTokenActions,
-  type TransactionResult,
 } from './useTokenActions';
 export { useSolanaNotification, type Notification, type NotificationType } from './useSolanaNotification';
 export { useWalletErrorHandling } from './useSolanaNotification';
@@ -19,12 +18,12 @@ export { useTokenFreeze } from './useTokenFreeze';
 export { useTokenCreate } from './useTokenCreate';
 
 // Legacy operation hooks (deprecated - show clear errors on use)
-export { useTransferOperations, type UseTransferOperationsProps } from './useTransferOperations';
-export { useAuthorityOperations, type UseAuthorityOperationsProps } from './useAuthorityOperations';
-export { useFreezeOperations, type UseFreezeOperationsProps } from './useFreezeOperations';
-export { useAgentOperations, type AgentOperationsReturn, type UseAgentOperationsProps } from './useAgentOperations';
-export { useTokenQuery, type UseTokenQueryProps } from './useTokenQuery';
-export { useTokenList, type UseTokenListReturn, type UseTokenListProps, type TokenInfo } from './useTokenList';
+export { useTransferOperations } from './useTransferOperations';
+export { useAuthorityOperations } from './useAuthorityOperations';
+export { useFreezeOperations } from './useFreezeOperations';
+export { useAgentOperations } from './useAgentOperations';
+export { useTokenQuery } from './useTokenQuery';
+export { useTokenList } from './useTokenList';
 
 // Re-export Anchor client utilities
 export {

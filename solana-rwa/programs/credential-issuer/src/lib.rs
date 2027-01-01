@@ -81,7 +81,7 @@ use sha3::{Digest, Keccak256};
 
 // This macro registers the program on Solana
 // It must match the public key from Anchor.toml
-declare_id!("8LNfjDViKmU12FjMb7K3PrPSWiirsdQ1pzV1MNWsFH4p");
+declare_id!("F6CUhcV8WoRSRYaksPpCwYdNcPyi15TNc1dPUjimoXFz");
 
 // =============================================================================
 // PROGRAM MODULE

@@ -1,6 +1,7 @@
 #![allow(clippy::arithmetic_side_effects)]
 #![allow(unexpected_cfgs)]
 
+pub mod contexts;
 pub mod errors;
 pub mod events;
 pub mod states;
@@ -8,15 +9,15 @@ pub mod states;
 #[cfg(test)]
 mod tests;
 
+pub use contexts::*;
 pub use errors::ErrorCode;
 pub use events::*;
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022 as token_interface;
-use anchor_spl::token_2022::{mint_to, burn, Token2022};
-use spl_token_2022::state::{Mint, Account};
+use anchor_spl::token_2022::Token2022;
 
-declare_id!("AqRGnj8kBFUzfTWW2t3kUTSF89XzxDimKV11tVB5RFCc");
+declare_id!("A59auMkVQuWnzLW6a7KK2UrqiJPHGS9BPT9RDDCRLqaH");
 
 /// Default decimals for RWA tokens (6 decimals = 1,000,000 tokens per unit)
 pub const DEFAULT_DECIMALS: u8 = 6;
@@ -77,7 +78,7 @@ pub mod token_manager {
             initialized_at: Clock::get()?.unix_timestamp,
         });
 
-        msg!("✅ RWA Mint initialized: {} with {} decimals", 
+        msg!("✅ RWA Mint initialized: {} with {} decimals",
              mint.key, decimals);
 
         Ok(())
@@ -99,18 +100,11 @@ pub mod token_manager {
         amount: u64,
     ) -> Result<()> {
         require!(amount > 0, ErrorCode::InvalidAmount);
-        
-        // Check supply cap
-        let current_supply = ctx.accounts.mint.supply;
-        require!(
-            current_supply + amount <= MAX_SUPPLY,
-            ErrorCode::SupplyCapExceeded
-        );
 
-        mint_to(
+        token_interface::mint_to(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                anchor_spl::token_interface::MintTo {
+                anchor_spl::token_2022::MintTo {
                     mint: ctx.accounts.mint.to_account_info(),
                     to: ctx.accounts.destination.to_account_info(),
                     authority: ctx.accounts.mint_authority.to_account_info(),
@@ -149,10 +143,10 @@ pub mod token_manager {
     ) -> Result<()> {
         require!(amount > 0, ErrorCode::InvalidAmount);
 
-        burn(
+        anchor_spl::token_2022::burn(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                anchor_spl::token_interface::Burn {
+                anchor_spl::token_2022::Burn {
                     mint: ctx.accounts.mint.to_account_info(),
                     from: ctx.accounts.source.to_account_info(),
                     authority: ctx.accounts.authority.to_account_info(),
@@ -184,11 +178,11 @@ pub mod token_manager {
     ///
     /// # Events
     /// - AccountFrozenEvent: Emitted on successful freeze
-    pub fn freeze_account(ctx: Context<FreezeAccount>) -> Result<()> {
-        freeze_account(
+    pub fn freeze_token_account(ctx: Context<FreezeAccount>) -> Result<()> {
+        anchor_spl::token_2022::freeze_account(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                anchor_spl::token_interface::FreezeAccount {
+                anchor_spl::token_2022::FreezeAccount {
                     account: ctx.accounts.token_account.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
                     authority: ctx.accounts.freeze_authority.to_account_info(),
@@ -218,11 +212,11 @@ pub mod token_manager {
     ///
     /// # Events
     /// - AccountUnfrozenEvent: Emitted on successful thaw
-    pub fn unfreeze_account(ctx: Context<UnfreezeAccount>) -> Result<()> {
-        thaw_account(
+    pub fn thaw_token_account(ctx: Context<UnfreezeAccount>) -> Result<()> {
+        anchor_spl::token_2022::thaw_account(
             CpiContext::new(
                 ctx.accounts.token_program.to_account_info(),
-                anchor_spl::token_interface::ThawAccount {
+                anchor_spl::token_2022::ThawAccount {
                     account: ctx.accounts.token_account.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
                     authority: ctx.accounts.freeze_authority.to_account_info(),

@@ -74,7 +74,7 @@ export function useWalletManager() {
         logger.logConnection({
           wallet: currentState.wallet || 'unknown',
           status: 'connected',
-          publicKey,
+          publicKey: publicKey.toString(),
         });
         // Clear pending wallet when connected
         setPendingWallet(null);

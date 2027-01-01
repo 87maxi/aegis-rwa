@@ -23,6 +23,7 @@
 
 pub mod errors;
 pub mod events;
+pub mod contexts;
 pub mod utils;
 
 #[cfg(test)]
@@ -30,7 +31,7 @@ mod tests;
 
 use anchor_lang::prelude::*;
 
-declare_id!("95g7xXp68ZC5bH4PBLyfTwP5HxjanuTYYEX17mgv8ywc");
+declare_id!("GjzxDTXCmbbLENhENyrfMM1V5UHEkuPePGk1fdNkT4qB");
 
 // =============================================================================
 // CONSTANTS

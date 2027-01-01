@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey, Transaction, VersionedTransaction } from '@solana/web3.js';
-import { TOKEN_MANAGER_PROGRAM_ID } from '@/anchor/generated/token-manager';
+import { TOKEN_MANAGER_PROGRAM_ID } from '@/anchor/token-manager';
 import { PROGRAM_IDS, getCurrentNetwork } from '@/config/solana';
 import { isValidSolanaAddress } from '@/utils/solana';
 

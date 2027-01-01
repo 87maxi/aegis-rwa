@@ -271,7 +271,16 @@ export function useTokenList({
 
         for (const { pubkey, account } of accountsToProcess) {
           try {
-            const data = Buffer.from(account.data, 'base64');
+            // Convert base64 string to Buffer - check if data is array or string
+            const accountData = account.data;
+            let data: Buffer;
+            if (typeof accountData === 'string') {
+              data = Buffer.from(accountData, 'base64');
+            } else if (Array.isArray(accountData) && accountData.length > 0) {
+              data = Buffer.from(accountData[0], 'base64');
+            } else {
+              data = Buffer.alloc(0);
+            }
             
             if (data.length < 144) {
               continue;

@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { PublicKey } from '@solana/web3.js';
+import { PublicKey, Connection } from '@solana/web3.js';
 import { getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { Program } from '@coral-xyz/anchor';
 import { TOKEN_MANAGER_PROGRAM_ID } from '@/anchor/token-manager';

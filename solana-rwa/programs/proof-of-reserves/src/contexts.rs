@@ -1,6 +1,10 @@
 //! Proof of Reserves - Account Contexts
 
 use anchor_lang::prelude::*;
+use anchor_spl::token_2022::Token2022;
+
+// Re-export types from states module
+pub use crate::states::{ProofOfReservesState, ReserveAttestation};
 
 /// Submit attestation context
 #[derive(Accounts)]
@@ -21,6 +25,9 @@ pub struct SubmitAttestation<'info> {
 
     /// Attester authority
     pub attester: Signer<'info>,
+
+    /// System program (required for init)
+    pub system_program: Program<'info, System>,
 }
 
 /// Verify proof context
@@ -69,6 +76,9 @@ pub struct SubmitAttestationPda<'info> {
 
     /// Attester authority
     pub attester: Signer<'info>,
+
+    /// System program (required for init)
+    pub system_program: Program<'info, System>,
 }
 
 /// Initialize state context
@@ -80,9 +90,9 @@ pub struct Initialize<'info> {
         payer = payer,
         seeds = [b"proof_state"],
         bump,
-        space = 8 + std::mem::size_of::<State>(),
+        space = 8 + std::mem::size_of::<ProofOfReservesState>(),
     )]
-    pub state: Account<'info, State>,
+    pub state: Account<'info, ProofOfReservesState>,
 
     /// Payer account
     #[account(mut)]

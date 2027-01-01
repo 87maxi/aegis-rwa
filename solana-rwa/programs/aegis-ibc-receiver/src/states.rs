@@ -47,15 +47,10 @@ impl State {
 pub struct Config {
     /// Authority for updates
     pub authority: Pubkey,
-    /// Active state (if any)
-    pub state: Option<Pubkey>,
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        Self {
-            authority: Pubkey::default(),
-            state: None,
-        }
-    }
+    /// Relayer authority (can receive packets)
+    pub relayer_authority: Pubkey,
+    /// Last packet timestamp
+    pub last_packet_timestamp: i64,
+    /// Bump seed
+    pub bump: u8,
 }

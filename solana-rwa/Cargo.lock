@@ -16,6 +16,7 @@ name = "aegis-ibc-receiver"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
+ "hex",
  "sha2 0.10.9",
  "thiserror",
 ]
@@ -772,8 +773,9 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
- "compliance-oracle",
- "identity-verifier",
+ "solana-program",
+ "spl-token-2022",
+ "spl-transfer-hook-interface",
 ]
 
 [[package]]

@@ -9,10 +9,6 @@ edition = "2021"
 crate-type = ["cdylib", "lib"]
 name = "identity_verifier"
 
-[[bin]]
-name = "identity-verifier"
-path = "src/main.rs"
-
 [features]
 no-entrypoint = []
 no-log-initialization = []

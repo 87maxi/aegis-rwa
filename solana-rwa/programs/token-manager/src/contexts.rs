@@ -1,10 +1,13 @@
 //! Token Manager - Account Contexts
 //!
 //! Account structures and constraints for each instruction
+//!
+//! NOTE: These contexts use AccountInfo for flexibility and compatibility with
+//! spl-token-2022 generic types. For type-safe Anchor clients, consider using
+//! InterfaceAccount or Account types when the Anchor version supports it.
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022::Token2022;
-use spl_token_2022::state::{Mint, Account};
 
 // =============================================================================
 // INITIALIZE RWA MINT CONTEXT
@@ -15,7 +18,7 @@ use spl_token_2022::state::{Mint, Account};
 pub struct InitializeRwaMint<'info> {
     /// Mint account to initialize
     #[account(mut)]
-    pub mint: Account<'info, Mint>,
+    pub mint: AccountInfo<'info>,
 
     /// Mint authority (will become the PDA authority)
     #[account(signer)]
@@ -40,11 +43,11 @@ pub struct InitializeRwaMint<'info> {
 #[derive(Accounts)]
 pub struct MintTokens<'info> {
     /// Mint account
-    pub mint: Account<'info, Mint>,
+    pub mint: AccountInfo<'info>,
 
     /// Destination token account (will receive minted tokens)
     #[account(mut)]
-    pub destination: Account<'info, Account>,
+    pub destination: AccountInfo<'info>,
 
     /// Mint authority (must sign)
     #[account(signer)]
@@ -62,11 +65,11 @@ pub struct MintTokens<'info> {
 #[derive(Accounts)]
 pub struct BurnTokens<'info> {
     /// Mint account
-    pub mint: Account<'info, Mint>,
+    pub mint: AccountInfo<'info>,
 
     /// Source token account (will burn tokens from)
     #[account(mut)]
-    pub source: Account<'info, Account>,
+    pub source: AccountInfo<'info>,
 
     /// Authority (owner of the source token account)
     #[account(signer)]
@@ -85,10 +88,10 @@ pub struct BurnTokens<'info> {
 pub struct FreezeAccount<'info> {
     /// Token account to freeze
     #[account(mut)]
-    pub token_account: Account<'info, Account>,
+    pub token_account: AccountInfo<'info>,
 
     /// Mint associated with the token account
-    pub mint: Account<'info, Mint>,
+    pub mint: AccountInfo<'info>,
 
     /// Freeze authority (must sign)
     #[account(signer)]
@@ -107,10 +110,10 @@ pub struct FreezeAccount<'info> {
 pub struct UnfreezeAccount<'info> {
     /// Token account to thaw
     #[account(mut)]
-    pub token_account: Account<'info, Account>,
+    pub token_account: AccountInfo<'info>,
 
     /// Mint associated with the token account
-    pub mint: Account<'info, Mint>,
+    pub mint: AccountInfo<'info>,
 
     /// Freeze authority (must sign)
     #[account(signer)]

@@ -9,7 +9,7 @@ pub enum ErrorCode {
     Unauthorized,
 
     /// 7001 - Quorum not reached
-    #[msg("Quorum not reached: need {} more attestations")]
+    #[msg("Quorum not reached")]
     QuorumNotReached,
 
     /// 7002 - Attestation stale

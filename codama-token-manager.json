@@ -1,0 +1,9 @@
+{
+  "idl": "./solana-rwa/target/idl/token_manager.json",
+  "plugins": [
+    {
+      "name": "@codama/renderers-js",
+      "output": "./web/src/anchor/generated/token-manager"
+    }
+  ]
+}

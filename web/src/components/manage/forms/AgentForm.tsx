@@ -1,14 +1,14 @@
 /**
  * AgentForm.tsx
- * 
+ *
  * Formulario para agregar/remover agentes.
  * Los agentes pueden realizar operaciones de mint/burn/transfer en nombre del emisor.
  */
 
 import React, { useState, useCallback } from 'react';
 import { TokenInput, TransactionButton, ActionCard, ResultDisplay } from '@/components/manage/ui';
-import { useAgentOperations, type AgentResult } from '@/hooks/useAgentOperations';
-import type { PublicKey } from '@solana/web3.js';
+import { useAgentOperations } from '@/hooks/useAgentOperations';
+import { PublicKey } from '@solana/web3.js';
 
 // ============================================================================
 // Types
@@ -35,7 +35,7 @@ export function AgentForm({
 }: AgentFormProps) {
   const [agentAddress, setAgentAddress] = useState('');
   const [isValid, setIsValid] = useState(false);
-  const [lastResult, setLastResult] = useState<AgentResult | null>(null);
+  const [lastResult, setLastResult] = useState<any | null>(null);
 
   const {
     addAgent,
@@ -44,38 +44,29 @@ export function AgentForm({
     error,
     signature,
     reset,
-  } = useAgentOperations({
-    tokenStatePda,
-    currentAuthority,
-    onSuccess: (sig) => {
-      onSuccess?.(`Transaction submitted: ${sig}`);
-    },
-    onError: (err) => {
-      onError?.(err);
-    },
-  });
+  } = useAgentOperations();
 
   const handleAddAgent = useCallback(async () => {
     if (!agentAddress || !isValid) return;
 
-    const agentResult = await addAgent(agentAddress);
+    const agentResult = await addAgent(tokenStatePda, new PublicKey(agentAddress), ['transfer']);
     setLastResult(agentResult);
 
     if (agentResult.success) {
       setAgentAddress('');
     }
-  }, [agentAddress, isValid, addAgent]);
+  }, [agentAddress, isValid, addAgent, tokenStatePda]);
 
   const handleRemoveAgent = useCallback(async () => {
     if (!agentAddress || !isValid) return;
 
-    const agentResult = await removeAgent(agentAddress);
+    const agentResult = await removeAgent(tokenStatePda, new PublicKey(agentAddress));
     setLastResult(agentResult);
 
     if (agentResult.success) {
       setAgentAddress('');
     }
-  }, [agentAddress, isValid, removeAgent]);
+  }, [agentAddress, isValid, removeAgent, tokenStatePda]);
 
   const resultFields = [
     {
