@@ -18,6 +18,9 @@ resolver = "2"
 
 [profile.release]
 overflow-checks = true
+opt-level = "z"       # Optimize for size
+lto = true            # Link-time optimization
+codegen-units = 1     # Maximum optimization
 
 [workspace.dependencies]
 # Core Anchor dependencies
