@@ -1,7 +1,6 @@
 //! Proof of Reserves - Account Contexts
 
 use anchor_lang::prelude::*;
-use anchor_spl::token_2022::Token2022;
 
 // Re-export types from states module
 pub use crate::states::{ProofOfReservesState, ReserveAttestation};

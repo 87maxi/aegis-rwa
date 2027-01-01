@@ -21,5 +21,12 @@ anchor-lang = { workspace = true }
 solana-program = { workspace = true }
 thiserror = { workspace = true }
 
+[profile.release]
+# Optimize for size to reduce stack usage
+opt-level = "z"
+lto = true
+codegen-units = 1
+overflow-checks = true
+
 [dev-dependencies]
 anchor-lang = { workspace = true }

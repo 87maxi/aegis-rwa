@@ -241,17 +241,26 @@ pub mod identity_verifier {
     /// # Migration Guide
     ///
     /// ## Before (Deprecated)
-    /// ```rust
+    /// *Usar el método `is_registered()` ha sido deprecado porque compara la dirección del wallet directamente con la raíz del árbol de Merkle, lo cual es matemáticamente incorrecto.*
+    ///
+    /// ```text
+    /// // DEPRECATED - No usar en producción
     /// let is_registered = program.methods.is_registered(wallet).rpc();
     /// ```
     ///
     /// ## After (Recommended)
-    /// ```rust
-    /// // Generate Merkle proof off-chain
-    /// let proof = generate_merkle_proof(wallet, merkle_tree);
-    /// let is_valid = program.methods
-    ///     .verify_proof(proof.proof, proof.leaf, proof.index)
-    ///     .rpc();
+    /// *Generar una prueba de Merkle fuera de la cadena y verificarla:*
+    ///
+    /// ```text
+    /// // 1. Generar Merkle proof off-chain (client-side)
+    /// const proof = generateMerkleProof(wallet, merkleTree);
+    ///
+    /// // 2. Verificar proof on-chain
+    /// await program.methods.verifyProof(
+    ///   proof.proof,
+    ///   proof.leaf,
+    ///   proof.index
+    /// ).rpc();
     /// ```
     ///
     /// # Timeline

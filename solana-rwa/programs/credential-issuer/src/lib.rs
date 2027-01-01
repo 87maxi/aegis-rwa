@@ -46,6 +46,7 @@
 //    - Use ? to propagate errors
 
 #![allow(clippy::arithmetic_side_effects)]
+#![allow(unexpected_cfgs)]
 
 // =============================================================================
 // MODULES

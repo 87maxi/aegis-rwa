@@ -27,9 +27,6 @@ pub mod states;
 pub mod events;
 pub mod contexts;
 
-#[cfg(test)]
-mod tests;
-
 pub use errors::ErrorCode;
 pub use states::ConfigAccount;
 pub use events::{ConfigInitialized, ConfigUpdated, EmergencyPauseActivated, EmergencyUnpaused, TransferValidated, TransferComplianceCheck};

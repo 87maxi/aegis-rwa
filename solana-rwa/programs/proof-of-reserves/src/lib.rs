@@ -52,7 +52,6 @@ pub const CRITICAL_DEFICIT_THRESHOLD: u128 = 7500;
 #[program]
 pub mod proof_of_reserves {
     use super::*;
-    use crate::contexts::*;
     use crate::events::*;
 
     /// Submit reserve attestation from an auditor

@@ -15,7 +15,6 @@ pub use events::*;
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022 as token_interface;
-use anchor_spl::token_2022::Token2022;
 
 declare_id!("A59auMkVQuWnzLW6a7KK2UrqiJPHGS9BPT9RDDCRLqaH");
 
